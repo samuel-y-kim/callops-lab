@@ -1,6 +1,6 @@
 variable "location" {
   type    = string
-  default = "eastus"
+  default = "eastus2"
 }
 
 variable "vnet_cidr" {
@@ -9,9 +9,9 @@ variable "vnet_cidr" {
 }
 
 variable "vm_size" {
-  description = "Standard_B1s is free for 12 months on a new Azure account"
+  description = "Standard_B2ats_v2: low-cost burstable size (B1s hit capacity limits in eastus and eastus2)"
   type        = string
-  default     = "Standard_B1s"
+  default     = "Standard_B2ats_v2"
 }
 
 variable "my_ip_cidr" {

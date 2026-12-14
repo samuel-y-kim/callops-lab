@@ -4,6 +4,11 @@ services:
     build: ./app
     ports:
       - "8000:8000"
+    environment:
+      # Empty unless set in your shell (run.sh aitest sets them) -> app uses rule-based fallback
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - AZURE_OPENAI_KEY=${AZURE_OPENAI_KEY:-}
+      - AZURE_OPENAI_DEPLOYMENT=${AZURE_OPENAI_DEPLOYMENT:-}
     restart: unless-stopped
 
   prometheus:

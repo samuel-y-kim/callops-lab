@@ -8,6 +8,7 @@
 #   tfapply - terraform apply for AWS (you confirm with "yes")
 #   destroy - terraform destroy for AWS
 #   azplan / azapply / azdestroy - same for Azure
+#   vpnplan / vpnapply / vpndestroy - AWS<->Azure VPN (apply after aws+azure, destroy first)
 set -uo pipefail
 cd "$(dirname "$0")"
 mkdir -p logs
@@ -42,10 +43,45 @@ LOG="logs/${STEP}.log"
     tfplan)  cd terraform/aws && terraform fmt && terraform init -input=false && terraform plan -input=false ;;
     tfapply) cd terraform/aws && terraform apply ;;
     destroy) cd terraform/aws && terraform destroy ;;
-    azplan)    cd terraform/azure && terraform fmt && terraform init -input=false && terraform plan -input=false ;;
-    azapply)   cd terraform/azure && terraform apply ;;
-    azdestroy) cd terraform/azure && terraform destroy ;;
-    *) echo "Unknown step. Use: local | smoke | k8s | k8sdown | tfplan | tfapply | destroy | azplan | azapply | azdestroy"; exit 1 ;;
+    azplan) export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv);    cd terraform/azure && terraform fmt && terraform init -input=false && terraform plan -input=false ;;
+    azapply) export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv);   cd terraform/azure && terraform apply ;;
+    azdestroy) export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv); cd terraform/azure && terraform destroy ;;
+    azfix)
+      # Self-healing Azure deploy: stops if another terraform/az job is running, then
+      # applies with up to 4 attempts, waiting 45s between them (Azure API lag / capacity blips).
+      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      if pgrep -af "terraform (apply|destroy)|az group delete" | grep -v pgrep; then
+        echo "STOP: another terraform/az job is running (listed above). Close it with Ctrl+C in that tab, then rerun."; exit 1
+      fi
+      cd terraform/azure && terraform init -input=false >/dev/null
+      # Try sizes in order until Azure has capacity; retry transient errors once per size
+      ok=0
+      for size in Standard_B2ats_v2 Standard_B2s Standard_B2ls_v2 Standard_D2as_v5 Standard_D2s_v5; do
+        for i in 1 2; do
+          echo "--- size $size, attempt $i ---"
+          if terraform apply -auto-approve -input=false -var "vm_size=$size"; then ok=1; break 2; fi
+          sleep 30
+        done
+      done
+      [ "$ok" = 1 ] && echo "AZURE DEPLOYED with $size" || echo "AZURE FAILED on all sizes"
+      terraform output app_url ;;
+    vpnplan)    export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv); cd terraform/vpn && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform fmt && terraform init -input=false && terraform plan -input=false ;;
+    vpnapply)   export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv); cd terraform/vpn && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform apply ;;
+    vpndestroy) export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv); cd terraform/vpn && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform destroy ;;
+    aiplan)    export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv); cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform fmt && terraform init -input=false && terraform plan -input=false ;;
+    aiapply)   export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv); cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform apply ;;
+    aidestroy) export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv); cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform destroy ;;
+    aitest)
+      # Restart the local app with Azure OpenAI settings (key never printed), then send a test call
+      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      export AZURE_OPENAI_ENDPOINT=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw endpoint)
+      export AZURE_OPENAI_DEPLOYMENT=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw deployment)
+      export AZURE_OPENAI_KEY=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw key)
+      docker compose up -d --force-recreate app && sleep 5
+      curl -s localhost:8000/health; echo
+      curl -s -X POST localhost:8000/calls -H 'Content-Type: application/json' \
+        -d '{"caller":"ai-test","transcript":"Hi, my internet has been down for two days and I work from home. I need a technician today or I will cancel my plan."}'; echo ;;
+    *) echo "Unknown step. Use: local | smoke | k8s | k8sdown | tfplan | tfapply | destroy | azplan | azapply | azfix | azdestroy | vpnplan | vpnapply | vpndestroy | aiplan | aiapply | aitest | aidestroy"; exit 1 ;;
   esac
   echo "=== exit code: $? ==="
 } 2>&1 | tee "$LOG"

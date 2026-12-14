@@ -29,7 +29,9 @@ locals {
 }
 
 resource "azurerm_resource_group" "main" {
-  name     = "callops-rg"
+  # Unique per region: re-creating a same-named group while Azure is still deleting the old one
+  # makes new resources vanish (404 / "present but now absent")
+  name     = "callops-rg-${var.location}"
   location = var.location
   tags     = local.tags
 }
@@ -47,6 +49,11 @@ resource "azurerm_subnet" "app" {
   resource_group_name  = azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [cidrsubnet(var.vnet_cidr, 8, 1)]
+
+  # Rebuild the subnet whenever the VNet is rebuilt (e.g. a region change)
+  lifecycle {
+    replace_triggered_by = [azurerm_virtual_network.main.id]
+  }
 }
 
 resource "azurerm_network_security_group" "app" {

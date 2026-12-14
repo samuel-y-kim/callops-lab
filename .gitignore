@@ -3,6 +3,7 @@
 *.tfstate
 *.tfstate.*
 *.tfvars
+*.auto.tfvars
 !*.tfvars.example
 crash.log
 
