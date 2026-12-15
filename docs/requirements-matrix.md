@@ -1,0 +1,138 @@
+# CallOps Lab: Requirements Traceability Matrix
+
+Source: ConnX "Senior Data Center & Cloud Deployment Engineer" job description.
+Rule: a requirement is **Met** only when its acceptance test has passed and the evidence is saved in `evidence/<ID>/`.
+
+Status key: ✅ Met · 🟠 Built, not yet tested · 🔵 Partial · ⬜ Not started · ➖ Outside project scope
+
+Lab layout this matrix assumes:
+- **Private DC (10.40.0.0/16):** runs on a nested-virtualization Azure VM (Dv4/Dv5). Contains:
+  - Proxmox, ESXi and Hyper-V hosts
+  - Nexus 9000v fabric in containerlab
+  - FortiGate-VM and Palo Alto VM-Series as edge firewalls
+- **AWS (10.20.0.0/16)** and **Azure (10.30.0.0/16)**
+- **"Hybrid"** means DC ↔ cloud through the NGFWs, plus cloud ↔ cloud. Every link is redundant.
+
+---
+
+## A. Responsibilities
+
+| ID | JD requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | Whole lab built from a written implementation plan; I act as deployment lead | Plan → build → test → sign-off record for each phase | All | 🔵 |
+| R2 | Compute, storage, networking, cloud | See S1–S5, N1–N8, C1–C4 | Per-row tests below | All | 🔵 |
+| R3 | VMware, Proxmox, Hyper-V | See V1–V3 | Per-row tests | 5 | ⬜ |
+| R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 1–2, 7 | 🔵 |
+| R5 | NGFW, VPNs, segmentation, Zero Trust | See F1–F4, Z1–Z4 | Per-row tests | 7 | ⬜ |
+| R6 | HA, backup, DR, business continuity | See H1–H5 | Per-row tests | 3 | ⬜ |
+| R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests | 8 | ⬜ |
+| R8 | Hardening, vulnerability remediation, security validation, compliance | See K1–K6 | Per-row tests | 4 | ⬜ |
+| R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | 8–9 | 🔵 |
+| R10 | Work with SE, Security, PMO, customers, Global Ops | See P1–P4 | Per-row tests | 9 | 🔵 |
+| R11 | Automation & standardization | See A1–A5 | Per-row tests | 1, 4, 9 | 🔵 |
+
+## B. Virtualization & servers
+
+| ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| V1 | VMware | ESXi 8 host + vCenter (60-day eval): datastore, port groups VLAN 10/20, template, snapshot | VM deployed from template on VLAN 10 pings gateway; snapshot + revert works (screenshots) | 5 | ⬜ |
+| V2 | Proxmox | Proxmox VE 8 with ZFS, tagged bridge, cloud-init template | VM clone boots and gets an IP on VLAN 10; ZFS snapshot + rollback works | 5 | ⬜ |
+| V3 | Hyper-V | Hyper-V on Windows Server 2022, external switch with VLAN tag | VM created **by PowerShell**, joined to AD, pingable | 5 | ⬜ |
+| S1 | Windows servers | AD DS, DNS, DHCP, 2 GPOs (password policy, disable SMBv1) | `Get-ADDomain`, DNS lookups, `gpresult` on a member server | 5 | ⬜ |
+| S2 | Linux servers | Ubuntu 22.04 + Amazon Linux 2023 deployed and managed | Already running on Azure and EC2; Ansible inventory reaches all Linux hosts | 1, 4 | 🔵 |
+| S3 | Storage | ZFS pool (Proxmox), NFS datastore for ESXi, EBS / Managed Disk snapshots | ESXi mounts NFS from Proxmox; disk snapshot restored in each cloud | 3, 5 | ⬜ |
+| S4 | Compute | Right-sized VMs across 3 hypervisors + 2 clouds; capacity table | Capacity/sizing sheet with CPU, RAM, disk per workload | 5 | ⬜ |
+
+## C. Cloud & hybrid
+
+| ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| C1 | AWS | VPC, public and private subnets, EC2, IAM role + SSM, IMDSv2 (Terraform) | Smoke test PASS; SSM session works; no port 22 open | 1 | ✅ |
+| C2 | Azure | VNet, NSG, VM via cloud-init (Terraform) | Smoke test PASS | 1 | ✅ |
+| C3 | Hybrid: cloud ↔ cloud | AWS VGW ⇄ Azure VpnGw1AZ, IPsec + eBGP 64512/65515 | Tunnel UP, BGP Connected, routes learned both sides, private ping + curl. **PASS 2026-12-15:** tunnel 1 UP, BGP Connected, 10.20/16 ⇄ 10.30/16 learned, 4/4 ping 5.5 ms avg, curl 200 (`evidence/C3/`) | 2 | ✅ |
+| C3b | Hybrid redundancy | **Both** AWS tunnels in use + Azure gateway **active-active** | Kill one tunnel → traffic continues; failover time measured | 3 | ⬜ |
+| C4 | Hybrid: DC ↔ cloud | FortiGate ⇄ AWS, Palo Alto ⇄ Azure, IPsec + BGP | VM on DC VLAN 10 reaches EC2 and the Azure VM by private IP | 7 | ⬜ |
+| C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests | 1–3 | 🔵 |
+
+## D. Network
+
+| ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| N1 | Cisco Nexus | 2 spine + 2 leaf Nexus 9000v (containerlab) | `show version`, configs in git | 6 | ⬜ |
+| N2 | OSPF | OSPF area 0 underlay | `show ip ospf neighbor` all FULL | 6 | ⬜ |
+| N3 | BGP | iBGP EVPN in the fabric + eBGP to firewalls and clouds | `show bgp l2vpn evpn summary` Established; cloud BGP up (cloud eBGP ✅ 2026-12-15) | 2, 6 | 🔵 |
+| N4 | VLANs | VLAN 10 App, VLAN 20 Mgmt | Hosts on each VLAN reach their gateway | 6 | ⬜ |
+| N5 | VXLAN / EVPN | VNI 10010/10020, anycast gateway | `show nve peers` up; VM on leaf-1 reaches VM on leaf-2 at L2 | 6 | ⬜ |
+| N6 | Load balancing | AWS ALB (2 AZs) + Azure Load Balancer | Stop one backend → requests still succeed | 3 | ⬜ |
+| N7 | DC interconnects | Border leaf → NGFW → IPsec/BGP to both clouds | Traceroute DC → cloud via border leaf + firewall | 6–7 | ⬜ |
+| N8 | Firewalls / VPNs | See F1–F4 | Per-row tests | 7 | ⬜ |
+
+## E. Security
+
+| ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| F1 | Fortinet | FortiGate-VM: zones, policies, IPS, IPsec to AWS | Policy hit counts; IPS blocks test signature (EICAR / test URL) | 7 | ⬜ |
+| F2 | Palo Alto | VM-Series: zones, App-ID, threat profile, IPsec to Azure | App-ID log shows app-based allow/deny | 7 | ⬜ |
+| F3 | NGFW segmentation | VLAN 10 ↔ 20 deny-by-default, only required ports allowed | Allowed port passes, disallowed port blocked and logged | 7 | ⬜ |
+| F4 | VPNs | Cloud ↔ cloud + DC ↔ cloud IPsec | See C3 (✅), C4 | 2, 7 | 🔵 |
+| Z1 | Zero Trust | No implicit trust: identity-based access, micro-segmentation, no public admin ports | nmap from internet shows only app port to admin IP; no SSH/RDP open | 1, 7 | 🔵 |
+| Z2 | IAM | Least-privilege IAM role; Entra ID RBAC; MFA on admin accounts | IAM policy review; MFA enforced screenshot | 1, 7 | 🔵 |
+| Z3 | Segmentation | SG/NSG + VLAN + firewall zones | Covered by F3 + SG/NSG tests | 1, 7 | 🔵 |
+| Z4 | Hardening | CIS Level 1 via Ansible (Linux) and GPO/PowerShell (Windows) | CIS score before vs after | 4 | ⬜ |
+
+## F. Resilience
+
+| ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| H1 | HA | ALB + ASG across 2 AZs; redundant VPN (C3b) | Terminate an instance → ASG replaces it, zero failed requests | 3 | ⬜ |
+| H2 | Backup | AWS Backup plan, Azure Recovery Services, ZFS snapshots, Veeam CE optional | Successful backup job reports | 3 | ⬜ |
+| H3 | DR | Restore to new instance + fail app over AWS → Azure | Measured RTO and RPO vs targets (15 min / 24 h) | 3 | ⬜ |
+| H4 | Business continuity | BC plan: critical services, contacts, comms, priorities | BC plan document reviewed against a DR drill | 3 | ⬜ |
+| H5 | Monitoring | Prometheus/Grafana + CloudWatch + Azure Monitor; tunnel and BGP alerts | Alert fires when tunnel is taken down | 1, 3 | 🔵 |
+
+## G. Compliance
+
+| ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| K1 | Vulnerability remediation | Trivy (images), Checkov (Terraform), OS scans | Findings count before → fixes → after (report) | 4 | ⬜ |
+| K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | 4, 7 | ⬜ |
+| K3 | NIST | Azure Policy NIST 800-53 initiative + AWS Config conformance pack | Compliance % screenshot, fixes applied, re-scan | 4 | ⬜ |
+| K4 | ISO 27001 | Azure Policy ISO 27001 initiative | Compliance % + remediation | 4 | ⬜ |
+| K5 | SOC 2 | Control mapping: each criterion → lab evidence file | Completed mapping sheet | 4 | ⬜ |
+| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | 4–9 | ⬜ |
+
+## H. Migrations & changes
+
+| ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| M1 | DC migration | ESXi → Proxmox VM move (OVF export, qm importovf) | VM runs on Proxmox, same app check passes | 8 | ⬜ |
+| M2 | Hardware refresh | Drain host, migrate VMs, decommission "old" host | Zero app downtime during move (log) | 8 | ⬜ |
+| M3 | Cloud migration | DC VM → AWS (VM Import / AWS MGN) and Hyper-V VM → Azure (VHD) | Migrated VMs boot and pass smoke test in cloud | 8 | ⬜ |
+| M4 | Cutovers | Blue/green v1 → v2 behind ALB with MOP | Cutover in window, rollback rehearsed, timings logged | 8 | ⬜ |
+| M5 | Complex deployments | Full hybrid stack rebuilt from code in one run | Teardown → rebuild time recorded | 9 | ⬜ |
+
+## I. Documentation, automation, collaboration
+
+| ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
+|---|---|---|---|---|---|
+| D1 | Implementation plans | One per phase (scope, steps, risks, tests) | Plans in `docs/plans/` | All | 🔵 |
+| D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written | 8 | ⬜ |
+| D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log | 8 | ⬜ |
+| D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 9 | 🔵 |
+| A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 1, 9 | 🔵 |
+| A2 | Ansible | CIS hardening + app deploy playbooks | Idempotent second run = 0 changes | 4 | ⬜ |
+| A3 | PowerShell | AD, Hyper-V VM creation, Windows hardening scripts | Scripts run clean | 5 | ⬜ |
+| A4 | Python | SKU picker, smoke test, AI app | Already used | 1 | ✅ |
+| A5 | Standardization / IaC | Naming + tagging standard, CI gate on every change | CI green; tag policy enforced | 1, 9 | 🔵 |
+| P1 | Customer communication | Change notification + post-change report templates, used for M4 | Filled examples | 8 | ⬜ |
+| P2 | PMO | Project plan with milestones, status report, RACI | Documents in `docs/` | 9 | ⬜ |
+| P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2 | 7 | ⬜ |
+| P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover | 1, 8 | 🔵 |
+
+## J. Outside what a project can prove
+
+| ID | Requirement | How it's handled |
+|---|---|---|
+| X1 | 8–15 years experience | Not covered by any project; the lab shows depth instead |
+| X2 | Certifications: AWS/Azure, VCP, CCNP DC, Fortinet NSE/FCP/FCSS | Separate track: start AWS SAA or AZ-104 now |
+| X3 | Daily on-site in Plainsboro, US work authorization, no sponsorship | Personal eligibility, not a project item |

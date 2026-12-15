@@ -77,7 +77,7 @@ LOG="logs/${STEP}.log"
       export AZURE_OPENAI_ENDPOINT=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw endpoint)
       export AZURE_OPENAI_DEPLOYMENT=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw deployment)
       export AZURE_OPENAI_KEY=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw key)
-      docker compose up -d --force-recreate app && sleep 5
+      docker compose up -d --build --force-recreate app && for i in $(seq 1 30); do curl -sf localhost:8000/health >/dev/null && break; sleep 2; done
       curl -s localhost:8000/health; echo
       curl -s -X POST localhost:8000/calls -H 'Content-Type: application/json' \
         -d '{"caller":"ai-test","transcript":"Hi, my internet has been down for two days and I work from home. I need a technician today or I will cancel my plan."}'; echo ;;

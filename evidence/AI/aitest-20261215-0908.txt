@@ -1,0 +1,13 @@
+=== Azure OpenAI end-to-end test, Tue Dec 15 2026 09:08 EST ===
+Deployment: callops-chat | model gpt-5.4-mini (2026-03-17) | SKU DataZoneStandard, capacity 10
+Endpoint:   https://callops-openai-g23w3u.openai.azure.com/
+
+$ curl -s localhost:8000/health
+{"status":"ok","version":"dev","ai_mode":"azure-openai"}
+
+$ curl -s -X POST localhost:8000/calls -d '{"caller":"ai-test","transcript":"Hi, my internet has been down for two days and I work from home. I need a technician today or I will cancel my plan."}'
+{"id":"a593d142-0a43-4d33-b404-5b603685a097","caller":"ai-test","summary":"The customer reported a two-day internet outage affecting their work-from-home job and urgently requested a technician today or they will cancel their plan.","sentiment":"negative","mode":"azure-openai"}
+
+Result: PASS (model-generated summary, sentiment negative, mode azure-openai)
+Notes: gpt-4o-mini 2024-07-18 refused (ServiceModelDeprecated); switched to gpt-5.4-mini;
+       app changed max_tokens -> max_completion_tokens for GPT-5 family.

@@ -37,11 +37,11 @@ locals {
   aws_cidr   = "10.20.0.0/16"
   azure_cidr = "10.30.0.0/16"
   # BGP: private ASNs + link-local (APIPA) tunnel addresses
-  aws_asn          = 64512
-  azure_asn        = 65515
-  tunnel1_inside   = "169.254.21.0/30"
-  aws_bgp_ip       = "169.254.21.1"
-  azure_bgp_ip     = "169.254.21.2"
+  aws_asn        = 64512
+  azure_asn      = 65515
+  tunnel1_inside = "169.254.21.0/30"
+  aws_bgp_ip     = "169.254.21.1"
+  azure_bgp_ip   = "169.254.21.2"
   tags = {
     Project   = "callops-lab"
     ManagedBy = "terraform"
@@ -86,6 +86,7 @@ resource "azurerm_public_ip" "vpn" {
   resource_group_name = data.azurerm_resource_group.main.name
   allocation_method   = "Static"
   sku                 = "Standard"
+  zones               = ["1", "2", "3"] # required by AZ gateway SKUs
   tags                = local.tags
 }
 
@@ -95,7 +96,7 @@ resource "azurerm_virtual_network_gateway" "vpn" {
   resource_group_name = data.azurerm_resource_group.main.name
   type                = "Vpn"
   vpn_type            = "RouteBased"
-  sku                 = "VpnGw1"
+  sku                 = "VpnGw1AZ" # non-AZ SKUs retired by Azure
   active_active       = false
   bgp_enabled         = true
 
@@ -121,7 +122,7 @@ resource "azurerm_virtual_network_gateway" "vpn" {
 resource "aws_vpn_gateway" "main" {
   vpc_id          = data.aws_vpc.main.id
   amazon_side_asn = local.aws_asn
-  tags   = { Name = "callops-vgw" }
+  tags            = { Name = "callops-vgw" }
 }
 
 resource "aws_customer_gateway" "azure" {

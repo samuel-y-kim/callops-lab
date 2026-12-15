@@ -55,7 +55,7 @@ resource "azurerm_cognitive_deployment" "chat" {
   }
 
   sku {
-    name     = "Standard"
-    capacity = 1 # 1K tokens/minute - plenty for a lab
+    name     = var.sku_name
+    capacity = 10 # 10K tokens/minute; billing is per token, capacity itself is free
   }
 }

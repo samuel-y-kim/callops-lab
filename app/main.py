@@ -72,7 +72,7 @@ def azure_openai_summary(transcript: str) -> tuple[str, str]:
     """Phase 8: AI deployment. Calls an Azure OpenAI chat deployment."""
     endpoint = os.environ["AZURE_OPENAI_ENDPOINT"].rstrip("/")
     deployment = os.environ["AZURE_OPENAI_DEPLOYMENT"]
-    url = f"{endpoint}/openai/deployments/{deployment}/chat/completions?api-version=2024-06-01"
+    url = f"{endpoint}/openai/deployments/{deployment}/chat/completions?api-version={os.getenv('AZURE_OPENAI_API_VERSION', '2025-04-01-preview')}"
     body = {
         "messages": [
             {
@@ -82,7 +82,7 @@ def azure_openai_summary(transcript: str) -> tuple[str, str]:
             },
             {"role": "user", "content": transcript},
         ],
-        "max_tokens": 120,
+        "max_completion_tokens": 1000,  # GPT-5 family: reasoning tokens count toward this limit
     }
     r = httpx.post(url, json=body, headers={"api-key": os.environ["AZURE_OPENAI_KEY"]}, timeout=20)
     r.raise_for_status()

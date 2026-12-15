@@ -1,0 +1,41 @@
+== 1. AWS tunnel status
+---------------------------------------------
+|          DescribeVpnConnections           |
++-----------------+-------+-----------------+
+|  18.210.107.200 |  UP   |  1 BGP ROUTES   |
+|  18.213.185.1   |  DOWN |  IPSEC IS DOWN  |
++-----------------+-------+-----------------+
+== 2. Azure BGP peer
+Neighbor      ASN    State      ConnectedDuration    RoutesReceived    MessagesSent    MessagesReceived
+------------  -----  ---------  -------------------  ----------------  --------------  ------------------
+169.254.21.1  64512  Connected  00:16:30.6805330     1                 115             104
+== 3. Routes Azure learned
+Network          NextHop       Origin    SourcePeer    AsPath    Weight
+---------------  ------------  --------  ------------  --------  --------
+10.30.0.0/16                   Network   10.30.255.30            32768
+169.254.21.1/32                Network   10.30.255.30            32768
+10.20.0.0/16     169.254.21.1  EBgp      169.254.21.1  64512     32768
+== 4. Routes AWS learned
+----------------------------------------------------------------------------------
+|                               DescribeRouteTables                              |
++--------------+-------------------------+-----------------------------+---------+
+|  10.20.0.0/16|  local                  |  CreateRouteTable           |  active |
+|  0.0.0.0/0   |  igw-09de9482a2b395ba7  |  CreateRoute                |  active |
+|  10.30.0.0/16|  vgw-0a13875c2484217fd  |  EnableVgwRoutePropagation  |  active |
++--------------+-------------------------+-----------------------------+---------+
+== 5. Private ping + curl Azure VM -> EC2
+EC2 private IP: 10.20.1.134
+Enable succeeded: 
+[stdout]
+PING 10.20.1.134 (10.20.1.134) 56(84) bytes of data.
+64 bytes from 10.20.1.134: icmp_seq=1 ttl=127 time=6.22 ms
+64 bytes from 10.20.1.134: icmp_seq=2 ttl=127 time=5.23 ms
+64 bytes from 10.20.1.134: icmp_seq=3 ttl=127 time=5.12 ms
+64 bytes from 10.20.1.134: icmp_seq=4 ttl=127 time=5.52 ms
+
+--- 10.20.1.134 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 5.119/5.521/6.218/0.427 ms
+{"status":"ok","version":"317ad5b","ai_mode":"rule-based"}
+[stderr]
+
