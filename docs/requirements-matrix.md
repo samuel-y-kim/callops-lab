@@ -52,7 +52,7 @@ Lab layout this matrix assumes:
 | C3 | Hybrid: cloud ↔ cloud | AWS VGW ⇄ Azure VpnGw1AZ, IPsec + eBGP 64512/65515 | Tunnel UP, BGP Connected, routes learned both sides, private ping + curl. **PASS 2026-12-15:** tunnel 1 UP, BGP Connected, 10.20/16 ⇄ 10.30/16 learned, 4/4 ping 5.5 ms avg, curl 200 (`evidence/C3/`) | 2 | ✅ |
 | C3b | Hybrid redundancy | **Both** AWS tunnels in use + Azure gateway **active-active** | Kill one tunnel → traffic continues; failover time measured | 7 | ⬜ |
 | C4 | Hybrid: DC ↔ cloud | FortiGate ⇄ AWS, Palo Alto ⇄ Azure, IPsec + BGP | VM on DC VLAN 10 reaches EC2 and the Azure VM by private IP | 7 | ⬜ |
-| C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests | 1–3 | 🔵 |
+| C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests **2026-12-16 route export** (`evidence/C5/routes-20261216-*.txt`): AWS lab VPC 10.20.0.0/16 = 1 public RT (0.0.0.0/0 → IGW) + unused main RT; Azure callops-vm effective routes = VnetLocal 10.30.0.0/16 + Internet default. No VPN-learned routes on either side (VPN gateways not deployed right now), no private subnet/NAT yet. Remaining: private subnet + NAT, re-export with VPN up. | 1–3 | 🔵 |
 
 ## D. Network
 
