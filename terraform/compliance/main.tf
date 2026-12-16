@@ -228,19 +228,19 @@ resource "azurerm_log_analytics_workspace" "main" {
 locals {
   rg = data.azurerm_resource_group.main.id
   diag_targets = {
-    nsg_app     = "${local.rg}/providers/Microsoft.Network/networkSecurityGroups/callops-nsg"
-    nsg_dc      = "${local.rg}/providers/Microsoft.Network/networkSecurityGroups/callops-dc-nsg"
-    vnet        = "${local.rg}/providers/Microsoft.Network/virtualNetworks/callops-vnet"
-    pip_app     = "${local.rg}/providers/Microsoft.Network/publicIPAddresses/callops-pip"
-    pip_dchost  = "${local.rg}/providers/Microsoft.Network/publicIPAddresses/callops-dchost-pip"
-    nic_app     = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-nic"
-    nic_dchost  = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-dchost-nic"
-    nic_pve     = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-pve01-nic"
-    vm_app      = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-vm"
-    vm_dchost   = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-dchost"
-    vm_pve      = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-pve01"
-    rsv         = "${local.rg}/providers/Microsoft.RecoveryServices/vaults/callops-rsv"
-    openai      = "${local.rg}/providers/Microsoft.CognitiveServices/accounts/${var.openai_account}"
+    nsg_app    = "${local.rg}/providers/Microsoft.Network/networkSecurityGroups/callops-nsg"
+    nsg_dc     = "${local.rg}/providers/Microsoft.Network/networkSecurityGroups/callops-dc-nsg"
+    vnet       = "${local.rg}/providers/Microsoft.Network/virtualNetworks/callops-vnet"
+    pip_app    = "${local.rg}/providers/Microsoft.Network/publicIPAddresses/callops-pip"
+    pip_dchost = "${local.rg}/providers/Microsoft.Network/publicIPAddresses/callops-dchost-pip"
+    nic_app    = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-nic"
+    nic_dchost = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-dchost-nic"
+    nic_pve    = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-pve01-nic"
+    vm_app     = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-vm"
+    vm_dchost  = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-dchost"
+    vm_pve     = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-pve01"
+    rsv        = "${local.rg}/providers/Microsoft.RecoveryServices/vaults/callops-rsv"
+    openai     = "${local.rg}/providers/Microsoft.CognitiveServices/accounts/${var.openai_account}"
   }
 }
 

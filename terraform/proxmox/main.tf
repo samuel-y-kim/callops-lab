@@ -98,6 +98,7 @@ resource "azurerm_linux_virtual_machine" "pve" {
 
 # ZFS pool disk
 resource "azurerm_managed_disk" "zfs" {
+  #checkov:skip=CKV_AZURE_93:R19 platform-managed keys (SSE) for the lab, no customer-managed disk encryption set
   name                 = "callops-pve01-zfs"
   location             = data.azurerm_resource_group.main.location
   resource_group_name  = data.azurerm_resource_group.main.name
@@ -105,6 +106,9 @@ resource "azurerm_managed_disk" "zfs" {
   create_option        = "Empty"
   disk_size_gb         = 128
   tags                 = local.tags
+
+  public_network_access_enabled = false # CKV_AZURE_251: no SAS export/import over the internet
+  network_access_policy         = "DenyAll"
 }
 
 resource "azurerm_virtual_machine_data_disk_attachment" "zfs" {
