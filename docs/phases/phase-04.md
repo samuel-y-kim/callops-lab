@@ -1,20 +1,20 @@
 # Phase 4: Hardening & compliance
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 0 met, 2 partial, 0 built but untested, 9 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 1 met, 4 partial, 0 built but untested, 6 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R8 | Hardening, vulnerability remediation, security validation, compliance | See K1–K6 | Per-row tests | ⬜ Not started |
 | R11 | Automation & standardization | See A1–A5 | Per-row tests | 🔵 Partial |
-| S2 | Linux servers | Ubuntu 22.04 + Amazon Linux 2023 deployed and managed | Already running on Azure and EC2; Ansible inventory reaches all Linux hosts | 🔵 Partial |
-| Z4 | Hardening | CIS Level 1 via Ansible (Linux) and GPO/PowerShell (Windows) | CIS score before vs after | ⬜ Not started |
-| K1 | Vulnerability remediation | Trivy (images), Checkov (Terraform), OS scans | Findings count before → fixes → after (report) | ⬜ Not started |
+| S2 | Linux servers | Ubuntu 22.04 + Amazon Linux 2023 deployed and managed | Already running on Azure and EC2; Ansible inventory reaches all Linux hosts. **PASS 2026-12-16:** Ansible runs on both hosts (SSM / run-command, no SSH) (`evidence/A2/ansible-cis-20261216-080510.txt`) | ✅ Met |
+| Z4 | Hardening | CIS Level 1 via Ansible (Linux) and GPO/PowerShell (Windows) | CIS score before vs after. **Linux PASS 2026-12-16:** CIS L1 subset applied to AL2023 + Ubuntu 22.04 (12 / 11 changes), verified sshd/sysctl/auditd (`evidence/A2/`); Windows GPOs in phase 5 | 🔵 Partial |
+| K1 | Vulnerability remediation | Trivy (images), Checkov (Terraform), OS scans | Findings count before → fixes → after (report). **Progress 2026-12-16:** Checkov 39 → 30 failed (118 → 252 passed) with fixes in code + risk register (`evidence/K/checkov-*.txt`); OS scan pending | 🔵 Partial |
 | K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | ⬜ Not started |
 | K3 | NIST | Azure Policy NIST 800-53 initiative + AWS Config conformance pack | Compliance % screenshot, fixes applied, re-scan | ⬜ Not started |
 | K4 | ISO 27001 | Azure Policy ISO 27001 initiative | Compliance % + remediation | ⬜ Not started |
 | K5 | SOC 2 | Control mapping: each criterion → lab evidence file | Completed mapping sheet | ⬜ Not started |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
-| A2 | Ansible | CIS hardening + app deploy playbooks | Idempotent second run = 0 changes | ⬜ Not started |
+| A2 | Ansible | CIS hardening + app deploy playbooks | Idempotent second run = 0 changes. **CIS PASS 2026-12-16:** 2nd run changed=0 on both hosts (`evidence/A2/ansible-cis-20261216-080510.txt`); deploy playbook with auto-rollback written | 🔵 Partial |
 
 ## Cross-cutting rows (apply to every phase)
 

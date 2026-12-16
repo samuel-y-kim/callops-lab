@@ -1,12 +1,12 @@
 # Phase 1: Cloud foundation + CI
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **14 requirement rows: 4 met, 10 partial, 0 built but untested, 0 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **14 requirement rows: 5 met, 9 partial, 0 built but untested, 0 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 🔵 Partial |
 | R11 | Automation & standardization | See A1–A5 | Per-row tests | 🔵 Partial |
-| S2 | Linux servers | Ubuntu 22.04 + Amazon Linux 2023 deployed and managed | Already running on Azure and EC2; Ansible inventory reaches all Linux hosts | 🔵 Partial |
+| S2 | Linux servers | Ubuntu 22.04 + Amazon Linux 2023 deployed and managed | Already running on Azure and EC2; Ansible inventory reaches all Linux hosts. **PASS 2026-12-16:** Ansible runs on both hosts (SSM / run-command, no SSH) (`evidence/A2/ansible-cis-20261216-080510.txt`) | ✅ Met |
 | C1 | AWS | VPC, public and private subnets, EC2, IAM role + SSM, IMDSv2 (Terraform) | Smoke test PASS; SSM session works; no port 22 open | ✅ Met |
 | C2 | Azure | VNet, NSG, VM via cloud-init (Terraform) | Smoke test PASS | ✅ Met |
 | C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests | 🔵 Partial |

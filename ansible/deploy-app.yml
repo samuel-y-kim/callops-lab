@@ -1,0 +1,62 @@
+# App deploy/upgrade with automatic rollback. Runs on the host (ansible-pull style):
+#   ansible-playbook -i localhost, -c local ansible/deploy-app.yml [-e ref=<git sha/tag>]
+# Builds the image from the repo at `ref`, swaps the container, health-checks it,
+# and rolls back to the previous image if /health fails.
+- name: Deploy CallOps app
+  hosts: all
+  become: true
+  vars:
+    repo_dir: /opt/callops
+    ref: main
+    image: callops-lab
+    container: callops
+  tasks:
+    - name: Fetch code
+      ansible.builtin.git:
+        repo: https://github.com/samuel-y-kim/callops-lab.git
+        dest: "{{ repo_dir }}"
+        version: "{{ ref }}"
+        force: true
+      register: code
+
+    - name: Current running image id (for rollback)
+      ansible.builtin.command: docker inspect --format '{{ "{{" }}.Image{{ "}}" }}' {{ container }}
+      register: prev
+      changed_when: false
+      failed_when: false
+
+    - name: Build image tagged with the commit
+      ansible.builtin.command: >
+        docker build -q -t {{ image }}:{{ code.after[:7] }} -t {{ image }}:latest
+        --build-arg APP_VERSION={{ code.after[:7] }} {{ repo_dir }}/app
+      register: build
+      changed_when: (prev.stdout | default('')) != (build.stdout | trim)
+
+    - name: Deploy and verify, roll back on failure
+      when: build.changed
+      block:
+        - name: Replace container
+          ansible.builtin.shell: |
+            docker rm -f {{ container }} >/dev/null 2>&1 || true
+            docker run -d --name {{ container }} --restart unless-stopped -p 8000:8000 {{ image }}:{{ code.after[:7] }}
+        - name: Health check
+          ansible.builtin.uri:
+            url: http://localhost:8000/health
+            return_content: true
+          register: health
+          retries: 12
+          delay: 5
+          until: health.status == 200 and code.after[:7] in health.content
+      rescue:
+        - name: Roll back to previous image
+          ansible.builtin.shell: |
+            docker rm -f {{ container }} >/dev/null 2>&1 || true
+            docker run -d --name {{ container }} --restart unless-stopped -p 8000:8000 {{ prev.stdout }}
+          when: prev.rc == 0
+        - name: Fail the run after rollback
+          ansible.builtin.fail:
+            msg: "Deploy of {{ code.after[:7] }} failed health check; rolled back to previous image"
+
+    - name: Report
+      ansible.builtin.debug:
+        msg: "running {{ code.after[:7] }} (changed={{ build.changed }})"

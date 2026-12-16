@@ -1,0 +1,58 @@
+### AWS callops-app (i-043d4d0c38dc05621, Amazon Linux 2023) via SSM
+status: Success
+--- APPLY ---
+ok: [localhost]
+
+RUNNING HANDLER [load audit rules] *********************************************
+ok: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=19   changed=12   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+--- IDEMPOTENCE (2nd run, expect changed=0) ---
+PLAY RECAP *********************************************************************
+localhost                  : ok=16   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+--- VERIFY ---
+maxauthtries 4
+permitrootlogin no
+passwordauthentication no
+x11forwarding no
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.tcp_syncookies = 1
+kernel.randomize_va_space = 2
+active
+audit rules: 11
+{"status":"ok","version":"1ea0dac","ai_mode":"rule-based"}
+	
+
+### Azure callops-vm (Ubuntu 22.04) via run-command
+Enable succeeded: 
+[stdout]
+--- APPLY ---
+ok: [localhost]
+
+RUNNING HANDLER [load audit rules] *********************************************
+ok: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=17   changed=11   unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+
+--- IDEMPOTENCE (2nd run, expect changed=0) ---
+PLAY RECAP *********************************************************************
+localhost                  : ok=14   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+
+--- VERIFY ---
+maxauthtries 4
+permitrootlogin no
+passwordauthentication no
+x11forwarding no
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.tcp_syncookies = 1
+kernel.randomize_va_space = 2
+active
+audit rules: 10
+{"status":"ok","version":"317ad5b","ai_mode":"rule-based"}
+
+[stderr]
+
