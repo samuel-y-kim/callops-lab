@@ -1,0 +1,19 @@
+# Phase 2: Hybrid VPN + AI
+
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **5 requirement rows: 1 met, 4 partial, 0 built but untested, 0 not started.**
+
+| ID | Requirement | Deliverable | Acceptance test / evidence | Status |
+|---|---|---|---|---|
+| R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 🔵 Partial |
+| C3 | Hybrid: cloud ↔ cloud | AWS VGW ⇄ Azure VpnGw1AZ, IPsec + eBGP 64512/65515 | Tunnel UP, BGP Connected, routes learned both sides, private ping + curl. **PASS 2026-12-15:** tunnel 1 UP, BGP Connected, 10.20/16 ⇄ 10.30/16 learned, 4/4 ping 5.5 ms avg, curl 200 (`evidence/C3/`) | ✅ Met |
+| C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests | 🔵 Partial |
+| N3 | BGP | iBGP EVPN in the fabric + eBGP to firewalls and clouds | `show bgp l2vpn evpn summary` Established; cloud BGP up (cloud eBGP ✅ 2026-12-15) | 🔵 Partial |
+| F4 | VPNs | Cloud ↔ cloud + DC ↔ cloud IPsec | See C3 (✅), C4 | 🔵 Partial |
+
+## Cross-cutting rows (apply to every phase)
+
+| ID | Requirement | Status |
+|---|---|---|
+| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 |
+| R2 | Compute, storage, networking, cloud | 🔵 |
+| D1 | Implementation plans | 🔵 |

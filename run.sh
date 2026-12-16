@@ -10,6 +10,7 @@
 #   azplan / azapply / azdestroy - same for Azure
 #   vpnplan / vpnapply / vpndestroy - AWS<->Azure VPN (apply after aws+azure, destroy first)
 #   haplan / haapply / hatest / hadestroy - phase 3a: ALB + Auto Scaling Group across 2 AZs, failover test
+source "$(dirname "$0")/scripts/tfenv.sh"   # Terraform working data on the Linux disk (fast on WSL)
 set -uo pipefail
 cd "$(dirname "$0")"
 mkdir -p logs

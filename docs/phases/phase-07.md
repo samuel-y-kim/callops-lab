@@ -1,0 +1,30 @@
+# Phase 7: Firewalls & Zero Trust
+
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 0 met, 5 partial, 0 built but untested, 11 not started.**
+
+| ID | Requirement | Deliverable | Acceptance test / evidence | Status |
+|---|---|---|---|---|
+| R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 🔵 Partial |
+| R5 | NGFW, VPNs, segmentation, Zero Trust | See F1–F4, Z1–Z4 | Per-row tests | ⬜ Not started |
+| C3b | Hybrid redundancy | **Both** AWS tunnels in use + Azure gateway **active-active** | Kill one tunnel → traffic continues; failover time measured | ⬜ Not started |
+| C4 | Hybrid: DC ↔ cloud | FortiGate ⇄ AWS, Palo Alto ⇄ Azure, IPsec + BGP | VM on DC VLAN 10 reaches EC2 and the Azure VM by private IP | ⬜ Not started |
+| N7 | DC interconnects | Border leaf → NGFW → IPsec/BGP to both clouds | Traceroute DC → cloud via border leaf + firewall | ⬜ Not started |
+| N8 | Firewalls / VPNs | See F1–F4 | Per-row tests | ⬜ Not started |
+| F1 | Fortinet | FortiGate-VM: zones, policies, IPS, IPsec to AWS | Policy hit counts; IPS blocks test signature (EICAR / test URL) | ⬜ Not started |
+| F2 | Palo Alto | VM-Series: zones, App-ID, threat profile, IPsec to Azure | App-ID log shows app-based allow/deny | ⬜ Not started |
+| F3 | NGFW segmentation | VLAN 10 ↔ 20 deny-by-default, only required ports allowed | Allowed port passes, disallowed port blocked and logged | ⬜ Not started |
+| F4 | VPNs | Cloud ↔ cloud + DC ↔ cloud IPsec | See C3 (✅), C4 | 🔵 Partial |
+| Z1 | Zero Trust | No implicit trust: identity-based access, micro-segmentation, no public admin ports | nmap from internet shows only app port to admin IP; no SSH/RDP open | 🔵 Partial |
+| Z2 | IAM | Least-privilege IAM role; Entra ID RBAC; MFA on admin accounts | IAM policy review; MFA enforced screenshot | 🔵 Partial |
+| Z3 | Segmentation | SG/NSG + VLAN + firewall zones | Covered by F3 + SG/NSG tests | 🔵 Partial |
+| K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | ⬜ Not started |
+| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
+| P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2 | ⬜ Not started |
+
+## Cross-cutting rows (apply to every phase)
+
+| ID | Requirement | Status |
+|---|---|---|
+| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 |
+| R2 | Compute, storage, networking, cloud | 🔵 |
+| D1 | Implementation plans | 🔵 |

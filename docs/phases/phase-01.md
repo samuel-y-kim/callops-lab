@@ -1,0 +1,28 @@
+# Phase 1: Cloud foundation + CI
+
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **14 requirement rows: 4 met, 10 partial, 0 built but untested, 0 not started.**
+
+| ID | Requirement | Deliverable | Acceptance test / evidence | Status |
+|---|---|---|---|---|
+| R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 🔵 Partial |
+| R11 | Automation & standardization | See A1–A5 | Per-row tests | 🔵 Partial |
+| S2 | Linux servers | Ubuntu 22.04 + Amazon Linux 2023 deployed and managed | Already running on Azure and EC2; Ansible inventory reaches all Linux hosts | 🔵 Partial |
+| C1 | AWS | VPC, public and private subnets, EC2, IAM role + SSM, IMDSv2 (Terraform) | Smoke test PASS; SSM session works; no port 22 open | ✅ Met |
+| C2 | Azure | VNet, NSG, VM via cloud-init (Terraform) | Smoke test PASS | ✅ Met |
+| C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests | 🔵 Partial |
+| Z1 | Zero Trust | No implicit trust: identity-based access, micro-segmentation, no public admin ports | nmap from internet shows only app port to admin IP; no SSH/RDP open | 🔵 Partial |
+| Z2 | IAM | Least-privilege IAM role; Entra ID RBAC; MFA on admin accounts | IAM policy review; MFA enforced screenshot | 🔵 Partial |
+| Z3 | Segmentation | SG/NSG + VLAN + firewall zones | Covered by F3 + SG/NSG tests | 🔵 Partial |
+| H5 | Monitoring | Prometheus/Grafana (app metrics) + Azure Monitor metric alert on Traffic Manager endpoint health (severity 1, action group `callops-ops`) | Alert fires when the primary goes down. **PASS 2026-12-16:** `callops-primary-endpoint-down` fired 4 min 50 s after the AWS outage during the cross-cloud drill (`evidence/H3/crosscloud-failover-20261216-062317.txt`) | ✅ Met |
+| A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 🔵 Partial |
+| A4 | Python | SKU picker, smoke test, AI app | Already used | ✅ Met |
+| A5 | Standardization / IaC | Naming + tagging standard, CI gate on every change | CI green; tag policy enforced | 🔵 Partial |
+| P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover | 🔵 Partial |
+
+## Cross-cutting rows (apply to every phase)
+
+| ID | Requirement | Status |
+|---|---|---|
+| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 |
+| R2 | Compute, storage, networking, cloud | 🔵 |
+| D1 | Implementation plans | 🔵 |

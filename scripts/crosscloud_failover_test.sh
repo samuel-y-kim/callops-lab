@@ -11,10 +11,13 @@ set -uo pipefail
 TARGET=900
 OUT="evidence/H3"; mkdir -p "$OUT"
 LOG="$OUT/crosscloud-failover-$(date +%Y%m%d-%H%M%S).txt"
-cd terraform/failover || { echo "run from the repo root"; exit 1; }
-FQDN=$(terraform output -raw fqdn); AWS_IP=$(terraform output -raw aws_ip); AZ_IP=$(terraform output -raw azure_ip)
-IID=$(terraform output -raw aws_instance_id); RG=$(terraform output -raw resource_group)
-cd - >/dev/null
+# Read outputs straight from the state file (fast; no terraform process needed).
+STATE="terraform/failover/terraform.tfstate"
+[ -f "$STATE" ] || { echo "run from the repo root after applying terraform/failover"; exit 1; }
+out() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["outputs"].get(sys.argv[2],{}).get("value",""))' "$STATE" "$1"; }
+FQDN=$(out fqdn); AWS_IP=$(out aws_ip); AZ_IP=$(out azure_ip); IID=$(out aws_instance_id); RG=$(out resource_group)
+ALERT_ID=$(out alert_rule_id)
+[ -n "$FQDN" ] && [ -n "$IID" ] || { echo "ABORT: outputs missing from $STATE"; exit 1; }
 
 resolve() { getent ahosts "$FQDN" | awk 'NR==1{print $1}'; }
 cloud()   { case "$1" in "$AWS_IP") echo AWS;; "$AZ_IP") echo AZURE;; "") echo none;; *) echo "other($1)";; esac; }
@@ -53,7 +56,6 @@ done
 RTO=$((FIRST_AZ - T0))
 echo "--- on Azure: keep serving while waiting for the H5 alert to fire (max 10 min)"
 AZ_ERR=0; ALERT_T=0
-ALERT_ID=$(cd terraform/failover && terraform output -raw alert_rule_id 2>/dev/null)
 SUB=$(az account show --query id -o tsv)
 while [ $(( $(date +%s) - FIRST_AZ )) -lt 600 ]; do
   read -r C CODE < <(probe); [ "$CODE" = 200 ] || AZ_ERR=$((AZ_ERR+1))

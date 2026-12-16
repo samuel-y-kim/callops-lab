@@ -1,0 +1,25 @@
+# Phase 8: Migrations & cutovers
+
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 0 met, 2 partial, 0 built but untested, 9 not started.**
+
+| ID | Requirement | Deliverable | Acceptance test / evidence | Status |
+|---|---|---|---|---|
+| R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests | ⬜ Not started |
+| R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | 🔵 Partial |
+| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
+| M1 | DC migration | ESXi → Proxmox VM move (OVF export, qm importovf) | VM runs on Proxmox, same app check passes | ⬜ Not started |
+| M2 | Hardware refresh | Drain host, migrate VMs, decommission "old" host | Zero app downtime during move (log) | ⬜ Not started |
+| M3 | Cloud migration | DC VM → AWS (VM Import / AWS MGN) and Hyper-V VM → Azure (VHD) | Migrated VMs boot and pass smoke test in cloud | ⬜ Not started |
+| M4 | Cutovers | Blue/green v1 → v2 behind ALB with MOP | Cutover in window, rollback rehearsed, timings logged | ⬜ Not started |
+| D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written | ⬜ Not started |
+| D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log | ⬜ Not started |
+| P1 | Customer communication | Change notification + post-change report templates, used for M4 | Filled examples | ⬜ Not started |
+| P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover | 🔵 Partial |
+
+## Cross-cutting rows (apply to every phase)
+
+| ID | Requirement | Status |
+|---|---|---|
+| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 |
+| R2 | Compute, storage, networking, cloud | 🔵 |
+| D1 | Implementation plans | 🔵 |
