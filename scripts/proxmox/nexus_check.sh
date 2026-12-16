@@ -3,7 +3,9 @@ set -uo pipefail
 nx() { sshpass -p "$NXPW" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR admin@$1 "$2" 2>&1; }
 for sw in "spine1 192.168.120.11" "spine2 192.168.120.12" "leaf1 192.168.120.21" "leaf2 192.168.120.22"; do
   set -- $sw; echo; echo "######## $1 ($2) ########"
-  nx $2 "show version | include 'NXOS: version|uptime'" || { echo "$1 not reachable yet"; continue; }
+  nx $2 "show version | include 'NXOS: version|uptime'" || { echo "$1 not reachable yet; serial console tail:"
+    id=$(qm list | awk -v n=$1 '$2==n{print $1}')
+    (printf '\r'; sleep 3) | timeout 5 socat - UNIX-CONNECT:/var/run/qemu-server/$id.serial0 2>/dev/null | tr -d '\r' | tail -8; continue; }
   nx $2 "show ip ospf neighbors"
   nx $2 "show bgp l2vpn evpn summary | begin Neighbor"
   case $1 in leaf*) nx $2 "show nve peers"; nx $2 "show nve vni"; nx $2 "show ip arp vrf TENANT";; esac

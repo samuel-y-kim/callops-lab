@@ -1,0 +1,21 @@
+Enable succeeded: 
+[stdout]
+generating cloud-init ISO
+generating cloud-init ISO
+generating cloud-init ISO
+=== EVIDENCE nexus build ===
+KVM acceleration: yes
+      VMID NAME                 STATUS     MEM(MiB)   BOOTDISK(GiB) PID       
+       201 spine1               running    10240              0.00 81778     
+       202 spine2               running    10240              0.00 82484     
+       211 leaf1                running    10240              0.00 82758     
+       212 leaf2                running    10240             14.14 83083     
+       311 h1                   running    1024               3.00 83314     
+       312 h2                   running    1024               3.00 83440     
+       313 h3                   running    1024               3.00 83539     
+               total        used        free      shared  buff/cache   available
+Mem:              62           9          46           0           7          53
+Switches take ~10-15 min to boot NX-OS. Then: bash scripts/nexus_up.sh check
+
+[stderr]
+

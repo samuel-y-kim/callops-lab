@@ -1,0 +1,21 @@
+Enable succeeded: 
+[stdout]
+=== EVIDENCE esxi build ===
+cores: 4
+cpu: host
+ide2: local:iso/esxi8-ks.iso,media=cdrom,size=34K
+memory: 8192
+name: esxi01
+net0: vmxnet3=BC:24:11:29:84:B7,bridge=vmbr1,trunks=10;20
+scsi0: tank:vm-401-disk-0,size=40G
+/tank/nfs     	192.168.120.0/24(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,no_root_squash,no_all_squash)
+               total        used        free      shared  buff/cache   available
+Mem:              62          38          17           0           7          24
+Unattended install + reboot takes ~10-15 min. Then: bash scripts/esxi_up.sh check
+
+[stderr]
+sed: can't read /tmp/tmp.2q2dEdNkJx/iso/BOOT.CFG: No such file or directory
+sed: can't read /tmp/tmp.2q2dEdNkJx/iso/EFI/BOOT/BOOT.CFG: No such file or directory
+Warning: creating filesystem that does not conform to ISO-9660.
+genisoimage: Uh oh, I cant find the boot image 'ISOLINUX.BIN' !
+
