@@ -1,0 +1,10 @@
+=== HA failover test (crash) @ Wed Dec 16 08:34:51 EST 2026 ===
+ALB: callops-alb-658254711.us-east-1.elb.amazonaws.com   ASG: callops-asg   duration: 180s
+--- instances before ---
+i-04b76bdb87ec225b9	us-east-1a	InService	Healthy
+i-0dc64934ebc72c61c	us-east-1b	InService	Healthy
+08:35:34 CRASH (abrupt EC2 terminate) i-04b76bdb87ec225b9
+shutting-down
+08:35:52 FAIL http=502
+08:35:55 FAIL http=502
+08:35:59 FAIL http=000

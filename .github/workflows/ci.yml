@@ -3,7 +3,8 @@
 #   2. docker    - build the image; on main, push it to GitHub Container Registry
 #   3. terraform - fmt check + validate for every stack (no cloud credentials needed)
 #   4. security  - Checkov (Terraform misconfigurations) + Trivy (image CVEs), reports kept as artifacts.
-#                  Report-only for now (phase 4 baseline); switched to blocking after remediation.
+#                  Blocking: any new Checkov finding or a fixable CRITICAL image CVE fails the build.
+#                  Accepted risks are inline #checkov:skip comments tied to docs/risk-register.md.
 name: ci
 
 on:
@@ -72,14 +73,19 @@ jobs:
         run: |
           pip install --quiet checkov
           mkdir -p reports
-          checkov -d terraform --framework terraform --compact --soft-fail -o cli -o junitxml --output-file-path console,reports | tee reports/checkov.txt
+          set -o pipefail
+          checkov -d terraform --framework terraform --compact -o cli -o junitxml --output-file-path console,reports | tee reports/checkov.txt
       - name: Build image for scanning
         run: docker build -t callops-scan:${{ github.sha }} app
-      - name: Trivy - image vulnerability scan (HIGH/CRITICAL, fixable)
+      - name: Trivy - image vulnerability scan (report HIGH/CRITICAL, block fixable CRITICAL)
         run: |
+          set -o pipefail
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
             image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --no-progress \
             callops-scan:${{ github.sha }} | tee reports/trivy.txt
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+            image --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress --quiet \
+            callops-scan:${{ github.sha }}
       - name: Keep scan reports
         if: always()
         uses: actions/upload-artifact@v4

@@ -5,3 +5,10 @@ i-0063525e1817835e3	us-east-1b	InService	Healthy
 i-04b76bdb87ec225b9	us-east-1a	InService	Healthy
 08:29:26 GRACEFUL TERMINATE (ASG drains target first) i-0063525e1817835e3
 InProgress
+--- instances after ---
+i-04b76bdb87ec225b9	us-east-1a	InService	Healthy
+i-0dc64934ebc72c61c	us-east-1b	InService	Healthy
+--- result ---
+requests total=153 ok=153 failed=0 removed=i-0063525e1817835e3
+availability during test: 100.00%
+RESULT: PASS (zero failed requests; 2 healthy instances)

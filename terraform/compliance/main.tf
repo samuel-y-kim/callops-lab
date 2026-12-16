@@ -69,6 +69,10 @@ resource "azurerm_resource_group_policy_assignment" "iso" {
 data "aws_caller_identity" "me" {}
 
 resource "aws_s3_bucket" "config" {
+  #checkov:skip=CKV_AWS_18:R18 this bucket only receives Config snapshots, logging it needs another bucket
+  #checkov:skip=CKV_AWS_144:R18 lab evidence, 90-day expiry, no cross-region copy needed
+  #checkov:skip=CKV_AWS_145:R18 SSE-S3 with TLS-only policy, KMS adds a key policy for Config with no lab benefit
+  #checkov:skip=CKV2_AWS_62:R18 no consumer for object events
   bucket        = "callops-config-${data.aws_caller_identity.me.account_id}"
   force_destroy = true
 }
@@ -108,6 +112,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "config" {
     }
     noncurrent_version_expiration {
       noncurrent_days = 30
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
     }
   }
 }
@@ -150,6 +157,7 @@ resource "aws_iam_service_linked_role" "config" {
 }
 
 resource "aws_config_configuration_recorder" "main" {
+  #checkov:skip=CKV2_AWS_48:R18 records only the lab resource types to keep Config cost low
   name     = "callops-recorder"
   role_arn = "arn:aws:iam::${data.aws_caller_identity.me.account_id}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig"
   recording_group {
@@ -169,6 +177,7 @@ resource "aws_config_delivery_channel" "main" {
 }
 
 resource "aws_config_configuration_recorder_status" "main" {
+  #checkov:skip=CKV2_AWS_45:R18 records only the lab resource types to keep Config cost low
   name       = aws_config_configuration_recorder.main.name
   is_enabled = true
   depends_on = [aws_config_delivery_channel.main]
