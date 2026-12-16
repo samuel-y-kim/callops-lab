@@ -18,4 +18,4 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **7 requirement rows: 0
 |---|---|---|
 | R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 |
 | R2 | Compute, storage, networking, cloud | 🔵 |
-| D1 | Implementation plans | 🔵 |
+| D1 | Implementation plans | ✅ |

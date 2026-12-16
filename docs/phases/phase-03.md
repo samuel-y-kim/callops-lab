@@ -5,7 +5,7 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 7
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R6 | HA, backup, DR, business continuity | See H1–H5 | Per-row tests | ✅ Met |
-| S3 | Storage | ZFS pool (Proxmox), NFS datastore for ESXi, EBS / Managed Disk snapshots | ESXi mounts NFS from Proxmox; disk snapshot restored in each cloud. **Cloud half PASS 2026-12-16:** AWS EBS snapshot (AMI) and Azure managed-disk snapshot each restored to a new machine (`evidence/H3/`); ZFS/NFS half in phase 5 | 🔵 Partial |
+| S3 | Storage | ZFS pool (Proxmox), NFS datastore for ESXi, EBS / Managed Disk snapshots | ESXi mounts NFS from Proxmox; disk snapshot restored in each cloud. **Cloud half PASS 2026-12-16:** AWS EBS snapshot (AMI) and Azure managed-disk snapshot each restored to a new machine (`evidence/H3/`); ZFS/NFS half in phase 5 **2026-12-16 AWS half done:** EBS snapshot snap-0dcd5fc3f508a7aa1 of the app volume (3 min 17 s) restored to vol-01603c3a87a653a7a (available, encrypted, 8 GiB) in 27 s, then both deleted (`evidence/S3/ebs-restore-20261216-134434.txt`). Remaining: Azure Managed Disk snapshot restore, ESXi NFS mount. | 🔵 Partial |
 | C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests **2026-12-16 route export** (`evidence/C5/routes-20261216-*.txt`): AWS lab VPC 10.20.0.0/16 = 1 public RT (0.0.0.0/0 → IGW) + unused main RT; Azure callops-vm effective routes = VnetLocal 10.30.0.0/16 + Internet default. No VPN-learned routes on either side (VPN gateways not deployed right now), no private subnet/NAT yet. Remaining: private subnet + NAT, re-export with VPN up. | 🔵 Partial |
 | N6 | Load balancing | AWS ALB (2 AZs) + Azure Standard Load Balancer + zone-balanced VM Scale Set (zones 1–2) | Stop one backend → impact window ≤ 15 s. **PASS:** AWS 13 s (2026-12-15, `evidence/H1/`); Azure 10 s, 4/212 failed, 98.11% (2026-12-16, `evidence/N6/azure-lb-crash-20261216-011850.txt`); a second clean Azure run gave 8 s | ✅ Met |
 | H1 | HA | ALB + ASG across 2 AZs; redundant VPN (C3b, phase 7) | Graceful: 0 failed requests. Crash: customer-impact window ≤ 15 s + healthy replacement. **PASS 2026-12-15:** graceful 185/185 (100%); crash 13 s window, 97.4%, replacement healthy. First run failed (28 s) → health check tuned (`evidence/H1/`) **Re-test with phase 4 hardening (WAF, ALB logs, SG rules, KMS logs) 2026-12-16:** graceful 153/153, crash impact 7 s (`evidence/H1/ha-graceful-20261216-0828.txt`, `ha-crash-20261216-0834.txt`) | ✅ Met |
@@ -20,4 +20,4 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 7
 |---|---|---|
 | R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 |
 | R2 | Compute, storage, networking, cloud | 🔵 |
-| D1 | Implementation plans | 🔵 |
+| D1 | Implementation plans | ✅ |

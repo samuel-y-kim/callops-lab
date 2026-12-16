@@ -115,7 +115,7 @@ Lab layout this matrix assumes:
 
 | ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
 |---|---|---|---|---|---|
-| D1 | Implementation plans | One per phase (scope, steps, risks, tests) | Plans in `docs/plans/` | All | 🔵 |
+| D1 | Implementation plans | One per phase (scope, steps, risks, tests) | Plans in `docs/plans/` **2026-12-16:** `docs/plans/phase-01.md`…`phase-09.md` (scope rows, steps, risks, exit tests). | All | ✅ |
 | D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written. **Written 2026-12-16:** template + MOP-001 VPN build (executed for C3 on 2026-12-15), MOP-002 blue/green cutover, MOP-003 ESXi → Proxmox, each step with its own rollback (`docs/mops/`) | 8 | 🔵 |
 | D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log. **Rollback run PASS 2026-12-16:** known-bad release 37c1a9c deployed to AWS + Azure by Ansible; health check failed, playbook rolled back automatically to feea544 (downtime 66 s / 70 s) (`evidence/D3/rollback-drill-20261216-081654.txt`); per-step MOP rollbacks in phase 8 | 8 | 🔵 |
 | D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 9 | 🔵 |

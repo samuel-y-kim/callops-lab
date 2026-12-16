@@ -15,4 +15,4 @@ Generated 2026-12-16 from `docs/requirements-matrix.md` by `scripts/phase_report
 | [9](phase-09.md) | Productize as toolkit | 9 | 1 | 7 | 0 | 1 |
 | [10](phase-10.md) | Docs, demo, teardown | 0 | 0 | 0 | 0 | 0 |
 
-Whole matrix: 69 rows: 21 met, 28 partial, 4 built but untested, 16 not started. Rows shared by several phases are counted in each of them.
+Whole matrix: 69 rows: 22 met, 27 partial, 4 built but untested, 16 not started. Rows shared by several phases are counted in each of them.
