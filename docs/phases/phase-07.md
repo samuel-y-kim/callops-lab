@@ -1,6 +1,6 @@
 # Phase 7: Firewalls & Zero Trust
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 1 met, 7 partial, 0 built but untested, 8 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 1 met, 8 partial, 0 built but untested, 7 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -14,10 +14,10 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 
 | F2 | Palo Alto | VM-Series: zones, App-ID, threat profile, IPsec to Azure | App-ID log shows app-based allow/deny | ⬜ Not started |
 | F3 | NGFW segmentation | VLAN 10 ↔ 20 deny-by-default, only required ports allowed | Allowed port passes, disallowed port blocked and logged | ⬜ Not started |
 | F4 | VPNs | Cloud ↔ cloud + DC ↔ cloud IPsec | See C3 (✅), C4 | 🔵 Partial |
-| Z1 | Zero Trust | No implicit trust: identity-based access, micro-segmentation, no public admin ports | nmap from internet shows only app port to admin IP; no SSH/RDP open | 🔵 Partial |
+| Z1 | Zero Trust | No implicit trust: identity-based access, micro-segmentation, no public admin ports | nmap from internet shows only app port to admin IP; no SSH/RDP open **2026-12-16 external nmap (TCP 1–10000) of AWS callops-app 32.198.33.19:** 9,999 ports filtered, only 8000/tcp open; its SG sg-04e3d23a47be4cb43 allows 8000 only from the admin /32; no SSH/RDP exposed (`evidence/K2/nmap-20261216-1337*.txt`). Azure VM public IP still to scan. | 🔵 Partial |
 | Z2 | IAM | Least-privilege IAM role; Entra ID RBAC; MFA on admin accounts | IAM policy review; MFA enforced screenshot. **Azure OpenAI keyless PASS 2026-12-16:** API keys disabled, access by RBAC only (VM managed identity + operator), AI call succeeded with no key (`evidence/K/ai-keyless-20261216-0714.txt`). **MFA PASS 2026-12-16:** MFA enabled 09:33 on the AWS root and Microsoft admin accounts; AWS Config rule `callops-root-account-mfa-enabled` NON_COMPLIANT at 08:58 → COMPLIANT at 10:15 (`evidence/K/compliance-20261216-085853.txt` → `compliance-20261216-101521.txt`) | ✅ Met |
 | Z3 | Segmentation | SG/NSG + VLAN + firewall zones | Covered by F3 + SG/NSG tests | 🔵 Partial |
-| K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | ⬜ Not started |
+| K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change **2026-12-16 external nmap (TCP 1–10000) of AWS callops-app 32.198.33.19:** 9,999 ports filtered, only 8000/tcp open; its SG sg-04e3d23a47be4cb43 allows 8000 only from the admin /32; no SSH/RDP exposed (`evidence/K2/nmap-20261216-1337*.txt`). Azure VM public IP still to scan. | 🔵 Partial |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete **2026-12-16:** `docs/evidence-index.md` maps every met/partial row to its files: 13 of 21 met rows have runtime evidence, 8 are backed by repo deliverables only; 0 broken links. | 🔵 Partial |
 | P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2. **2026-12-16:** design-review checklist + security sign-off form written (`docs/templates/`); filled when C4 / F1–F2 are built in phase 7 | 🔵 Partial |
 

@@ -1,0 +1,10 @@
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-16 13:37 -0500
+Nmap scan report for ec2-32-198-33-19.compute-1.amazonaws.com (32.198.33.19)
+Host is up (0.030s latency).
+Not shown: 9999 filtered tcp ports (no-response)
+PORT     STATE SERVICE
+8000/tcp open  http-alt
+
+Nmap done: 1 IP address (1 host up) scanned in 914.81 seconds
+sg-04e3d23a47be4cb43
+69.118.120.49/32
