@@ -4,4 +4,4 @@ Install-WindowsFeature -Name Hyper-V, AD-Domain-Services, DNS, DHCP, RSAT-AD-Too
 # SMBv1 off (hardening baseline, also enforced later by GPO)
 Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
 Get-WindowsFeature Hyper-V, AD-Domain-Services, DNS, DHCP | Select-Object Name, InstallState
-Restart-Computer -Force
+shutdown.exe /r /t 15 /c "callops role install" | Out-Null   # delayed reboot so run-command returns first

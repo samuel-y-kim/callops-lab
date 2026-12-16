@@ -8,4 +8,4 @@ echo "== installing roles (5-10 min, VM reboots at the end) =="
 az vm run-command invoke -g callops-rg-eastus -n callops-dchost --command-id RunPowerShellScript \
   --scripts @scripts/onprem/01-host-roles.ps1 --query "value[].message" -o tsv
 echo "RDP: $(source scripts/tfout.sh; tfout onprem rdp)"
-echo "Password: (cd terraform/onprem && terraform output -raw admin_password)"
+echo "Password: source scripts/tfout.sh; tfout onprem admin_password"
