@@ -47,17 +47,9 @@ resource "azurerm_network_security_group" "dc" {
   resource_group_name = data.azurerm_resource_group.main.name
   tags                = local.tags
 
-  security_rule {
-    name                       = "allow-rdp-from-my-ip"
-    priority                   = 100
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "3389"
-    source_address_prefix      = var.my_ip_cidr
-    destination_address_prefix = "*"
-  }
+  # Z1 (2026-12-16): no inbound admin ports from the internet, not even RDP from the admin IP.
+  # Admin access is az vm run-command (Azure RBAC + activity log); [] removes the old rule.
+  security_rule = []
 }
 
 resource "azurerm_subnet_network_security_group_association" "dc" {
