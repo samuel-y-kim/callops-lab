@@ -12,7 +12,8 @@ az policy state trigger-scan -g $RG --no-wait >/dev/null 2>&1 || true   # async;
 for a in callops-nist-800-53-r5 callops-iso-27001; do
   echo "--- $a ---"
   az policy state summarize -g $RG --filter "policyAssignmentName eq '$a'" \
-    --query "{nonCompliantResources:value[0].results.nonCompliantResources, nonCompliantPolicies:value[0].results.nonCompliantPolicies, totalPolicies:length(value[0].policyDefinitions)}" -o json
+    --query "value[0].results.{nonCompliantResources:nonCompliantResources, nonCompliantPolicies:nonCompliantPolicies}" -o json || true
+  echo "  policy states: $(az policy state list -g $RG --filter "policyAssignmentName eq '$a'" --query "length([?complianceState=='Compliant'])" -o tsv 2>/dev/null) compliant, $(az policy state list -g $RG --filter "policyAssignmentName eq '$a'" --query "length([?complianceState=='NonCompliant'])" -o tsv 2>/dev/null) non-compliant"
   az policy state list -g $RG --filter "policyAssignmentName eq '$a' and complianceState eq 'NonCompliant'" \
     --query "[].{policy:policyDefinitionReferenceId, resource:resourceId}" -o tsv | awk -F'\t' '{n=split($2,a,"/"); print "  NonCompliant  " $1 "  ->  " a[n]}' | sort -u | head -40
 done

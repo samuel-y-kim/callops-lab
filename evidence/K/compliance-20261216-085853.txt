@@ -1,0 +1,102 @@
+=== Azure Policy: compliance for callops-rg-eastus (2026-12-16T08:58:53-05:00) ===
+--- callops-nist-800-53-r5 ---
+  policy states: 14 compliant, 78 non-compliant
+  NonCompliant  0015ea4d-51ff-4ce3-8d8c-f3f8f0179a56  ->  callops-dchost
+  NonCompliant  0015ea4d-51ff-4ce3-8d8c-f3f8f0179a56  ->  callops-pve01
+  NonCompliant  0015ea4d-51ff-4ce3-8d8c-f3f8f0179a56  ->  callops-vm
+  NonCompliant  013e242c-8828-4970-87b3-ab247555486d  ->  callops-dchost
+  NonCompliant  013e242c-8828-4970-87b3-ab247555486d  ->  callops-pve01
+  NonCompliant  037eea7a-bd0a-46c5-9a66-03aea78705d3  ->  callops-openai-g23w3u
+  NonCompliant  22730e10-96f6-4aac-ad84-9383d35b5917  ->  callops-dchost
+  NonCompliant  22730e10-96f6-4aac-ad84-9383d35b5917  ->  callops-pve01
+  NonCompliant  22730e10-96f6-4aac-ad84-9383d35b5917  ->  callops-vm
+  NonCompliant  237b38db-ca4d-4259-9e47-7882441ca2c0  ->  callops-dchost
+  NonCompliant  2a1a9cdf-e04d-429a-8416-3bfb72a1b26f  ->  callopsrstyauyf9
+  NonCompliant  2e94d99a-8a36-4563-bc77-810d8893b671  ->  callops-rsv
+  NonCompliant  331e8ea8-378a-410f-a2e5-ae22f38bb0da  ->  callops-pve01
+  NonCompliant  331e8ea8-378a-410f-a2e5-ae22f38bb0da  ->  callops-vm
+  NonCompliant  34c877ad-507e-4c82-993e-3452a6e0ad3c  ->  callopsrstyauyf9
+  NonCompliant  385f5831-96d4-41db-9a3c-cd3af78aaae6  ->  callops-dchost
+  NonCompliant  3cf2ab00-13f1-4d0c-8971-2ac904541a7e  ->  callops-dchost
+  NonCompliant  3cf2ab00-13f1-4d0c-8971-2ac904541a7e  ->  callops-pve01
+  NonCompliant  4733ea7b-a883-42fe-8cac-97454c2a9e4a  ->  callopsrstyauyf9
+  NonCompliant  4ceb8dc2-559c-478b-a15b-733fbf1e3738  ->  callops-dchost
+  NonCompliant  501541f7-f7e7-4cd6-868c-4190fdad3ac9  ->  callops-dchost
+  NonCompliant  501541f7-f7e7-4cd6-868c-4190fdad3ac9  ->  callops-pve01
+  NonCompliant  501541f7-f7e7-4cd6-868c-4190fdad3ac9  ->  callops-vm
+  NonCompliant  5752e6d6-1206-46d8-8ab1-ecc2f71a8112  ->  callops-dchost
+  NonCompliant  5b054a0d-39e2-4d53-bea3-9734cad2c69b  ->  callops-dchost
+  NonCompliant  630c64f9-8b6b-4c64-b511-6544ceff6fd6  ->  callops-pve01
+  NonCompliant  630c64f9-8b6b-4c64-b511-6544ceff6fd6  ->  callops-vm
+  NonCompliant  67121cc7-ff39-4ab8-b7e3-95b84dab487d  ->  callops-openai-g23w3u
+  NonCompliant  6ba6d016-e7c3-4842-b8f2-4992ebc0d72d  ->  callops-dchost
+  NonCompliant  6ba6d016-e7c3-4842-b8f2-4992ebc0d72d  ->  callops-pve01
+  NonCompliant  6ba6d016-e7c3-4842-b8f2-4992ebc0d72d  ->  callops-vm
+  NonCompliant  6edd7eda-6dd8-40f7-810d-67160c639cd9  ->  callopsrstyauyf9
+  NonCompliant  6fac406b-40ca-413b-bf8e-0bf964659c25  ->  callopsrstyauyf9
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-dchost
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-dchost_osdisk_1_6a8e3125f7c848ec9a56873644df1a2a
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-pve01
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-pve01-zfs
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-pve01_osdisk_1_6c1619457ba047a492ccfbdfea2b11ef
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-vm
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-vm_osdisk_1_957c54a5ceaa4c608e5cf14f034b004a
+--- callops-iso-27001 ---
+  policy states: 12 compliant, 38 non-compliant
+  NonCompliant  auditdiagnosticsetting  ->  callops-dc-nsg
+  NonCompliant  auditdiagnosticsetting  ->  callops-dchost
+  NonCompliant  auditdiagnosticsetting  ->  callops-dchost-nic
+  NonCompliant  auditdiagnosticsetting  ->  callops-dchost-pip
+  NonCompliant  auditdiagnosticsetting  ->  callops-nic
+  NonCompliant  auditdiagnosticsetting  ->  callops-nsg
+  NonCompliant  auditdiagnosticsetting  ->  callops-openai-g23w3u
+  NonCompliant  auditdiagnosticsetting  ->  callops-pip
+  NonCompliant  auditdiagnosticsetting  ->  callops-pve01
+  NonCompliant  auditdiagnosticsetting  ->  callops-pve01-nic
+  NonCompliant  auditdiagnosticsetting  ->  callops-rsv
+  NonCompliant  auditdiagnosticsetting  ->  callops-vm
+  NonCompliant  auditdiagnosticsetting  ->  callops-vm-restore-pip-fca75020a2e24cd2aae93bb9d62e569b
+  NonCompliant  auditdiagnosticsetting  ->  callops-vnet
+  NonCompliant  auditunrestrictednetworkaccesstostorageaccounts  ->  callopsrstyauyf9
+  NonCompliant  prerequisite_addsystemidentitywhennone  ->  callops-dchost
+  NonCompliant  prerequisite_addsystemidentitywhennone  ->  callops-pve01
+  NonCompliant  prerequisite_deployextensionlinux  ->  callops-pve01
+  NonCompliant  prerequisite_deployextensionlinux  ->  callops-vm
+  NonCompliant  prerequisite_deployextensionwindows  ->  callops-dchost
+  NonCompliant  previewauditlinuxvmaccountswithnopasswords  ->  callops-pve01
+  NonCompliant  previewauditlinuxvmaccountswithnopasswords  ->  callops-vm
+  NonCompliant  previewauditlinuxvmallowingremoteconnectionsfromaccountswithnopasswords  ->  callops-pve01
+  NonCompliant  previewauditlinuxvmallowingremoteconnectionsfromaccountswithnopasswords  ->  callops-vm
+  NonCompliant  previewauditlinuxvmpasswdfilepermissions  ->  callops-pve01
+  NonCompliant  previewauditlinuxvmpasswdfilepermissions  ->  callops-vm
+  NonCompliant  previewauditwindowsvmenforcespasswordcomplexityrequirements  ->  callops-dchost
+  NonCompliant  previewauditwindowsvmmaximumpasswordage70days  ->  callops-dchost
+  NonCompliant  previewauditwindowsvmminimumpasswordage1day  ->  callops-dchost
+  NonCompliant  previewauditwindowsvmpasswordsmustbeatleast14characters  ->  callops-dchost
+  NonCompliant  previewauditwindowsvmshouldnotallowprevious24passwords  ->  callops-dchost
+  NonCompliant  previewauditwindowsvmshouldnotstorepasswordsusingreversibleencryption  ->  callops-dchost
+  NonCompliant  previewmonitorunprotectednetworkendpointsinazuresecuritycenter  ->  callops-dchost
+  NonCompliant  previewmonitorunprotectednetworkendpointsinazuresecuritycenter  ->  callops-pve01
+  NonCompliant  previewmonitorunprotectednetworkendpointsinazuresecuritycenter  ->  callops-vm
+  NonCompliant  previewmonitorvmvulnerabilitiesinazuresecuritycenter  ->  callops-dchost
+  NonCompliant  previewmonitorvmvulnerabilitiesinazuresecuritycenter  ->  callops-pve01
+  NonCompliant  previewmonitorvmvulnerabilitiesinazuresecuritycenter  ->  callops-vm
+
+=== AWS Config rules (NIST 800-53 r5 mapping in rule description) ===
+----------------------------------------------------------------------
+|                   DescribeComplianceByConfigRule                   |
++----------------------------------------------+---------------------+
+|  callops-backup-plan-min-frequency-retention |  INSUFFICIENT_DATA  |
+|  callops-ec2-detailed-monitoring             |  INSUFFICIENT_DATA  |
+|  callops-ec2-imdsv2-check                    |  INSUFFICIENT_DATA  |
+|  callops-ec2-instance-no-public-ip           |  INSUFFICIENT_DATA  |
+|  callops-ec2-managed-by-ssm                  |  INSUFFICIENT_DATA  |
+|  callops-encrypted-volumes                   |  INSUFFICIENT_DATA  |
+|  callops-iam-root-access-key-check           |  COMPLIANT          |
+|  callops-restricted-ssh                      |  INSUFFICIENT_DATA  |
+|  callops-root-account-mfa-enabled            |  NON_COMPLIANT      |
+|  callops-s3-bucket-ssl-requests-only         |  INSUFFICIENT_DATA  |
+|  callops-s3-public-access-blocked            |  INSUFFICIENT_DATA  |
+|  callops-vpc-default-sg-closed               |  INSUFFICIENT_DATA  |
+|  callops-vpc-flow-logs-enabled               |  INSUFFICIENT_DATA  |
++----------------------------------------------+---------------------+

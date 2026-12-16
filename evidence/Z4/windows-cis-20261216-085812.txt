@@ -1,0 +1,21 @@
+Finding list: finding_list_cis_microsoft_windows_server_2022_22h2_4.0.0_machine.csv
+--- BEFORE : DCHOST01 (domain controller) ---
+[*] 12/16/2026 8:58:46 AM - Your HardeningKitty score is: 3.63. HardeningKitty Statistics: Total checks: 479 - Passed: 
+
+--- BEFORE : SRV01 (member server) ---
+[*] 12/16/2026 8:58:55 AM - Your HardeningKitty score is: 3.58. HardeningKitty Statistics: Total checks: 479 - Passed: 
+
+GPO 'CallOps - CIS L1 baseline (Windows)': 22 settings
+--- AFTER : DCHOST01 (domain controller) ---
+[*] 12/16/2026 8:59:15 AM - Your HardeningKitty score is: 3.76. HardeningKitty Statistics: Total checks: 479 - Passed: 
+
+--- AFTER : SRV01 (member server) ---
+[*] 12/16/2026 8:59:20 AM - Your HardeningKitty score is: 3.73. HardeningKitty Statistics: Total checks: 479 - Passed: 
+
+--- SRV01 applied GPOs ---
+  Default Domain Policy
+  CallOps - Disable SMBv1
+  CallOps - Allow ICMP from lab
+  CallOps - CIS L1 baseline (Windows)
+  The following GPOs were not applied because they were filtered out
+

@@ -78,7 +78,7 @@ Lab layout this matrix assumes:
 | Z1 | Zero Trust | No implicit trust: identity-based access, micro-segmentation, no public admin ports | nmap from internet shows only app port to admin IP; no SSH/RDP open | 1, 7 | 🔵 |
 | Z2 | IAM | Least-privilege IAM role; Entra ID RBAC; MFA on admin accounts | IAM policy review; MFA enforced screenshot. **Azure OpenAI keyless PASS 2026-12-16:** API keys disabled, access by RBAC only (VM managed identity + operator), AI call succeeded with no key (`evidence/K/ai-keyless-20261216-0714.txt`) | 1, 7 | 🔵 |
 | Z3 | Segmentation | SG/NSG + VLAN + firewall zones | Covered by F3 + SG/NSG tests | 1, 7 | 🔵 |
-| Z4 | Hardening | CIS Level 1 via Ansible (Linux) and GPO/PowerShell (Windows) | CIS score before vs after. **Linux PASS 2026-12-16:** CIS L1 subset applied to AL2023 + Ubuntu 22.04 (12 / 11 changes), verified sshd/sysctl/auditd (`evidence/A2/`); Windows GPOs in phase 5 | 4 | 🔵 |
+| Z4 | Hardening | CIS Level 1 via Ansible (Linux) and GPO/PowerShell (Windows) | CIS score before vs after. **Linux PASS 2026-12-16:** CIS L1 subset applied to AL2023 + Ubuntu 22.04 (12 / 11 changes), verified sshd/sysctl/auditd (`evidence/A2/`); **Windows PASS 2026-12-16:** HardeningKitty CIS WS2022 (479 checks) score before → after a 22-setting CIS L1 GPO: DCHOST01 3.63 → 3.76, SRV01 3.58 → 3.73 (`evidence/Z4/windows-cis-20261216-085812.txt`); Linux scored scan (OpenSCAP) still to add | 4 | 🔵 |
 
 ## F. Resilience
 
