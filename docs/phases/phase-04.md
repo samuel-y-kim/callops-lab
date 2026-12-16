@@ -1,6 +1,6 @@
 # Phase 4: Hardening & compliance
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 3 met, 3 partial, 0 built but untested, 5 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 3 met, 5 partial, 0 built but untested, 3 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -10,8 +10,8 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 
 | Z4 | Hardening | CIS Level 1 via Ansible (Linux) and GPO/PowerShell (Windows) | CIS score before vs after. **Linux PASS 2026-12-16:** CIS L1 subset applied to AL2023 + Ubuntu 22.04 (12 / 11 changes), verified sshd/sysctl/auditd (`evidence/A2/`); Windows GPOs in phase 5 | 🔵 Partial |
 | K1 | Vulnerability remediation | Trivy (images), Checkov (Terraform), OS scans | Findings count before → fixes → after (report). **Progress 2026-12-16:** Checkov 39 → 30 failed (118 → 252 passed) with fixes in code + risk register (`evidence/K/checkov-*.txt`); OS scan pending | 🔵 Partial |
 | K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | ⬜ Not started |
-| K3 | NIST | Azure Policy NIST 800-53 initiative + AWS Config conformance pack | Compliance % screenshot, fixes applied, re-scan | ⬜ Not started |
-| K4 | ISO 27001 | Azure Policy ISO 27001 initiative | Compliance % + remediation | ⬜ Not started |
+| K3 | NIST | Azure Policy NIST 800-53 initiative + AWS Config conformance pack | Compliance % screenshot, fixes applied, re-scan. **Deployed 2026-12-16:** NIST SP 800-53 r5 initiative assigned to the lab RG (audit) + AWS Config recorder with 13 managed rules mapped to 800-53 controls (`terraform/compliance/`); first report pending | 🔵 Partial |
+| K4 | ISO 27001 | Azure Policy ISO 27001 initiative | Compliance % + remediation. **Deployed 2026-12-16:** ISO 27001:2013 initiative assigned to the lab RG (audit) (`terraform/compliance/`); first report pending | 🔵 Partial |
 | K5 | SOC 2 | Control mapping: each criterion → lab evidence file | Completed mapping sheet. **PASS 2026-12-16:** `docs/soc2-map.md`: 25 criteria (CC1–CC9, A1, C1) mapped to evidence files: 16 met, 8 partial, 1 gap, each with owner/phase | ✅ Met |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
 | A2 | Ansible | CIS hardening + app deploy playbooks | Idempotent second run = 0 changes. **CIS PASS 2026-12-16:** 2nd run changed=0 on both hosts (`evidence/A2/ansible-cis-20261216-080510.txt`); **Deploy PASS 2026-12-16:** feea544 rolled out to AWS + Azure by playbook, health-checked, 2nd run changed=0 (`evidence/A2/ansible-deploy-20261216-081055.txt`) | ✅ Met |

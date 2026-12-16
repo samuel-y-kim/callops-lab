@@ -18,8 +18,12 @@ foreach ($id in $vlans.Keys) {
   Set-NetIPInterface -InterfaceAlias $if -Forwarding Enabled   # inter-VLAN routing on the host
   Set-DnsClient -InterfaceAlias $if -RegisterThisConnectionsAddress $false
 }
-# The default "vEthernet (CallOps-Internal)" adapter is not used; keep it out of DNS
-Set-DnsClient -InterfaceAlias "vEthernet ($sw)" -RegisterThisConnectionsAddress $false -ErrorAction SilentlyContinue
+# The switch's default untagged host vNIC is unused (no VLAN, APIPA address): remove it, and remove the
+# 169.254.x A record it registered during DC promotion, so clients only ever resolve real DC addresses.
+if (Get-VMNetworkAdapter -ManagementOS -Name $sw -ErrorAction SilentlyContinue) { Remove-VMNetworkAdapter -ManagementOS -Name $sw }
+Get-DnsServerResourceRecord -ZoneName 'callops.lab' -Name 'dchost01' -RRType A -ErrorAction SilentlyContinue |
+  Where-Object { $_.RecordData.IPv4Address.IPAddressToString -like '169.254.*' } |
+  Remove-DnsServerResourceRecord -ZoneName 'callops.lab' -Force
 
 # Outbound internet for nested VMs
 if (-not (Get-NetNat -Name 'CallOpsNAT' -ErrorAction SilentlyContinue)) {
@@ -60,6 +64,6 @@ Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -like '192.168.*' 
 Get-NetNat | Format-Table Name, InternalIPInterfaceAddressPrefix -AutoSize
 Get-DhcpServerv4Scope | Format-Table ScopeId, Name, StartRange, EndRange, State -AutoSize
 Resolve-DnsName dchost01.callops.lab -Type A | Format-Table Name, IPAddress -AutoSize
-Resolve-DnsName www.microsoft.com -Type A | Select-Object -First 1 Name, IPAddress
+Resolve-DnsName www.microsoft.com -Type A | Where-Object Type -eq 'A' | Select-Object -First 1 Name, IPAddress   # forwarder test (skip CNAME hops)
 Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, ComplexityEnabled, LockoutThreshold, MaxPasswordAge | Format-List
 Get-GPO -All | Format-Table DisplayName, GpoStatus -AutoSize

@@ -8,6 +8,7 @@ resource "aws_default_security_group" "default" {
 resource "aws_cloudwatch_log_group" "flow" {
   name              = "/callops/vpc-flow-logs"
   retention_in_days = 365
+  kms_key_id        = aws_kms_key.logs.arn
 }
 
 resource "aws_iam_role" "flow" {
@@ -40,4 +41,35 @@ resource "aws_flow_log" "vpc" {
   traffic_type    = "ALL"
   log_destination = aws_cloudwatch_log_group.flow.arn
   iam_role_arn    = aws_iam_role.flow.arn
+}
+
+# CMK for CloudWatch Logs (CKV_AWS_158): the logs service may use it only for this account's log groups.
+data "aws_caller_identity" "logs" {}
+
+resource "aws_kms_key" "logs" {
+  description             = "callops CloudWatch Logs CMK"
+  enable_key_rotation     = true
+  deletion_window_in_days = 7
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "AccountAdmin"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.logs.account_id}:root" }
+        Action    = "kms:*"
+        Resource  = "*"
+      },
+      {
+        Sid       = "CloudWatchLogs"
+        Effect    = "Allow"
+        Principal = { Service = "logs.${var.region}.amazonaws.com" }
+        Action    = ["kms:Encrypt*", "kms:Decrypt*", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:Describe*"]
+        Resource  = "*"
+        Condition = {
+          ArnLike = { "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:${var.region}:${data.aws_caller_identity.logs.account_id}:log-group:*" }
+        }
+      }
+    ]
+  })
 }

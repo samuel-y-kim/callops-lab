@@ -1,0 +1,49 @@
+=== Rollback drill 2026-12-16T08:17:01-05:00 ===
+Bad release: 37c1a9c7dd00528d79691acf5674ca926e2b5c41 (branch drill/bad-release) = origin/main + SystemExit at import (container cannot start)
+Expected: health check fails 12x5s, rescue re-runs the previous image, play fails with rollback message, app serves the previous version.
+
+### AWS callops-app (i-043d4d0c38dc05621)
+before: {"status":"ok","version":"feea544","ai_mode":"rule-based"}
+TASK [Gathering Facts] *********************************************************
+TASK [Fetch code] **************************************************************
+TASK [Current running image id (for rollback)] *********************************
+TASK [Build image tagged with the commit] **************************************
+TASK [Replace container] *******************************************************
+TASK [Health check] ************************************************************
+FAILED - RETRYING: [localhost]: Health check (1 retries left).
+fatal: [localhost]: FAILED! => {"attempts": 12, "changed": false, "content": "", "elapsed": 0, "msg": "Status code was -1 and not [200]: Request failed: <urlopen error [Errno 111] Connection refused>", "redirected": false, "status": -1, "url": "http://localhost:8000/health"}
+TASK [Roll back to previous image] *********************************************
+TASK [Fail the run after rollback] *********************************************
+fatal: [localhost]: FAILED! => {"changed": false, "msg": "Deploy of 37c1a9c failed health check; rolled back to previous image"}
+PLAY RECAP *********************************************************************
+localhost                  : ok=6    changed=4    unreachable=0    failed=1    skipped=0    rescued=1    ignored=0   
+after:  {"status":"ok","version":"feea544","ai_mode":"rule-based"}
+playbook wall time: 72 s
+health down: 66 s of 74 s monitored
+	
+
+### Azure callops-vm
+Enable succeeded: 
+[stdout]
+before: {"status":"ok","version":"feea544","ai_mode":"rule-based"}
+TASK [Gathering Facts] *********************************************************
+TASK [Fetch code] **************************************************************
+TASK [Current running image id (for rollback)] *********************************
+TASK [Build image tagged with the commit] **************************************
+TASK [Replace container] *******************************************************
+TASK [Health check] ************************************************************
+FAILED - RETRYING: [localhost]: Health check (1 retries left).
+fatal: [localhost]: FAILED! => {"attempts": 12, "changed": false, "content": "", "elapsed": 0, "msg": "Status code was -1 and not [200]: Connection failure: [Errno 104] Connection reset by peer", "redirected": false, "status": -1, "url": "http://localhost:8000/health"}
+TASK [Roll back to previous image] *********************************************
+TASK [Fail the run after rollback] *********************************************
+fatal: [localhost]: FAILED! => {"changed": false, "msg": "Deploy of 37c1a9c failed health check; rolled back to previous image"}
+PLAY RECAP *********************************************************************
+localhost                  : ok=6    changed=4    unreachable=0    failed=1    skipped=0    rescued=1    ignored=0   
+after:  {"status":"ok","version":"feea544","ai_mode":"rule-based"}
+playbook wall time: 88 s
+health down: 70 s of 92 s monitored
+
+[stderr]
+
+
+Note: single-host in-place deploy, so downtime ~= health-check window. Zero-downtime path is the HA stack (ALB/ASG, LB/VMSS rolling).

@@ -24,6 +24,7 @@ provider "aws" {
 }
 
 data "aws_availability_zones" "available" {
+  #checkov:skip=CKV_AWS_394:R16 only names[0] and names[1] are used, new zones sort after them
   state = "available"
 }
 
@@ -46,6 +47,7 @@ resource "aws_internet_gateway" "main" {
 }
 
 resource "aws_subnet" "public" {
+  #checkov:skip=CKV_AWS_130:R5 public subnet by design for the lab, SGs restrict access
   vpc_id                  = aws_vpc.main.id
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, 1) # e.g. 10.20.1.0/24
   availability_zone       = data.aws_availability_zones.available.names[0]

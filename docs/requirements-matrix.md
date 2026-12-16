@@ -38,7 +38,7 @@ Lab layout this matrix assumes:
 | V1 | VMware | ESXi 8 host + vCenter (60-day eval): datastore, port groups VLAN 10/20, template, snapshot | VM deployed from template on VLAN 10 pings gateway; snapshot + revert works (screenshots) | 5 | ⬜ |
 | V2 | Proxmox | Proxmox VE 8 with ZFS, tagged bridge, cloud-init template | VM clone boots and gets an IP on VLAN 10; ZFS snapshot + rollback works | 5 | ⬜ |
 | V3 | Hyper-V | Hyper-V on Windows Server 2022, external switch with VLAN tag | VM created **by PowerShell**, joined to AD, pingable | 5 | ⬜ |
-| S1 | Windows servers | AD DS, DNS, DHCP, 2 GPOs (password policy, disable SMBv1) | `Get-ADDomain`, DNS lookups, `gpresult` on a member server | 5 | ⬜ |
+| S1 | Windows servers | AD DS, DNS, DHCP, 2 GPOs (password policy, disable SMBv1) | `Get-ADDomain`, DNS lookups, `gpresult` on a member server. **DC side PASS 2026-12-16:** callops.lab forest, DNS + forwarder, DHCP scopes VLAN 10/20, password policy (14 chars, lockout 5), SMBv1-off GPO linked (`evidence/S1/ad-net-dhcp-gpo-20261216-081050.txt`); member-server gpresult in V3 run | 5 | 🔵 |
 | S2 | Linux servers | Ubuntu 22.04 + Amazon Linux 2023 deployed and managed | Already running on Azure and EC2; Ansible inventory reaches all Linux hosts. **PASS 2026-12-16:** Ansible runs on both hosts (SSM / run-command, no SSH) (`evidence/A2/ansible-cis-20261216-080510.txt`) | 1, 4 | ✅ |
 | S3 | Storage | ZFS pool (Proxmox), NFS datastore for ESXi, EBS / Managed Disk snapshots | ESXi mounts NFS from Proxmox; disk snapshot restored in each cloud. **Cloud half PASS 2026-12-16:** AWS EBS snapshot (AMI) and Azure managed-disk snapshot each restored to a new machine (`evidence/H3/`); ZFS/NFS half in phase 5 | 3, 5 | 🔵 |
 | S4 | Compute | Right-sized VMs across 3 hypervisors + 2 clouds; capacity table | Capacity/sizing sheet with CPU, RAM, disk per workload | 5 | ⬜ |
@@ -96,8 +96,8 @@ Lab layout this matrix assumes:
 |---|---|---|---|---|---|
 | K1 | Vulnerability remediation | Trivy (images), Checkov (Terraform), OS scans | Findings count before → fixes → after (report). **Progress 2026-12-16:** Checkov 39 → 30 failed (118 → 252 passed) with fixes in code + risk register (`evidence/K/checkov-*.txt`); OS scan pending | 4 | 🔵 |
 | K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | 4, 7 | ⬜ |
-| K3 | NIST | Azure Policy NIST 800-53 initiative + AWS Config conformance pack | Compliance % screenshot, fixes applied, re-scan | 4 | ⬜ |
-| K4 | ISO 27001 | Azure Policy ISO 27001 initiative | Compliance % + remediation | 4 | ⬜ |
+| K3 | NIST | Azure Policy NIST 800-53 initiative + AWS Config conformance pack | Compliance % screenshot, fixes applied, re-scan. **Deployed 2026-12-16:** NIST SP 800-53 r5 initiative assigned to the lab RG (audit) + AWS Config recorder with 13 managed rules mapped to 800-53 controls (`terraform/compliance/`); first report pending | 4 | 🔵 |
+| K4 | ISO 27001 | Azure Policy ISO 27001 initiative | Compliance % + remediation. **Deployed 2026-12-16:** ISO 27001:2013 initiative assigned to the lab RG (audit) (`terraform/compliance/`); first report pending | 4 | 🔵 |
 | K5 | SOC 2 | Control mapping: each criterion → lab evidence file | Completed mapping sheet. **PASS 2026-12-16:** `docs/soc2-map.md`: 25 criteria (CC1–CC9, A1, C1) mapped to evidence files: 16 met, 8 partial, 1 gap, each with owner/phase | 4 | ✅ |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | 4–9 | ⬜ |
 
@@ -117,7 +117,7 @@ Lab layout this matrix assumes:
 |---|---|---|---|---|---|
 | D1 | Implementation plans | One per phase (scope, steps, risks, tests) | Plans in `docs/plans/` | All | 🔵 |
 | D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written | 8 | ⬜ |
-| D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log | 8 | ⬜ |
+| D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log. **Rollback run PASS 2026-12-16:** known-bad release 37c1a9c deployed to AWS + Azure by Ansible; health check failed, playbook rolled back automatically to feea544 (downtime 66 s / 70 s) (`evidence/D3/rollback-drill-20261216-081654.txt`); per-step MOP rollbacks in phase 8 | 8 | 🔵 |
 | D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 9 | 🔵 |
 | A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 1, 9 | 🔵 |
 | A2 | Ansible | CIS hardening + app deploy playbooks | Idempotent second run = 0 changes. **CIS PASS 2026-12-16:** 2nd run changed=0 on both hosts (`evidence/A2/ansible-cis-20261216-080510.txt`); **Deploy PASS 2026-12-16:** feea544 rolled out to AWS + Azure by playbook, health-checked, 2nd run changed=0 (`evidence/A2/ansible-deploy-20261216-081055.txt`) | 4 | ✅ |

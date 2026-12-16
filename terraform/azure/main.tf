@@ -91,6 +91,7 @@ resource "azurerm_public_ip" "app" {
 }
 
 resource "azurerm_network_interface" "app" {
+  #checkov:skip=CKV_AZURE_119:R6 admin access and drills, NSG allows admin IP and probes only
   name                = "callops-nic"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
@@ -104,6 +105,7 @@ resource "azurerm_network_interface" "app" {
 }
 
 resource "azurerm_linux_virtual_machine" "app" {
+  #checkov:skip=CKV_AZURE_50:R9 Azure Backup and run-command need VM extensions
   name                  = "callops-vm"
   location              = azurerm_resource_group.main.location
   resource_group_name   = azurerm_resource_group.main.name

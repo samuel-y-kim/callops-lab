@@ -75,6 +75,7 @@ resource "azurerm_public_ip" "host" {
 }
 
 resource "azurerm_network_interface" "host" {
+  #checkov:skip=CKV_AZURE_119:R6 RDP from the admin IP only
   name                  = "callops-dchost-nic"
   location              = data.azurerm_resource_group.main.location
   resource_group_name   = data.azurerm_resource_group.main.name
@@ -98,6 +99,8 @@ resource "random_password" "admin" {
 }
 
 resource "azurerm_windows_virtual_machine" "host" {
+  #checkov:skip=CKV_AZURE_50:R9 host is configured through run-command, an extension
+  #checkov:skip=CKV_AZURE_151:R13 encryption at host unsupported on D8_v4, SSE at rest applies
   name                  = "callops-dchost"
   computer_name         = "DCHOST01"
   location              = data.azurerm_resource_group.main.location

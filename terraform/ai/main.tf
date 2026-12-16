@@ -31,6 +31,9 @@ resource "random_string" "suffix" {
 }
 
 resource "azurerm_cognitive_account" "openai" {
+  #checkov:skip=CKV_AZURE_247:R8 outbound restricted with an empty FQDN list and API keys disabled
+  #checkov:skip=CKV_AZURE_134:R8 app calls the endpoint from the internet-facing VM, private endpoint in phase 7
+  #checkov:skip=CKV2_AZURE_22:R12 platform-managed encryption, no stored customer data
   name                  = "callops-openai-${random_string.suffix.result}"
   location              = var.location
   resource_group_name   = data.azurerm_resource_group.main.name

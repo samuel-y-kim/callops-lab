@@ -1,6 +1,6 @@
 # Phase 8: Migrations & cutovers
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 0 met, 2 partial, 0 built but untested, 9 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 0 met, 3 partial, 0 built but untested, 8 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 
 | M3 | Cloud migration | DC VM → AWS (VM Import / AWS MGN) and Hyper-V VM → Azure (VHD) | Migrated VMs boot and pass smoke test in cloud | ⬜ Not started |
 | M4 | Cutovers | Blue/green v1 → v2 behind ALB with MOP | Cutover in window, rollback rehearsed, timings logged | ⬜ Not started |
 | D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written | ⬜ Not started |
-| D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log | ⬜ Not started |
+| D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log. **Rollback run PASS 2026-12-16:** known-bad release 37c1a9c deployed to AWS + Azure by Ansible; health check failed, playbook rolled back automatically to feea544 (downtime 66 s / 70 s) (`evidence/D3/rollback-drill-20261216-081654.txt`); per-step MOP rollbacks in phase 8 | 🔵 Partial |
 | P1 | Customer communication | Change notification + post-change report templates, used for M4 | Filled examples | ⬜ Not started |
 | P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover | 🔵 Partial |
 

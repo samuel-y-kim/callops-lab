@@ -41,6 +41,7 @@ data "aws_route_table" "public" {
 }
 
 data "aws_availability_zones" "available" {
+  #checkov:skip=CKV_AWS_394:R16 only names[0] and names[1] are used, new zones sort after them
   state = "available"
 }
 
@@ -55,6 +56,7 @@ locals {
 
 # ---------- Second public subnet in another AZ ----------
 resource "aws_subnet" "public_b" {
+  #checkov:skip=CKV_AWS_130:R5 public subnet by design for the lab, SGs restrict access
   vpc_id                  = data.aws_vpc.main.id
   cidr_block              = cidrsubnet(data.aws_vpc.main.cidr_block, 8, 3) # 10.20.3.0/24
   availability_zone       = local.az_b
@@ -155,6 +157,8 @@ resource "aws_launch_template" "app" {
 
 # ---------- Load balancer ----------
 resource "aws_lb" "app" {
+  #checkov:skip=CKV2_AWS_20:R3 depends on R1
+  #checkov:skip=CKV2_AWS_76:R17 KnownBadInputs rule group (Log4j) is attached, Checkov graph does not resolve it
   name                       = "callops-alb"
   load_balancer_type         = "application"
   internal                   = false
@@ -173,6 +177,7 @@ resource "aws_lb" "app" {
 }
 
 resource "aws_lb_target_group" "app" {
+  #checkov:skip=CKV_AWS_378:R4 ALB to instance hop stays inside the VPC
   name                 = "callops-tg"
   port                 = 8000
   protocol             = "HTTP"
@@ -190,6 +195,8 @@ resource "aws_lb_target_group" "app" {
 }
 
 resource "aws_lb_listener" "http" {
+  #checkov:skip=CKV_AWS_2:R1 no domain so no public certificate
+  #checkov:skip=CKV_AWS_103:R2 depends on R1
   load_balancer_arn = aws_lb.app.arn
   port              = 80
   protocol          = "HTTP"
@@ -235,6 +242,10 @@ data "aws_caller_identity" "me" {}
 data "aws_elb_service_account" "main" {}
 
 resource "aws_s3_bucket" "alb_logs" {
+  #checkov:skip=CKV_AWS_18:R14 this is the log bucket, logging it needs another bucket
+  #checkov:skip=CKV_AWS_144:R14 lab logs, 30-day lifecycle, no cross-region copy needed
+  #checkov:skip=CKV_AWS_145:R14 ALB access logs only support SSE-S3, not KMS
+  #checkov:skip=CKV2_AWS_62:R14 no consumer for object events
   bucket        = "callops-alb-logs-${data.aws_caller_identity.me.account_id}"
   force_destroy = true # lab teardown
 }
@@ -376,9 +387,41 @@ resource "aws_wafv2_web_acl_association" "alb" {
 resource "aws_cloudwatch_log_group" "waf" {
   name              = "aws-waf-logs-callops" # WAF requires the aws-waf-logs- prefix
   retention_in_days = 365
+  kms_key_id        = aws_kms_key.logs.arn
 }
 
 resource "aws_wafv2_web_acl_logging_configuration" "alb" {
   resource_arn            = aws_wafv2_web_acl.alb.arn
   log_destination_configs = [aws_cloudwatch_log_group.waf.arn]
+}
+
+# CMK for CloudWatch Logs (CKV_AWS_158): the logs service may use it only for this account's log groups.
+data "aws_caller_identity" "logs" {}
+
+resource "aws_kms_key" "logs" {
+  description             = "callops CloudWatch Logs CMK"
+  enable_key_rotation     = true
+  deletion_window_in_days = 7
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "AccountAdmin"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.logs.account_id}:root" }
+        Action    = "kms:*"
+        Resource  = "*"
+      },
+      {
+        Sid       = "CloudWatchLogs"
+        Effect    = "Allow"
+        Principal = { Service = "logs.${var.region}.amazonaws.com" }
+        Action    = ["kms:Encrypt*", "kms:Decrypt*", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:Describe*"]
+        Resource  = "*"
+        Condition = {
+          ArnLike = { "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:${var.region}:${data.aws_caller_identity.logs.account_id}:log-group:*" }
+        }
+      }
+    ]
+  })
 }

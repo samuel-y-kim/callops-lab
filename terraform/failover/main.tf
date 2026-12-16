@@ -67,6 +67,7 @@ locals {
 }
 
 resource "aws_security_group" "tm_probes" {
+  #checkov:skip=CKV2_AWS_5:R17 attached with aws_network_interface_sg_attachment, Checkov does not follow it
   count       = length(local.probe_chunks)
   name        = "callops-tm-probes-${count.index + 1}"
   description = "Port 8000 from Azure Traffic Manager health probes (part ${count.index + 1})"

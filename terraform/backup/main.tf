@@ -192,6 +192,12 @@ resource "random_string" "sa" {
 }
 
 resource "azurerm_storage_account" "restore_staging" {
+  #checkov:skip=CKV_AZURE_33:R17 queue logging is set in azurerm_storage_account_queue_properties (azurerm 4.x), Checkov reads only the old inline block
+  #checkov:skip=CKV_AZURE_59:R15 Azure Backup restore writes to the account over its public endpoint
+  #checkov:skip=CKV2_AZURE_41:R17 sas_policy with 1-hour expiry is set below, Checkov does not detect it
+  #checkov:skip=CKV2_AZURE_40:R15 restore-disks uses the account key
+  #checkov:skip=CKV2_AZURE_33:R7 staging only used during restores
+  #checkov:skip=CKV2_AZURE_1:R11 Microsoft-managed keys for temporary staging data
   name                            = "callopsrst${random_string.sa.result}"
   resource_group_name             = data.azurerm_resource_group.main.name
   location                        = data.azurerm_resource_group.main.location
