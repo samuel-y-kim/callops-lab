@@ -20,6 +20,7 @@ Accepted checks are also suppressed in code with `#checkov:skip=<ID>:<reason>` s
 | R10 | CKV_AZURE_206 Storage replication | restore_staging (backup) | Staging data lost if the datacenter fails | Temporary restore staging; the vault holds the real copies | Recovery Services vault keeps the backups | None needed | Sam Kim | Annual |
 | R11 | CKV2_AZURE_1 Storage customer-managed key | restore_staging (backup) | Microsoft-managed keys, not ours | Key Vault + rotation adds cost/complexity for transient data | Platform encryption (AES-256) always on | CMK in Key Vault if a customer requires it | Sam Kim | Annual |
 | R12 | CKV2_AZURE_22 OpenAI customer-managed key | azurerm_cognitive_account.openai (ai) | Same as R11 | Same as R11 | Platform encryption always on; no stored customer data | CMK in Key Vault if required | Sam Kim | Annual |
+| R13 | Encryption at host off (Azure rejects it for D8_v4) | azurerm_windows_virtual_machine.host (onprem) | Disk encryption at rest | Medium | OS disk still encrypted at rest with platform-managed keys (SSE); lab host destroyed after phase 5 | Use a size that supports it (e.g. Dsv5) in production | Sam Kim | End of phase 5 |
 
 ## Rules
 - An accepted risk needs: the exact check, the reason, a compensating control, an owner and a review date.

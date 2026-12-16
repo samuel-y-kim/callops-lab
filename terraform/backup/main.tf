@@ -201,7 +201,7 @@ resource "azurerm_storage_account" "restore_staging" {
   allow_nested_items_to_be_public = false
 
   blob_properties {
-    delete_retention_policy { days = 7 }           # CKV2_AZURE_38
+    delete_retention_policy { days = 7 } # CKV2_AZURE_38
     container_delete_retention_policy { days = 7 }
   }
 
