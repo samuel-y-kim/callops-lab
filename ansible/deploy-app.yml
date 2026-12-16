@@ -27,7 +27,7 @@
 
     - name: Build image tagged with the commit
       ansible.builtin.command: >
-        docker build -q -t {{ image }}:{{ code.after[:7] }} -t {{ image }}:latest
+        docker build -q -t {{ image }}:{{ code.after[:7] }}
         --build-arg APP_VERSION={{ code.after[:7] }} {{ repo_dir }}/app
       register: build
       changed_when: (prev.stdout | default('')) != (build.stdout | trim)
@@ -47,6 +47,8 @@
           retries: 12
           delay: 5
           until: health.status == 200 and code.after[:7] in health.content
+        - name: Promote to latest (only a healthy build becomes :latest)
+          ansible.builtin.command: docker tag {{ image }}:{{ code.after[:7] }} {{ image }}:latest
       rescue:
         - name: Roll back to previous image
           ansible.builtin.shell: |

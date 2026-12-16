@@ -1,0 +1,72 @@
+WARNING: Waiting for service 'DHCP Server (DHCPServer)' to start...
+=== EVIDENCE ===
+
+
+DNSRoot     : callops.lab
+NetBIOSName : CALLOPS
+DomainMode  : Windows2016Domain
+PDCEmulator : DCHOST01.callops.lab
+
+
+
+
+ParentAdapter                                       OperationMode AccessVlanId
+-------------                                       ------------- ------------
+VMInternalNetworkAdapter, Name = 'VLAN20'                  Access           20
+VMInternalNetworkAdapter, Name = 'VLAN10'                  Access           10
+VMInternalNetworkAdapter, Name = 'CallOps-Internal'      Untagged            0
+
+
+
+InterfaceAlias     IPAddress    PrefixLength
+--------------     ---------    ------------
+vEthernet (VLAN10) 192.168.10.1           24
+vEthernet (VLAN20) 192.168.20.1           24
+
+
+
+Name       InternalIPInterfaceAddressPrefix
+----       --------------------------------
+CallOpsNAT 192.168.0.0/16                  
+
+
+
+ScopeId      Name   StartRange     EndRange       State 
+-------      ----   ----------     --------       ----- 
+192.168.10.0 VLAN10 192.168.10.100 192.168.10.199 Active
+192.168.20.0 VLAN20 192.168.20.100 192.168.20.199 Active
+
+
+
+Name                 IPAddress    
+----                 ---------    
+DCHOST01.callops.lab 192.168.10.1 
+DCHOST01.callops.lab 192.168.20.1 
+DCHOST01.callops.lab 169.254.38.16
+DCHOST01.callops.lab 10.30.5.10   
+
+
+
+Name              IPAddress
+----              ---------
+www.microsoft.com          
+
+
+
+
+MinPasswordLength : 14
+ComplexityEnabled : True
+LockoutThreshold  : 5
+MaxPasswordAge    : 60.00:00:00
+
+
+
+
+DisplayName                                GpoStatus
+-----------                                ---------
+CallOps - Disable SMBv1           AllSettingsEnabled
+Default Domain Policy             AllSettingsEnabled
+Default Domain Controllers Policy AllSettingsEnabled
+
+
+

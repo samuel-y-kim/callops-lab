@@ -7,7 +7,7 @@ source scripts/tfout.sh
 REF=${1:-main}
 mkdir -p evidence/A2
 out=evidence/A2/ansible-deploy-$(date +%Y%m%d-%H%M%S).txt
-REMOTE="set -e; cd /opt/callops && git pull -q
+REMOTE="set -e; cd /opt/callops && git fetch -q origin && git checkout -q -f -B main origin/main
 for run in 1 2; do echo \"--- run \$run ---\"; ansible-playbook -i localhost, -c local ansible/deploy-app.yml -e ref=$REF 2>&1 | grep -E 'msg|PLAY RECAP|localhost +:|FAILED|fatal' ; done
 curl -s -m 5 localhost:8000/health; echo"
 IID=$(tfout aws instance_id)

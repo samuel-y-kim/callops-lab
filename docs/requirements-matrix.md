@@ -98,7 +98,7 @@ Lab layout this matrix assumes:
 | K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | 4, 7 | ⬜ |
 | K3 | NIST | Azure Policy NIST 800-53 initiative + AWS Config conformance pack | Compliance % screenshot, fixes applied, re-scan | 4 | ⬜ |
 | K4 | ISO 27001 | Azure Policy ISO 27001 initiative | Compliance % + remediation | 4 | ⬜ |
-| K5 | SOC 2 | Control mapping: each criterion → lab evidence file | Completed mapping sheet | 4 | ⬜ |
+| K5 | SOC 2 | Control mapping: each criterion → lab evidence file | Completed mapping sheet. **PASS 2026-12-16:** `docs/soc2-map.md`: 25 criteria (CC1–CC9, A1, C1) mapped to evidence files: 16 met, 8 partial, 1 gap, each with owner/phase | 4 | ✅ |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | 4–9 | ⬜ |
 
 ## H. Migrations & changes
@@ -120,7 +120,7 @@ Lab layout this matrix assumes:
 | D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log | 8 | ⬜ |
 | D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 9 | 🔵 |
 | A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 1, 9 | 🔵 |
-| A2 | Ansible | CIS hardening + app deploy playbooks | Idempotent second run = 0 changes. **CIS PASS 2026-12-16:** 2nd run changed=0 on both hosts (`evidence/A2/ansible-cis-20261216-080510.txt`); deploy playbook with auto-rollback written | 4 | 🔵 |
+| A2 | Ansible | CIS hardening + app deploy playbooks | Idempotent second run = 0 changes. **CIS PASS 2026-12-16:** 2nd run changed=0 on both hosts (`evidence/A2/ansible-cis-20261216-080510.txt`); **Deploy PASS 2026-12-16:** feea544 rolled out to AWS + Azure by playbook, health-checked, 2nd run changed=0 (`evidence/A2/ansible-deploy-20261216-081055.txt`) | 4 | ✅ |
 | A3 | PowerShell | AD, Hyper-V VM creation, Windows hardening scripts | Scripts run clean | 5 | ⬜ |
 | A4 | Python | SKU picker, smoke test, AI app | Already used | 1 | ✅ |
 | A5 | Standardization / IaC | Naming + tagging standard, CI gate on every change | CI green; tag policy enforced | 1, 9 | 🔵 |

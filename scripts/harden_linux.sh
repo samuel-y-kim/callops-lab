@@ -8,7 +8,7 @@ mkdir -p evidence/A2
 out=evidence/A2/ansible-cis-$(date +%Y%m%d-%H%M%S).txt
 REMOTE='set -e
 command -v ansible-playbook >/dev/null || { (dnf install -y ansible-core || (apt-get update -qq && (apt-get install -y -qq ansible-core || apt-get install -y -qq ansible))) >/dev/null 2>&1; }
-cd /opt/callops && git pull -q
+cd /opt/callops && git fetch -q origin && git checkout -q -f -B main origin/main
 echo "--- APPLY ---"; ansible-playbook -i localhost, -c local ansible/cis-baseline.yml 2>&1 | tail -8
 echo "--- IDEMPOTENCE (2nd run, expect changed=0) ---"; ansible-playbook -i localhost, -c local ansible/cis-baseline.yml 2>&1 | grep -A2 "PLAY RECAP"
 echo "--- VERIFY ---"; sshd -T 2>/dev/null | grep -Ei "^(permitrootlogin|passwordauthentication|maxauthtries|x11forwarding) "

@@ -1,0 +1,30 @@
+### AWS callops-app (i-043d4d0c38dc05621)
+status: Success
+--- run 1 ---
+FAILED - RETRYING: [localhost]: Health check (12 retries left).
+    "msg": "running feea544 (changed=True)"
+PLAY RECAP *********************************************************************
+localhost                  : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+--- run 2 ---
+    "msg": "running feea544 (changed=False)"
+PLAY RECAP *********************************************************************
+localhost                  : ok=5    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+{"status":"ok","version":"feea544","ai_mode":"rule-based"}
+	
+
+### Azure callops-vm
+Enable succeeded: 
+[stdout]
+--- run 1 ---
+FAILED - RETRYING: [localhost]: Health check (12 retries left).
+    "msg": "running feea544 (changed=True)"
+PLAY RECAP *********************************************************************
+localhost                  : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+--- run 2 ---
+    "msg": "running feea544 (changed=False)"
+PLAY RECAP *********************************************************************
+localhost                  : ok=5    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+{"status":"ok","version":"feea544","ai_mode":"rule-based"}
+
+[stderr]
+
