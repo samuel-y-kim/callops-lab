@@ -1,0 +1,15 @@
+== stage 2: proxmox-ve, ZFS, VLAN bridge ==
+Enable succeeded: 
+[stdout]
+
+[stderr]
+error: Another instance of this program is already running.
+
+== stage 3: template, clone, snapshots ==
+Enable succeeded: 
+[stdout]
+generating cloud-init ISO
+
+[stderr]
+bridge 'vmbr1' does not exist
+

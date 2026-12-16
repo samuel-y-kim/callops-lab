@@ -31,13 +31,16 @@ qm config 101 | grep -E '^(net0|ipconfig0|scsi0)'
 zfs list -o name,used,origin -r tank | head -8
 
 echo "--- VM snapshot + rollback ---"
-qm listsnapshot 101 | grep -q pre-change || qm snapshot 101 pre-change --description "before change window"
-qm set 101 --description "changed after snapshot" >/dev/null
+qm listsnapshot 101 | grep -q pre-change && qm delsnapshot 101 pre-change
+qm snapshot 101 pre-change --description "before change window"
+qm set 101 --memory 1536 >/dev/null     # the "change": memory 1024 -> 1536 (pending until reboot)
+echo "memory before rollback: $(qm config 101 | sed -n 's/^memory: //p') MiB"
 qm rollback 101 pre-change
-echo "description after rollback: '$(qm config 101 | sed -n 's/^description: //p')' (expected: empty)"
+echo "memory after rollback:  $(qm config 101 | sed -n 's/^memory: //p') MiB (expected: 1024)"
 qm status 101 | grep -q running || qm start 101
-for i in $(seq 1 60); do ping -c1 -W1 192.168.110.50 >/dev/null 2>&1 && break; sleep 2; done
-echo "app01 answers ping after rollback: $(ping -c2 -W1 192.168.110.50 >/dev/null 2>&1 && echo yes || echo no)"
+t0=$(date +%s); up=no
+for i in $(seq 1 90); do ping -c1 -W1 192.168.110.50 >/dev/null 2>&1 && { up=yes; break; }; sleep 2; done
+echo "app01 answers ping after rollback: $up (after $(( $(date +%s) - t0 ))s; status: $(qm status 101))"
 
 echo "--- ZFS dataset snapshot + rollback ---"
 zfs list tank/demo >/dev/null 2>&1 || zfs create tank/demo
