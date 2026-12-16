@@ -108,7 +108,7 @@ Lab layout this matrix assumes:
 | M1 | DC migration | ESXi → Proxmox VM move (OVF export, qm importovf) | VM runs on Proxmox, same app check passes | 8 | ⬜ |
 | M2 | Hardware refresh | Drain host, migrate VMs, decommission "old" host | Zero app downtime during move (log) | 8 | ⬜ |
 | M3 | Cloud migration | DC VM → AWS (VM Import / AWS MGN) and Hyper-V VM → Azure (VHD) | Migrated VMs boot and pass smoke test in cloud | 8 | ⬜ |
-| M4 | Cutovers | Blue/green v1 → v2 behind ALB with MOP | Cutover in window, rollback rehearsed, timings logged **2026-12-16:** built — `terraform/ha/bluegreen.tf` (green ASG + target group, weighted listener) + `scripts/bluegreen_cutover.sh` (runs MOP-002: 100/0 → 90/10 → 0/100 → rollback → roll forward under continuous traffic). Not yet run. | 8 | 🟠 |
+| M4 | Cutovers | Blue/green v1 → v2 behind ALB with MOP | Cutover in window, rollback rehearsed, timings logged **2026-12-16:** built — `terraform/ha/bluegreen.tf` (green ASG + target group, weighted listener) + `scripts/bluegreen_cutover.sh` (runs MOP-002: 100/0 → 90/10 → 0/100 → rollback → roll forward under continuous traffic). **Run 2026-12-16 14:30–14:39 ET: FAIL, 4 failed requests.** CloudWatch shows 0 ELB 5xx, 0 target 5xx, 0 target connection errors, and the ALB counted 275 requests = the probe's OK count, so the 4 failures were client-side (likely slow DNS inside WSL). The 19 s rollback is mostly `aws elbv2 modify-listener` CLI time (15–24 s per call), not ALB convergence (`evidence/M4/diagnosis-20261216.md`). Still needs a re-run with 0 failures. | 8 | 🟠 |
 | M5 | Complex deployments | Full hybrid stack rebuilt from code in one run | Teardown → rebuild time recorded | 9 | ⬜ |
 
 ## I. Documentation, automation, collaboration
