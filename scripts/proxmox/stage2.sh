@@ -24,7 +24,6 @@ pvesm status 2>/dev/null | grep -q '^tank ' || pvesm add zfspool tank -pool tank
 # Internal VLAN-aware bridge: no physical port (Azure only accepts the NIC's own MAC),
 # so guest VLANs are routed by this host and NATed out eth0.
 if [ ! -f /etc/network/interfaces.d/vmbr1 ]; then
-  grep -q 'source /etc/network/interfaces.d/\*' /etc/network/interfaces || echo 'source /etc/network/interfaces.d/*' >> /etc/network/interfaces
   cat > /etc/network/interfaces.d/vmbr1 <<NET
 auto vmbr1
 iface vmbr1 inet manual
@@ -50,13 +49,26 @@ echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/90-pve-routing.conf; sysctl -q --
 # own eth0), so /run/network is missing and ifup misreports it as "Another instance of this program is already running".
 mkdir -p /run/network
 echo 'd /run/network 0755 root root -' > /etc/tmpfiles.d/ifupdown2-run.conf
-# only bring the bridge up once: re-running ifup on a VLAN-aware bridge can strip VLANs from running VMs' tap ports
-ip -br addr show vmbr1.10 2>/dev/null | grep -q 192.168.110.1 || ifup vmbr1 vmbr1.10 vmbr1.20 || ifreload -a
+# networking.service never runs here (see above), so nothing brought vmbr1 back after a reboot and every guest
+# failed to start ("bridge 'vmbr1' does not exist", 2026-12-16). The 16:09 reboot also rewrote
+# /etc/network/interfaces without its "source interfaces.d" line, so ifup no longer knew vmbr1 at all.
+# This helper runs at boot (before Proxmox starts onboot guests) and from this stage: it restores the source line
+# and brings up only our bridges (vmbr1 + Nexus links); eth0 stays with netplan/cloud-init.
+cat > /usr/local/sbin/callops-bridges <<'HELPER'
+#!/bin/sh
+mkdir -p /run/network
+grep -q '^source /etc/network/interfaces.d/\*' /etc/network/interfaces || echo 'source /etc/network/interfaces.d/*' >> /etc/network/interfaces
+# only bring vmbr1 up once: re-running ifup on a VLAN-aware bridge can strip VLANs from running VMs' tap ports
+ip -br addr show vmbr1.10 2>/dev/null | grep -q 192.168.110.1 || ifup vmbr1 vmbr1.10 vmbr1.20
+[ -f /etc/network/interfaces.d/nexus ] && for i in $(awk '/^auto /{print $2}' /etc/network/interfaces.d/nexus); do
+  ip link show "$i" >/dev/null 2>&1 || ifup "$i"; done
 # the routed VLAN sub-interfaces need their VLANs on the bridge itself ("self"); idempotent
 for v in 10 20; do bridge vlan add dev vmbr1 vid $v self 2>/dev/null || true; done
-# networking.service never runs here (see above), so nothing brought vmbr1 back after a reboot and every guest
-# failed to start ("bridge 'vmbr1' does not exist", 2026-12-16). Bring up only the interfaces.d bridges at boot,
-# before Proxmox starts onboot guests; eth0 stays with netplan/cloud-init.
+sysctl -q -w net.ipv4.ip_forward=1
+ip link show vmbr1 >/dev/null 2>&1
+HELPER
+chmod 755 /usr/local/sbin/callops-bridges
+/usr/local/sbin/callops-bridges
 cat > /etc/systemd/system/callops-bridges.service <<'UNIT'
 [Unit]
 Description=CallOps lab bridges (vmbr1 VLAN 10/20, Nexus fabric links)
@@ -67,7 +79,7 @@ Before=pve-guests.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/bin/sh -c 'mkdir -p /run/network; ifup $(awk "/^auto /{print \$2}" /etc/network/interfaces.d/*) || true; for v in 10 20; do bridge vlan add dev vmbr1 vid $v self 2>/dev/null || true; done; sysctl -q -w net.ipv4.ip_forward=1'
+ExecStart=/usr/local/sbin/callops-bridges
 
 [Install]
 WantedBy=multi-user.target

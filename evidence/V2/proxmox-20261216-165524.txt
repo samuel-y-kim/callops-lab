@@ -1,0 +1,34 @@
+== stage 2 re-run (install callops-bridges boot unit) ==
+Enable succeeded: 
+[stdout]
+=== EVIDENCE stage 2 ===
+pve-manager/9.3.1/4cbab754a7da645d (running kernel: 7.0.14-34-pve)
+kernel: 7.0.14-34-pve
+nested KVM available: yes
+  pool: tank
+ state: ONLINE
+config:
+
+	NAME                     STATE     READ WRITE CKSUM
+	tank                     ONLINE       0     0     0
+	  disk/azure/scsi1/lun0  ONLINE       0     0     0
+
+Name         Type     Status     Total (KiB)      Used (KiB) Available (KiB)        %
+local         dir     active        65742576        10432944        52300968   15.87%
+tank      zfspool     active       129040384        23524056       105516328   18.23%
+eth0             UP             10.30.5.20/24 metric 100 fe80::7e1e:52ff:fe57:b77d/64 
+active
+active
+active
+
+[stderr]
+error: main exception: cannot find interfaces: vmbr1 vmbr1.10 vmbr1.20
+
+== stage 3: template, clone, snapshots ==
+Enable succeeded: 
+[stdout]
+generating cloud-init ISO
+
+[stderr]
+bridge 'vmbr1' does not exist
+
