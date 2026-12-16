@@ -91,10 +91,18 @@ resource "aws_security_group" "app" {
   }
 
   egress {
-    description = "Outbound for package installs and git clone"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "HTTPS out: git clone, image pulls, SSM, Azure OpenAI"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "HTTP out: OS package mirrors"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
@@ -129,14 +137,25 @@ resource "aws_instance" "app" {
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.app.id]
   iam_instance_profile   = aws_iam_instance_profile.ec2.name
+  monitoring             = true # detailed (1-minute) CloudWatch metrics
+  ebs_optimized          = true
 
   user_data = templatefile("${path.module}/user_data.sh.tpl", {
     repo_url = var.github_repo_url
   })
   user_data_replace_on_change = true
 
+  root_block_device {
+    encrypted = true # EBS encryption at rest (AWS-managed key)
+  }
+
   metadata_options {
     http_tokens = "required" # IMDSv2 only - a common security best practice
+  }
+
+  # A new AL2023 release must not silently replace the server; AMI updates go through a MOP.
+  lifecycle {
+    ignore_changes = [ami]
   }
 
   tags = { Name = "callops-app" }

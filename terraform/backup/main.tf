@@ -58,8 +58,33 @@ data "aws_instance" "app" {
   }
 }
 
+data "aws_caller_identity" "me" {}
+
+# Customer-managed KMS key for the backup vault (CKV_AWS_166).
+resource "aws_kms_key" "backup" {
+  description             = "callops backup vault CMK"
+  enable_key_rotation     = true
+  deletion_window_in_days = 7
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "AccountAdmin"
+      Effect    = "Allow"
+      Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.me.account_id}:root" }
+      Action    = "kms:*"
+      Resource  = "*"
+    }]
+  })
+}
+
+resource "aws_kms_alias" "backup" {
+  name          = "alias/callops-backup"
+  target_key_id = aws_kms_key.backup.key_id
+}
+
 resource "aws_backup_vault" "main" {
   name          = "callops-vault"
+  kms_key_arn   = aws_kms_key.backup.arn
   force_destroy = true # lab only: lets terraform destroy remove recovery points
 }
 
@@ -127,6 +152,10 @@ resource "azurerm_recovery_services_vault" "main" {
   resource_group_name = data.azurerm_resource_group.main.name
   sku                 = "Standard"
   storage_mode_type   = "LocallyRedundant" # cheapest; production would use GeoRedundant
+
+  identity {
+    type = "SystemAssigned" # CKV2_AZURE_35
+  }
   # Soft delete is mandatory on new vaults (Azure secure-by-default), so deleted
   # backup data is kept 14 days before the vault itself can be removed.
   tags = local.az_tags
@@ -167,8 +196,29 @@ resource "azurerm_storage_account" "restore_staging" {
   resource_group_name             = data.azurerm_resource_group.main.name
   location                        = data.azurerm_resource_group.main.location
   account_tier                    = "Standard"
-  account_replication_type        = "LRS"
+  account_replication_type        = "GRS" # CKV_AZURE_206
   min_tls_version                 = "TLS1_2"
   allow_nested_items_to_be_public = false
-  tags                            = local.az_tags
+
+  blob_properties {
+    delete_retention_policy { days = 7 }           # CKV2_AZURE_38
+    container_delete_retention_policy { days = 7 }
+  }
+
+  sas_policy {
+    expiration_period = "00.01:00:00" # SAS tokens max 1 hour (CKV2_AZURE_41)
+  }
+
+  tags = local.az_tags
+}
+
+resource "azurerm_storage_account_queue_properties" "restore_staging" {
+  storage_account_id = azurerm_storage_account.restore_staging.id
+  logging {
+    version               = "1.0"
+    delete                = true
+    read                  = true
+    write                 = true
+    retention_policy_days = 7 # CKV_AZURE_33
+  }
 }

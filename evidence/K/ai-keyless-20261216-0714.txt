@@ -1,0 +1,14 @@
+=== Phase 4: Azure OpenAI without API keys @ Wed Dec 16 07:08-07:15 EST 2026 ===
+azapply: azurerm_linux_virtual_machine.app updated in-place: + identity { type = "SystemAssigned" }
+         Plan: 0 to add, 1 to change, 0 to destroy. Apply complete.
+aiapply: azurerm_cognitive_account.openai (callops-openai-g23w3u) updated in-place:
+           local_auth_enabled                 true  -> false   (API keys disabled, CKV_AZURE_236)
+           outbound_network_access_restricted false -> true    (DLP, CKV_AZURE_247)
+           + identity { type = "SystemAssigned" }              (CKV_AZURE_238)
+         + azurerm_role_assignment.operator  "Cognitive Services OpenAI User" (operator)
+         + azurerm_role_assignment.app_vm[0] "Cognitive Services OpenAI User" (callops-vm managed identity)
+         output "key" removed. Plan: 2 to add, 1 to change, 0 to destroy. Apply complete.
+aitest (AZURE_OPENAI_AUTH=token, Entra ID token from az account get-access-token; no key):
+{"status":"ok","version":"dev","ai_mode":"azure-openai"}
+{"id":"4846d9a7-91d0-459b-bfa5-bda514a91a64","caller":"ai-test","summary":"The customer said their internet has been down for two days, they work from home, and they need a technician today or they will cancel their plan.","sentiment":"negative","mode":"azure-openai"}
+RESULT: PASS - AI call succeeded with local (key) auth disabled; access is RBAC-only.
