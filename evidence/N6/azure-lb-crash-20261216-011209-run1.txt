@@ -1,0 +1,26 @@
+=== Azure LB failover test (crash) @ Wed Dec 16 01:12:09 EST 2026 ===
+LB: 57.169.168.7   RG: callops-rg-eastus   VMSS: callops-vmss   duration: 180s
+--- instances before ---
+0       2       VM running
+1       1       VM running
+01:12:43 CRASH: power off instance 0 (skip shutdown)
+WARNING: About to power off the VMSS instances...
+They will continue to be billed. To deallocate VMSS instances, run: az vmss deallocate.
+01:12:54 FAIL http=000
+01:13:02 FAIL http=000
+--- instances after ---
+0       2       VM stopped
+1       1       VM running
+--- restoring instance 0 ---
+--- result ---
+requests total=213 ok=211 failed=2 stopped_instance=0
+availability during test: 99.06%
+customer-impact window (first -> last failed request): 8s  (target <= 15s)
+power-off command -> last failed request: 19s
+RESULT: PASS
+
+# NOTE (added 2026-12-16 01:20): transcribed from the terminal output of run 1.
+# A second, overlapping run started at 01:12:53 wrote to the same minute-stamped
+# file and overwrote this log. That second run is INVALID (instance 0 was already
+# stopped when it started; it reported -21 s). Script fixed: seconds in filename,
+# single-run lock, and a pre-check that all instances are running.

@@ -6,12 +6,26 @@
 set -uo pipefail
 LB="$1"; RG="$2"; VMSS="$3"; DURATION="${4:-180}"; MAX_RECOVERY=15
 OUT="evidence/N6"; mkdir -p "$OUT"
-LOG="$OUT/azure-lb-crash-$(date +%Y%m%d-%H%M).txt"
+LOG="$OUT/azure-lb-crash-$(date +%Y%m%d-%H%M%S).txt"   # seconds: two runs never share a file
+
+# Guard 1: only one test at a time (a second run would "crash" an already-stopped VM).
+LOCK="/tmp/azure_lb_failover_test.lock"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  echo "ABORT: another failover test is already running (lock: $LOCK). Wait for it to finish."; exit 2
+fi
+trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 
 instances() {
   az vmss list-instances -g "$RG" -n "$VMSS" --expand instanceView \
     --query "[].{id:instanceId, zone:zones[0], power:instanceView.statuses[1].displayStatus}" -o tsv
 }
+
+# Guard 2: every instance must be running before the test, or the result is meaningless.
+not_running=$(instances | awk -F'\t' '$3 != "VM running"' | wc -l)
+if [ "$not_running" -ne 0 ]; then
+  echo "ABORT: not all instances are running:"; instances
+  echo "Start them first: az vmss start -g $RG -n $VMSS   (then wait ~3 min for the app)"; exit 3
+fi
 
 {
 echo "=== Azure LB failover test (crash) @ $(date) ==="

@@ -1,0 +1,21 @@
+=== Azure LB failover test (crash) @ Wed Dec 16 01:12:53 EST 2026 ===
+LB: 57.169.168.7   RG: callops-rg-eastus   VMSS: callops-vmss   duration: 180s
+--- instances before ---
+0	2	VM stopped
+1	1	VM running
+01:13:02 FAIL http=000
+01:13:23 CRASH: power off instance 0 (skip shutdown)
+WARNING: About to power off the VMSS instances...
+They will continue to be billed. To deallocate VMSS instances, run: az vmss deallocate.
+--- instances after ---
+0	2	VM running
+1	1	VM running
+--- restoring instance 0 ---
+--- result ---
+requests total=221 ok=220 failed=1 stopped_instance=0
+availability during test: 99.55%
+customer-impact window (first -> last failed request): 0s  (target <= 15s)
+power-off command -> last failed request: -21s
+RESULT: PASS
+est: 19s
+RESULT: PASS
