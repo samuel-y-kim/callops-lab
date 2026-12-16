@@ -46,9 +46,10 @@ iface vmbr1.20 inet static
 NET
 fi
 echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/90-pve-routing.conf; sysctl -q --system
-# ifupdown2 allows one instance; wait for (then stop) a stuck ifup/ifreload left from boot or an earlier run
-for i in $(seq 1 12); do pgrep -f '/sbin/if(up|down|reload)' >/dev/null || break; sleep 5; done
-pkill -f '/sbin/if(up|down|reload)' 2>/dev/null || true; sleep 2
+# ifupdown2 locks /run/network/.lock; on Azure's Debian image networking.service never runs (netplan/cloud-init
+# own eth0), so /run/network is missing and ifup misreports it as "Another instance of this program is already running".
+mkdir -p /run/network
+echo 'd /run/network 0755 root root -' > /etc/tmpfiles.d/ifupdown2-run.conf
 ifup vmbr1 vmbr1.10 vmbr1.20 || ifreload -a
 
 echo "=== EVIDENCE stage 2 ==="
