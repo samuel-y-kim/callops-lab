@@ -151,7 +151,7 @@ resource "aws_launch_template" "app" {
 
   tag_specifications {
     resource_type = "instance"
-    tags          = { Name = "callops-ha-app" }
+    tags          = { Name = "callops-ha-app", Project = "callops-lab", ManagedBy = "terraform" } # ASG launches skip default_tags
   }
 }
 
@@ -233,6 +233,16 @@ resource "aws_autoscaling_group" "app" {
   tag {
     key                 = "Name"
     value               = "callops-ha-app"
+    propagate_at_launch = true
+  }
+  tag {
+    key                 = "Project"
+    value               = "callops-lab"
+    propagate_at_launch = true
+  }
+  tag {
+    key                 = "ManagedBy"
+    value               = "terraform"
     propagate_at_launch = true
   }
 }

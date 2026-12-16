@@ -1,0 +1,10 @@
+== Azure: resources in callops-rg-eastus missing Project or ManagedBy ==
+Microsoft.Network/networkInterfaces	callops-nic
+Microsoft.Compute/virtualMachines/extensions	callops-vm/AzurePolicyforLinux
+Microsoft.OperationalInsights/workspaces	callops-law
+Microsoft.Compute/virtualMachines/extensions	callops-pve01/AzurePolicyforLinux
+total Azure resources: 24
+== AWS: tagged callops-lab resources ==
+32
+== AWS: EC2/EBS/VPC resources without Project tag ==
+arn:aws:ec2:us-east-1:774683226011:instance/i-0108e36c0535cefdd	arn:aws:ec2:us-east-1:774683226011:instance/i-0dc64934ebc72c61c

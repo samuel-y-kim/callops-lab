@@ -95,6 +95,7 @@ resource "azurerm_network_interface" "app" {
   name                = "callops-nic"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
+  tags                = local.tags
 
   ip_configuration {
     name                          = "internal"
@@ -151,4 +152,5 @@ resource "azurerm_virtual_machine_extension" "guest_config" {
   type_handler_version       = "1.0"
   auto_upgrade_minor_version = true
   automatic_upgrade_enabled  = true
+  tags                       = local.tags
 }
