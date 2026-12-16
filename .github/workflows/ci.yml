@@ -74,7 +74,7 @@ jobs:
           pip install --quiet checkov
           mkdir -p reports
           set -o pipefail
-          checkov -d terraform --framework terraform --compact -o cli -o junitxml --output-file-path console,reports | tee reports/checkov.txt
+          checkov -d terraform --framework terraform --compact -o cli -o junitxml --output-file-path console,reports/checkov-junit.xml | tee reports/checkov.txt
       - name: Build image for scanning
         run: docker build -t callops-scan:${{ github.sha }} app
       - name: Trivy - image vulnerability scan (report HIGH/CRITICAL, block fixable CRITICAL)
