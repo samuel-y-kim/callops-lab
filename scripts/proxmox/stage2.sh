@@ -52,6 +52,8 @@ mkdir -p /run/network
 echo 'd /run/network 0755 root root -' > /etc/tmpfiles.d/ifupdown2-run.conf
 # only bring the bridge up once: re-running ifup on a VLAN-aware bridge can strip VLANs from running VMs' tap ports
 ip -br addr show vmbr1.10 2>/dev/null | grep -q 192.168.110.1 || ifup vmbr1 vmbr1.10 vmbr1.20 || ifreload -a
+# the routed VLAN sub-interfaces need their VLANs on the bridge itself ("self"); idempotent
+for v in 10 20; do bridge vlan add dev vmbr1 vid $v self 2>/dev/null || true; done
 
 echo "=== EVIDENCE stage 2 ==="
 pveversion
