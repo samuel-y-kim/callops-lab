@@ -1,0 +1,18 @@
+=== Azure restore drill @ Wed Dec 16 05:50:48 EST 2026 ===
+Recovery point: 1767580311360134 (time 2026-12-16T06:33:41.927713Z)   staging storage: callopsrstyauyf9
+05:51:03 RESTORE START (new VM callops-vm-restore)
+Restore job: fe40ad66-a0ba-48b1-bce7-f9baef71d330
+05:51:18 job: InProgress
+05:51:51 job: InProgress
+05:52:41 job: InProgress
+05:53:19 job: InProgress
+05:53:57 job: Completed
+05:54:08 restored VM up, private IP 10.30.1.5; checking the app from callops-vm over the VNet
+--- result ---
+restored app /health: {"status":"ok","version":"317ad5b","ai_mode":"rule-based"}
+RTO (restore start -> app healthy): 225s (3 min 45 s)  target <= 15 min
+recovery point age at restore: 4 h 17 min  (RPO target <= 24 h)
+RESULT: PASS
+deleted callops-vm-restore-nic-91a4a6ede99240efad9fec3fea493997
+deleted callopsvmrestore-osdisk-20261216-105150
+Restored VM callops-vm-restore and its NIC/disks deleted (set KEEP=1 to keep them)

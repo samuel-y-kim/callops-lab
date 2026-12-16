@@ -18,7 +18,7 @@ communicate, and the order in which we recover.
 | Priority | Service | Why it matters | RTO target | RPO target | Recovery method | Tested result |
 |---|---|---|---|---|---|---|
 | P1 | CallOps API on AWS (primary) | Agents cannot get call summaries without it | 15 min | 24 h | Multi-AZ ALB + ASG; restore from AWS Backup | Failover 13 s (H1); restore 42 s (H3) |
-| P1 | CallOps API on Azure (secondary) | Standby path if AWS is down | 15 min | 24 h | Zone-redundant LB + scale set; restore from Recovery Services | Failover 10 s (N6); restore drill: see H3 |
+| P1 | CallOps API on Azure (secondary) | Standby path if AWS is down | 15 min | 24 h | Zone-redundant LB + scale set; restore from Recovery Services | Failover 10 s (N6); restore 3 min 45 s (H3) |
 | P2 | Azure OpenAI summaries | Better summaries; app falls back to rule-based mode | 4 h | n/a (stateless) | Redeploy model with Terraform `ai` stack; app keeps serving rule-based results | Fallback mode verified (ai_mode: rule-based) |
 | P2 | AWS ⇄ Azure IPsec + BGP link | Private path between clouds | 4 h | n/a (config in code) | Rebuild with Terraform `vpn` stack (~35 min) | Built and verified 2026-12-15 |
 | P3 | Monitoring (Prometheus/Grafana) | Visibility, alerting | 8 h | 24 h | Redeploy from repo | — |
@@ -90,7 +90,7 @@ in progress via <method>. Next update HH:MM ET."*
 |---|---|---|---|
 | Instance crash failover (both clouds) | Quarterly and after LB changes | 2026-12-15 / 16 | PASS (13 s / 10 s) |
 | Backup job success | Daily (automatic) + monthly review | 2026-12-16 | PASS (both clouds) |
-| Restore to new instance | Quarterly | 2026-12-16 | AWS PASS (42 s); Azure: see H3 |
+| Restore to new instance | Quarterly | 2026-12-16 | PASS: AWS 42 s, Azure 3 min 45 s |
 | Cross-cloud failover | Twice a year | Planned | — |
 | Tabletop walkthrough of this plan | Twice a year | Planned | — |
 
