@@ -1,0 +1,34 @@
+Enable succeeded: 
+[stdout]
+=== Nexus fabric summary (N1/N2/N3), run-command output is capped at ~4 KB so only key lines ===
+## spine1
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 0 hour(s), 19 minute(s), 30 second(s)
+ospf 10.0.0.11 FULL/ Eth1/1
+ospf 10.0.0.12 FULL/ Eth1/2
+bgp-evpn 10.0.0.11 AS 65001 up 00:12:35 pfx 5
+bgp-evpn 10.0.0.12 AS 65001 up 00:12:33 pfx 7
+## spine2
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 0 hour(s), 19 minute(s), 28 second(s)
+ospf 10.0.0.11 FULL/ Eth1/1
+ospf 10.0.0.12 FULL/ Eth1/2
+bgp-evpn 10.0.0.11 AS 65001 up 00:12:31 pfx 5
+bgp-evpn 10.0.0.12 AS 65001 up 00:12:15 pfx 7
+## leaf1
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 0 hour(s), 20 minute(s), 11 second(s)
+ospf 10.0.0.1 FULL/ Eth1/1
+ospf 10.0.0.2 FULL/ Eth1/2
+bgp-evpn 10.0.0.1 AS 65001 up 00:13:27 pfx 7
+bgp-evpn 10.0.0.2 AS 65001 up 00:13:19 pfx 7
+## leaf2
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 0 hour(s), 20 minute(s), 9 second(s)
+ospf 10.0.0.1 FULL/ Eth1/1
+ospf 10.0.0.2 FULL/ Eth1/2
+bgp-evpn 10.0.0.1 AS 65001 up 00:14:13 pfx 5
+bgp-evpn 10.0.0.2 AS 65001 up 00:13:51 pfx 5
+
+[stderr]
+

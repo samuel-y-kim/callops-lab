@@ -42,17 +42,20 @@ EOF
     [ "$(stat -c %s "$KSISO" 2>/dev/null || echo 0)" -gt 100000000 ] || { echo "FAIL: remastered ISO too small"; rm -f "$KSISO"; exit 1; }
     REBUILD=1
   fi
+  # the ESXi 8 installer finds no disk on QEMU's pvscsi ("install --firstdisk specified, but no suitable disk was found",
+  # console 2026-12-16 17:40); a VM still built that way is rebuilt with a SATA (AHCI) disk
+  qm config $ID 2>/dev/null | grep -q '^scsi0:' && REBUILD=1
   if [ "${REBUILD:-0}" = 1 ] && qm status $ID >/dev/null 2>&1; then   # VM was booted from an older ISO: start over
     qm stop $ID >/dev/null 2>&1; qm destroy $ID --purge 1 >/dev/null
   fi
   if ! qm status $ID >/dev/null 2>&1; then
-    # nested ESXi: host CPU, vmxnet3 trunk (untagged = PVID 1, mgmt on tagged VLAN 20), pvscsi disk, SeaBIOS
-    qm create $ID --name esxi01 --memory 8192 --cores 4 --cpu host --ostype other --scsihw pvscsi \
-      --scsi0 tank:40 --ide2 local:iso/esxi8-ks.iso,media=cdrom --boot 'order=scsi0;ide2' \
+    # nested ESXi: host CPU, vmxnet3 trunk (untagged = PVID 1, mgmt on tagged VLAN 20), SATA disk, SeaBIOS
+    qm create $ID --name esxi01 --memory 8192 --cores 4 --cpu host --ostype other \
+      --sata0 tank:40 --ide2 local:iso/esxi8-ks.iso,media=cdrom --boot 'order=sata0;ide2' \
       --net0 vmxnet3,bridge=vmbr1,trunks='10;20' --serial0 socket >/dev/null
   fi
   qm status $ID | grep -q running || qm start $ID
-  echo "=== EVIDENCE esxi build ==="; qm config $ID | grep -E '^(name|memory|cores|cpu|net0|scsi0|ide2)'
+  echo "=== EVIDENCE esxi build ==="; qm config $ID | grep -E '^(name|memory|cores|cpu|net0|sata0|ide2)'
   exportfs -v; free -g | head -2
   echo "Unattended install + reboot takes ~10-15 min. Then: bash scripts/esxi_up.sh check"
 else

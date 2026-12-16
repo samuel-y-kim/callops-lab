@@ -1,0 +1,76 @@
+Enable succeeded: 
+[stdout]
+ PfxRcd     Type-2     Type-3     Type-4     Type-5     Type-12   
+10.0.0.1        I 65001 4          1          2          0          1          0         
+10.0.0.2        I 65001 4          1          2          0          1          0         
+Interface Peer-IP                                 State LearnType Uptime   Router-Mac       
+--------- --------------------------------------  ----- --------- -------- -----------------
+nve1      10.0.1.11                               Up    CP        00:10:18 bc23.7748.1b08   
+
+Codes: CP - Control Plane        DP - Data Plane          
+       UC - Unconfigured         SA - Suppress ARP        
+       S-ND - Suppress ND        
+       SU - Suppress Unknown Unicast 
+       Xconn - Crossconnect      
+       MS-IR - Multisite Ingress Replication 
+       HYB - Hybrid IRB mode
+    
+Interface VNI      Multicast-group   State Mode Type [BD/VRF]      Flags
+--------- -------- ----------------- ----- ---- ------------------ -----
+nve1      10010    UnicastBGP        Up    CP   L2 [10]                 
+nve1      10020    UnicastBGP        Up    CP   L2 [20]                 
+nve1      50999    n/a               Up    CP   L3 [TENANT]             
+
+
+Flags: * - Adjacencies learnt on non-active FHRP router
+       + - Adjacencies synced via CFSoE
+       # - Adjacencies Throttled for Glean
+       CP - Added via L2RIB, Control plane Adjacencies
+       PS - Added via L2RIB, Peer Sync
+       RO - Re-Originated Peer Sync Entry
+       D - Static Adjacencies attached to down interface
+
+IP ARP Table for context TENANT
+Total number of entries: 0
+Address         Age       MAC Address     Interface       Flags
+
+######## host tests ########
+leaf1 -> h1 172.16.10.11 (local VLAN 10, N4):
+3 packets transmitted, 2 packets received, 33.33% packet loss
+round-trip min/avg/max = 1.251/3.675/6.099 ms
+leaf2 -> h2 172.16.10.12 (local VLAN 10, N4):
+3 packets transmitted, 2 packets received, 33.33% packet loss
+round-trip min/avg/max = 1.033/3.418/5.805 ms
+leaf2 -> h3 172.16.20.13 (local VLAN 20, N4):
+3 packets transmitted, 2 packets received, 33.33% packet loss
+round-trip min/avg/max = 1.037/1.351/1.666 ms
+
+leaf1 learned leaf2's hosts over EVPN (type-2 MAC/IP, next hop = leaf2 VTEP 10.0.1.12, N5):
+Flags -(Rmac):Router MAC (Stt):Static (L):Local (R):Remote 
+(Dup):Duplicate (Spl):Split (Rcv):Recv(D):Del Pending (S):Stale (C):Clear
+(Ps):Peer Sync (Ro):Re-Originated (Orp):Orphan (Asy):Asymmetric (Gw):Gateway
+(Bh):Blackhole
+(Piporp): Directly connected Orphan to PIP based vPC BGW 
+(Pipporp): Orphan connected to peer of PIP based vPC BGW 
+Topology    Mac Address    Host IP                                 Prod   Flags              Seq No     Next-Hops                              
+----------- -------------- --------------------------------------- ------ ----------------- ---------- ---------------------------------------------------------
+10          bc24.112c.c743 172.16.10.11                            HMM    L,                 0         Local                                  
+10          bc24.11d3.1acc 172.16.10.12                            BGP    --                 0         10.0.1.12 (Label: 10010)
+20          bc24.11b5.b00f 172.16.20.13                            BGP    --                 0         10.0.1.12 (Label: 10020)
+Legend: 
+	* - primary entry, G - Gateway MAC, (R) - Routed MAC, O - Overlay MAC
+	age - seconds since last seen,+ - primary entry using vPC Peer-Link,
+	(T) - True, (F) - False, C - ControlPlane MAC, ~ - vsan,
+	(NA)- Not Applicable A – ESI Active Path, S – ESI Standby Path
+   VLAN     MAC Address      Type      age     Secure NTFY Ports
+---------+-----------------+--------+---------+------+----+------------------
+*   10     bc24.112c.c743   dynamic  NA         F      F    Eth1/3
+C   10     bc24.11d3.1acc   dynamic  NA         F      F    nve1(10.0.1.12)
+G   10     bc23.7748.1b08   static   -         F      F    sup-eth1(R)
+
+leaf1 (src 10.99.0.11) -> h2 on leaf2 through the VXLAN fabric (N5):
+5 packets transmitted, 5 packets received, 0.00% packet loss
+round-trip min/avg/max = 5.209/8.769/19.934 ms
+
+[stderr]
+
