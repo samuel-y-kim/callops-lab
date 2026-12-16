@@ -1,6 +1,6 @@
 # Phase 5: Virtualization & servers
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 2 met, 1 partial, 0 built but untested, 6 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 3 met, 1 partial, 0 built but untested, 5 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 2
 | V3 | Hyper-V | Hyper-V on Windows Server 2022, external switch with VLAN tag | VM created **by PowerShell**, joined to AD, pingable. **PASS 2026-12-16:** SRV01 built from the eval VHD with an injected unattend.xml, VLAN 10, DHCP 192.168.10.100, joined callops.lab, host ping True (`evidence/V3/hyperv-vm-20261216-081219.txt`, `member-verify-20261216-082615.txt`) | ✅ Met |
 | S1 | Windows servers | AD DS, DNS, DHCP, 2 GPOs (password policy, disable SMBv1) | `Get-ADDomain`, DNS lookups, `gpresult` on a member server. **DC side PASS 2026-12-16:** callops.lab forest, DNS + forwarder, DHCP scopes VLAN 10/20, password policy (14 chars, lockout 5), SMBv1-off GPO linked (`evidence/S1/ad-net-dhcp-gpo-20261216-081050.txt`); **Member PASS 2026-12-16:** SRV01 gpresult shows Default Domain Policy, Disable SMBv1, Allow ICMP from lab; SMB1 off (`evidence/V3/member-verify-20261216-082615.txt`) | ✅ Met |
 | S3 | Storage | ZFS pool (Proxmox), NFS datastore for ESXi, EBS / Managed Disk snapshots | ESXi mounts NFS from Proxmox; disk snapshot restored in each cloud. **Cloud half PASS 2026-12-16:** AWS EBS snapshot (AMI) and Azure managed-disk snapshot each restored to a new machine (`evidence/H3/`); ZFS/NFS half in phase 5 | 🔵 Partial |
-| S4 | Compute | Right-sized VMs across 3 hypervisors + 2 clouds; capacity table | Capacity/sizing sheet with CPU, RAM, disk per workload | ⬜ Not started |
+| S4 | Compute | Right-sized VMs across 3 hypervisors + 2 clouds; capacity table | Capacity/sizing sheet with CPU, RAM, disk per workload **PASS 2026-12-16:** `docs/capacity.md`: every cloud host and nested VM with vCPU/RAM/disk, quota per family, headroom, and the sequencing decision (VMware and Nexus run one after the other on pve01) | ✅ Met |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
 | A3 | PowerShell | AD, Hyper-V VM creation, Windows hardening scripts | Scripts run clean | ⬜ Not started |
 

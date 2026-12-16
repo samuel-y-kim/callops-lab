@@ -1,0 +1,1 @@
+=== Azure Policy: compliance for callops-rg-eastus (2026-12-16T08:49:26-05:00) ===

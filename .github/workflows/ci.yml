@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        cloud: [aws, azure, vpn, ai, ha, azure-ha, backup, failover, onprem, compliance]
+        cloud: [aws, azure, vpn, ai, ha, azure-ha, backup, failover, onprem, compliance, proxmox]
     defaults:
       run:
         working-directory: terraform/${{ matrix.cloud }}

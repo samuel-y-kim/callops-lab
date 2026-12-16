@@ -8,3 +8,12 @@ shutting-down
 08:35:52 FAIL http=502
 08:35:55 FAIL http=502
 08:35:59 FAIL http=000
+--- instances after ---
+i-0108e36c0535cefdd	us-east-1a	InService	Healthy
+i-0dc64934ebc72c61c	us-east-1b	InService	Healthy
+--- result ---
+requests total=166 ok=163 failed=3 removed=i-04b76bdb87ec225b9
+availability during test: 98.19%
+customer-impact window (first -> last failed request): 7s  (target <= 15s)
+kill command -> last failed request: 25s (includes instance shutdown time)
+RESULT: PASS (recovered in 7s; replacement healthy)

@@ -8,7 +8,7 @@ mkdir -p evidence/K
 out=evidence/K/compliance-$(date +%Y%m%d-%H%M%S).txt
 {
 echo "=== Azure Policy: compliance for $RG ($(date -Is)) ==="
-az policy state trigger-scan -g $RG >/dev/null 2>&1 || true
+az policy state trigger-scan -g $RG --no-wait >/dev/null 2>&1 || true   # async; results below are the latest completed evaluation
 for a in callops-nist-800-53-r5 callops-iso-27001; do
   echo "--- $a ---"
   az policy state summarize -g $RG --filter "policyAssignmentName eq '$a'" \

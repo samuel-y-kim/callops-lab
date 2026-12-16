@@ -1,0 +1,20 @@
+=== OS patch scan 2026-12-16T08:42:31-05:00 ===
+### AWS callops-app (i-043d4d0c38dc05621)
+OS: Amazon Linux 2023.12.20261215, kernel 6.18.65-133.195.amzn2023.x86_64
+BEFORE: 0 security advisories pending (0 critical/important)
+AFTER:  0 pending
+reboot needed: no
+app: {"status":"ok","version":"feea544","ai_mode":"rule-based"}
+	
+
+### Azure callops-vm
+Enable succeeded: 
+[stdout]
+OS: Ubuntu 22.04.5 LTS, kernel 6.8.0-1077-azure
+BEFORE: 0 packages with pending security updates
+AFTER:  0 pending
+reboot needed: no
+app: {"status":"ok","version":"feea544","ai_mode":"rule-based"}
+
+[stderr]
+
