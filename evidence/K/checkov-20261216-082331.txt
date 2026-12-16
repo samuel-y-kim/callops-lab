@@ -1,0 +1,8 @@
+275 passed, 7 failed
+- CKV_AWS_300 Ensure S3 lifecycle configuration sets period for aborting failed uploads -> aws_s3_bucket_lifecycle_configuration.config [compliance]
+- CKV_AWS_18 Ensure the S3 bucket has access logging enabled -> aws_s3_bucket.config [compliance]
+- CKV_AWS_144 Ensure that S3 bucket has cross-region replication enabled -> aws_s3_bucket.config [compliance]
+- CKV_AWS_145 Ensure that S3 buckets are encrypted with KMS by default -> aws_s3_bucket.config [compliance]
+- CKV2_AWS_62 Ensure S3 buckets should have event notifications enabled -> aws_s3_bucket.config [compliance]
+- CKV2_AWS_48 Ensure AWS Config must record all possible resources -> aws_config_configuration_recorder.main [compliance]
+- CKV2_AWS_45 Ensure AWS Config recorder is enabled to record all supported resources -> aws_config_configuration_recorder_status.main [compliance]

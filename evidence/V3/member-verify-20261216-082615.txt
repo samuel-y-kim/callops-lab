@@ -1,0 +1,15 @@
+=== EVIDENCE (member server SRV01) ===
+Domain: callops.lab
+Network profile: DomainAuthenticated
+Applied computer GPOs (gpresult /r /scope computer):
+  Default Domain Policy
+  CallOps - Disable SMBv1
+  CallOps - Allow ICMP from lab
+SMB1 server enabled: False
+Firewall rule from GPO present: True
+
+Host ping SRV01 (192.168.10.100): True
+DNS dchost01 A records: 10.30.5.10
+DNS srv01 A record: 192.168.10.100
+Host vNICs: VLAN20, VLAN10
+

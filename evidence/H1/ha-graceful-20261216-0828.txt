@@ -1,0 +1,7 @@
+=== HA failover test (graceful) @ Wed Dec 16 08:28:58 EST 2026 ===
+ALB: callops-alb-658254711.us-east-1.elb.amazonaws.com   ASG: callops-asg   duration: 180s
+--- instances before ---
+i-0063525e1817835e3	us-east-1b	InService	Healthy
+i-04b76bdb87ec225b9	us-east-1a	InService	Healthy
+08:29:26 GRACEFUL TERMINATE (ASG drains target first) i-0063525e1817835e3
+InProgress

@@ -1,14 +1,14 @@
 # Phase 5: Virtualization & servers
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 0 met, 2 partial, 0 built but untested, 7 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 2 met, 1 partial, 0 built but untested, 6 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R3 | VMware, Proxmox, Hyper-V | See V1–V3 | Per-row tests | ⬜ Not started |
 | V1 | VMware | ESXi 8 host + vCenter (60-day eval): datastore, port groups VLAN 10/20, template, snapshot | VM deployed from template on VLAN 10 pings gateway; snapshot + revert works (screenshots) | ⬜ Not started |
 | V2 | Proxmox | Proxmox VE 8 with ZFS, tagged bridge, cloud-init template | VM clone boots and gets an IP on VLAN 10; ZFS snapshot + rollback works | ⬜ Not started |
-| V3 | Hyper-V | Hyper-V on Windows Server 2022, external switch with VLAN tag | VM created **by PowerShell**, joined to AD, pingable | ⬜ Not started |
-| S1 | Windows servers | AD DS, DNS, DHCP, 2 GPOs (password policy, disable SMBv1) | `Get-ADDomain`, DNS lookups, `gpresult` on a member server. **DC side PASS 2026-12-16:** callops.lab forest, DNS + forwarder, DHCP scopes VLAN 10/20, password policy (14 chars, lockout 5), SMBv1-off GPO linked (`evidence/S1/ad-net-dhcp-gpo-20261216-081050.txt`); member-server gpresult in V3 run | 🔵 Partial |
+| V3 | Hyper-V | Hyper-V on Windows Server 2022, external switch with VLAN tag | VM created **by PowerShell**, joined to AD, pingable. **PASS 2026-12-16:** SRV01 built from the eval VHD with an injected unattend.xml, VLAN 10, DHCP 192.168.10.100, joined callops.lab, host ping True (`evidence/V3/hyperv-vm-20261216-081219.txt`, `member-verify-20261216-082615.txt`) | ✅ Met |
+| S1 | Windows servers | AD DS, DNS, DHCP, 2 GPOs (password policy, disable SMBv1) | `Get-ADDomain`, DNS lookups, `gpresult` on a member server. **DC side PASS 2026-12-16:** callops.lab forest, DNS + forwarder, DHCP scopes VLAN 10/20, password policy (14 chars, lockout 5), SMBv1-off GPO linked (`evidence/S1/ad-net-dhcp-gpo-20261216-081050.txt`); **Member PASS 2026-12-16:** SRV01 gpresult shows Default Domain Policy, Disable SMBv1, Allow ICMP from lab; SMB1 off (`evidence/V3/member-verify-20261216-082615.txt`) | ✅ Met |
 | S3 | Storage | ZFS pool (Proxmox), NFS datastore for ESXi, EBS / Managed Disk snapshots | ESXi mounts NFS from Proxmox; disk snapshot restored in each cloud. **Cloud half PASS 2026-12-16:** AWS EBS snapshot (AMI) and Azure managed-disk snapshot each restored to a new machine (`evidence/H3/`); ZFS/NFS half in phase 5 | 🔵 Partial |
 | S4 | Compute | Right-sized VMs across 3 hypervisors + 2 clouds; capacity table | Capacity/sizing sheet with CPU, RAM, disk per workload | ⬜ Not started |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
