@@ -50,7 +50,8 @@ echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/90-pve-routing.conf; sysctl -q --
 # own eth0), so /run/network is missing and ifup misreports it as "Another instance of this program is already running".
 mkdir -p /run/network
 echo 'd /run/network 0755 root root -' > /etc/tmpfiles.d/ifupdown2-run.conf
-ifup vmbr1 vmbr1.10 vmbr1.20 || ifreload -a
+# only bring the bridge up once: re-running ifup on a VLAN-aware bridge can strip VLANs from running VMs' tap ports
+ip -br addr show vmbr1.10 2>/dev/null | grep -q 192.168.110.1 || ifup vmbr1 vmbr1.10 vmbr1.20 || ifreload -a
 
 echo "=== EVIDENCE stage 2 ==="
 pveversion
