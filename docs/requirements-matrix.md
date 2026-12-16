@@ -63,7 +63,7 @@ Lab layout this matrix assumes:
 | N3 | BGP | iBGP EVPN in the fabric + eBGP to firewalls and clouds | `show bgp l2vpn evpn summary` Established; cloud BGP up (cloud eBGP ✅ 2026-12-15) | 2, 6 | 🔵 |
 | N4 | VLANs | VLAN 10 App, VLAN 20 Mgmt | Hosts on each VLAN reach their gateway | 6 | ⬜ |
 | N5 | VXLAN / EVPN | VNI 10010/10020, anycast gateway | `show nve peers` up; VM on leaf-1 reaches VM on leaf-2 at L2 | 6 | ⬜ |
-| N6 | Load balancing | AWS ALB (2 AZs) + Azure Load Balancer | Stop one backend → requests still succeed (AWS ✅ 2026-12-15; Azure next) | 3 | 🔵 |
+| N6 | Load balancing | AWS ALB (2 AZs) + Azure Standard Load Balancer + zone-balanced VM Scale Set (zones 1–2) | Stop one backend → impact window ≤ 15 s. **PASS:** AWS 13 s (2026-12-15, `evidence/H1/`); Azure 10 s, 4/212 failed, 98.11% (2026-12-16, `evidence/N6/azure-lb-crash-20261216-011850.txt`); a second clean Azure run gave 8 s | 3 | ✅ |
 | N7 | DC interconnects | Border leaf → NGFW → IPsec/BGP to both clouds | Traceroute DC → cloud via border leaf + firewall | 6–7 | ⬜ |
 | N8 | Firewalls / VPNs | See F1–F4 | Per-row tests | 7 | ⬜ |
 
@@ -85,7 +85,7 @@ Lab layout this matrix assumes:
 | ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
 |---|---|---|---|---|---|
 | H1 | HA | ALB + ASG across 2 AZs; redundant VPN (C3b, phase 7) | Graceful: 0 failed requests. Crash: customer-impact window ≤ 15 s + healthy replacement. **PASS 2026-12-15:** graceful 185/185 (100%); crash 13 s window, 97.4%, replacement healthy. First run failed (28 s) → health check tuned (`evidence/H1/`) | 3 | ✅ |
-| H2 | Backup | AWS Backup plan, Azure Recovery Services, ZFS snapshots, Veeam CE optional | Successful backup job reports | 3 | ⬜ |
+| H2 | Backup | AWS Backup vault + daily plan (7-day retention); Azure Recovery Services vault + daily VM policy (7-day); ZFS snapshots in phase 5 (`terraform/backup/`) | Successful backup job reports for both clouds (`evidence/H2/`, `scripts/backup_ondemand.sh`). Built 2026-12-16; on-demand jobs running | 3 | 🟠 |
 | H3 | DR | Restore to new instance + fail app over AWS → Azure | Measured RTO and RPO vs targets (15 min / 24 h) | 3 | ⬜ |
 | H4 | Business continuity | BC plan: critical services, contacts, comms, priorities | BC plan document reviewed against a DR drill | 3 | ⬜ |
 | H5 | Monitoring | Prometheus/Grafana + CloudWatch + Azure Monitor; tunnel and BGP alerts | Alert fires when tunnel is taken down | 1, 3 | 🔵 |
