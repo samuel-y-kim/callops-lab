@@ -141,3 +141,14 @@ resource "azurerm_linux_virtual_machine" "app" {
 
   tags = local.tags
 }
+
+# Azure Policy guest configuration (Linux): in-guest audits for the NIST/ISO initiatives.
+resource "azurerm_virtual_machine_extension" "guest_config" {
+  name                       = "AzurePolicyforLinux"
+  virtual_machine_id         = azurerm_linux_virtual_machine.app.id
+  publisher                  = "Microsoft.GuestConfiguration"
+  type                       = "ConfigurationForLinux"
+  type_handler_version       = "1.0"
+  auto_upgrade_minor_version = true
+  automatic_upgrade_enabled  = true
+}

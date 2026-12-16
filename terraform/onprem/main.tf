@@ -120,6 +120,10 @@ resource "azurerm_windows_virtual_machine" "host" {
     disk_size_gb         = 256
   }
 
+  identity {
+    type = "SystemAssigned" # needed by the Azure Policy guest configuration extension
+  }
+
   source_image_reference {
     publisher = "MicrosoftWindowsServer"
     offer     = "WindowsServer"
@@ -139,4 +143,17 @@ resource "azurerm_dev_test_global_vm_shutdown_schedule" "host" {
   notification_settings {
     enabled = false
   }
+}
+
+# Azure Policy guest configuration: lets the NIST/ISO initiatives audit inside Windows
+# (password policy, reversible encryption, etc.) instead of reporting "extension missing".
+resource "azurerm_virtual_machine_extension" "guest_config" {
+  name                       = "AzurePolicyforWindows"
+  virtual_machine_id         = azurerm_windows_virtual_machine.host.id
+  publisher                  = "Microsoft.GuestConfiguration"
+  type                       = "ConfigurationforWindows"
+  type_handler_version       = "1.0"
+  auto_upgrade_minor_version = true
+  automatic_upgrade_enabled  = true
+  tags                       = local.tags
 }

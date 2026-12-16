@@ -60,9 +60,11 @@ if [ "$OK" -eq 1 ] && [ "$RTO" -le "$RTO_TARGET" ] && [ "$AGE" -le "$RPO_TARGET"
 
 if [ "${KEEP:-0}" != 1 ]; then
   IDS=$(az vm show -g "$RG" -n "$NEWVM" --query "[networkProfile.networkInterfaces[].id, storageProfile.osDisk.managedDisk.id, storageProfile.dataDisks[].managedDisk.id][]" -o tsv)
+  # public IPs the restore attached to the NIC (found by the Dec 16 compliance scan as an orphan)
+  PIPS=$(for id in $IDS; do case $id in */networkInterfaces/*) az network nic show --ids "$id" --query "ipConfigurations[].publicIPAddress.id" -o tsv;; esac; done)
   az vm delete -g "$RG" -n "$NEWVM" --yes
-  for id in $IDS; do az resource delete --ids "$id" >/dev/null && echo "deleted ${id##*/}"; done
-  echo "Restored VM $NEWVM and its NIC/disks deleted (set KEEP=1 to keep them)"
+  for id in $IDS $PIPS; do az resource delete --ids "$id" >/dev/null && echo "deleted ${id##*/}"; done
+  echo "Restored VM $NEWVM and its NIC/disks/public IP deleted (set KEEP=1 to keep them)"
 fi
 } 2>&1 | tee "$LOG"
 echo "Evidence saved: $LOG"

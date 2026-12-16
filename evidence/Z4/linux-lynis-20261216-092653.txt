@@ -1,0 +1,19 @@
+=== Lynis hardening index 2026-12-16T09:27:21-05:00 ===
+--- BEFORE: stock Amazon Linux 2023 (ami-0b371e9137cb26847), never hardened ---
+reference instance i-00a6ad254551b8f61
+Hardening index : 69 [#############       ]
+Tests performed : 267
+Suggestions: 0
+
+reference instance: shutting-down
+--- AFTER: callops-app (i-043d4d0c38dc05621), Amazon Linux 2023 + Ansible CIS baseline ---
+Hardening index : 75 [###############     ]
+Tests performed : 274
+Suggestions: 0
+
+--- AFTER: callops-vm, Ubuntu 22.04 + Ansible CIS baseline ---
+Hardening index : 75 [###############     ]
+Tests performed : 277
+Suggestions: 0
+
+

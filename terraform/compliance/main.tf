@@ -165,7 +165,7 @@ resource "aws_config_configuration_recorder" "main" {
     resource_types = var.config_resource_types
   }
   recording_mode {
-    recording_frequency = "DAILY" # cheaper than continuous for a lab
+    recording_frequency = "CONTINUOUS" # rules evaluate on each change (small lab, low item count)
   }
   depends_on = [aws_iam_service_linked_role.config]
 }
@@ -212,4 +212,59 @@ resource "aws_config_config_rule" "rules" {
   }
   input_parameters = each.key == "backup-plan-min-frequency-retention" ? jsonencode({ requiredFrequencyValue = "1", requiredRetentionDays = "7", requiredFrequencyUnit = "days" }) : null
   depends_on       = [aws_config_configuration_recorder_status.main]
+}
+
+# ================= Diagnostic settings -> Log Analytics (ISO/NIST "audit diagnostic setting") =================
+resource "azurerm_log_analytics_workspace" "main" {
+  name                = "callops-law"
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+  daily_quota_gb      = 1 # cost cap for the lab
+}
+
+locals {
+  rg = data.azurerm_resource_group.main.id
+  diag_targets = {
+    nsg_app     = "${local.rg}/providers/Microsoft.Network/networkSecurityGroups/callops-nsg"
+    nsg_dc      = "${local.rg}/providers/Microsoft.Network/networkSecurityGroups/callops-dc-nsg"
+    vnet        = "${local.rg}/providers/Microsoft.Network/virtualNetworks/callops-vnet"
+    pip_app     = "${local.rg}/providers/Microsoft.Network/publicIPAddresses/callops-pip"
+    pip_dchost  = "${local.rg}/providers/Microsoft.Network/publicIPAddresses/callops-dchost-pip"
+    nic_app     = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-nic"
+    nic_dchost  = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-dchost-nic"
+    nic_pve     = "${local.rg}/providers/Microsoft.Network/networkInterfaces/callops-pve01-nic"
+    vm_app      = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-vm"
+    vm_dchost   = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-dchost"
+    vm_pve      = "${local.rg}/providers/Microsoft.Compute/virtualMachines/callops-pve01"
+    rsv         = "${local.rg}/providers/Microsoft.RecoveryServices/vaults/callops-rsv"
+    openai      = "${local.rg}/providers/Microsoft.CognitiveServices/accounts/${var.openai_account}"
+  }
+}
+
+data "azurerm_monitor_diagnostic_categories" "t" {
+  for_each    = local.diag_targets
+  resource_id = each.value
+}
+
+resource "azurerm_monitor_diagnostic_setting" "t" {
+  for_each                   = local.diag_targets
+  name                       = "callops-diag"
+  target_resource_id         = each.value
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+
+  dynamic "enabled_log" {
+    for_each = data.azurerm_monitor_diagnostic_categories.t[each.key].log_category_types
+    content {
+      category = enabled_log.value
+    }
+  }
+
+  dynamic "enabled_metric" {
+    for_each = data.azurerm_monitor_diagnostic_categories.t[each.key].metrics
+    content {
+      category = enabled_metric.value
+    }
+  }
 }

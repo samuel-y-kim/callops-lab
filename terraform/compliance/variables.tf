@@ -31,3 +31,9 @@ variable "github_repo_url" {
   type    = string
   default = ""
 }
+
+variable "openai_account" {
+  description = "Azure OpenAI account name from the ai stack"
+  type        = string
+  default     = "callops-openai-g23w3u"
+}
