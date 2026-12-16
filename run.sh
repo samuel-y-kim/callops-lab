@@ -82,13 +82,13 @@ LOG="logs/${STEP}.log"
       curl -s localhost:8000/health; echo
       curl -s -X POST localhost:8000/calls -H 'Content-Type: application/json' \
         -d '{"caller":"ai-test","transcript":"Hi, my internet has been down for two days and I work from home. I need a technician today or I will cancel my plan."}'; echo ;;
-    haplan)    cd terraform/ha && [ -f .terraform.lock.hcl ] || cp ../aws/.terraform.lock.hcl .; terraform fmt && terraform init -input=false && terraform plan -input=false -var-file=../aws/terraform.tfvars ;;
-    haapply)   cd terraform/ha && [ -f .terraform.lock.hcl ] || cp ../aws/.terraform.lock.hcl .; terraform init -input=false && terraform apply -var-file=../aws/terraform.tfvars ;;
+    haplan)    cd terraform/ha && [ -f .terraform.lock.hcl ] || cp ../aws/.terraform.lock.hcl .; terraform fmt && terraform init -input=false && terraform plan -input=false -var-file=../aws/terraform.tfvars -var deletion_protection=false ;;
+    haapply)   cd terraform/ha && [ -f .terraform.lock.hcl ] || cp ../aws/.terraform.lock.hcl .; terraform init -input=false && terraform apply -var-file=../aws/terraform.tfvars -var deletion_protection=false ;;
     hatest)    ALB=$(cd terraform/ha && terraform output -raw alb_dns); ASG=$(cd terraform/ha && terraform output -raw asg_name)
                bash scripts/ha_failover_test.sh "$ALB" "$ASG" graceful 180
                echo "--- waiting 150s for the replacement instance to become healthy ---"; sleep 150
                bash scripts/ha_failover_test.sh "$ALB" "$ASG" crash 180 ;;
-    hadestroy) cd terraform/ha && terraform destroy -var-file=../aws/terraform.tfvars ;;
+    hadestroy) cd terraform/ha && terraform apply -auto-approve -var-file=../aws/terraform.tfvars -var deletion_protection=false -target=aws_lb.app && terraform destroy -var-file=../aws/terraform.tfvars -var deletion_protection=false ;;
     *) echo "Unknown step. Use: local | smoke | k8s | k8sdown | tfplan | tfapply | destroy | azplan | azapply | azfix | azdestroy | vpnplan | vpnapply | vpndestroy | aiplan | aiapply | aitest | aidestroy | haplan | haapply | hatest | hadestroy"; exit 1 ;;
   esac
   echo "=== exit code: $? ==="

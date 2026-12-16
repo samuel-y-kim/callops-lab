@@ -16,3 +16,9 @@ variable "my_ip_cidr" {
 variable "github_repo_url" {
   type = string
 }
+
+# Phase 4: on by default (production setting). run.sh passes false for lab build/teardown.
+variable "deletion_protection" {
+  type    = bool
+  default = true
+}

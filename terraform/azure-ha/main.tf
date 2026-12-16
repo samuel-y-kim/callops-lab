@@ -119,6 +119,11 @@ resource "azurerm_linux_virtual_machine_scale_set" "app" {
   upgrade_mode        = "Manual"
   health_probe_id     = azurerm_lb_probe.health.id
 
+  # Phase 4 hardening
+  disable_password_authentication = true # SSH key only (CKV_AZURE_49)
+  encryption_at_host_enabled      = true # temp disks + caches encrypted on the host (CKV_AZURE_97)
+  # needs once per subscription: az feature register --namespace Microsoft.Compute --name EncryptionAtHost
+
   admin_ssh_key {
     username   = "azureuser"
     public_key = var.ssh_public_key
