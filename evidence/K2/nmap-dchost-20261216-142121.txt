@@ -1,0 +1,12 @@
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-16 14:21 -0500
+Nmap scan report for 20.51.183.89
+Host is up.
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+3389/tcp filtered ms-wbt-server
+5985/tcp filtered wsman
+5986/tcp filtered wsmans
+8000/tcp filtered http-alt
+
+Nmap done: 1 IP address (1 host up) scanned in 5.06 seconds
