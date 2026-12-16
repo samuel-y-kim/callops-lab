@@ -89,6 +89,10 @@ resource "azurerm_linux_virtual_machine" "pve" {
 
   boot_diagnostics {} # serial console if the network ever needs fixing
 
+  identity { # K4: guest configuration needs a system identity
+    type = "SystemAssigned"
+  }
+
   custom_data = base64encode(file("${path.module}/stage1.sh"))
 }
 
@@ -120,4 +124,15 @@ resource "azurerm_dev_test_global_vm_shutdown_schedule" "pve" {
   notification_settings {
     enabled = false
   }
+}
+
+# K4 (ISO 27001 / NIST): Azure Policy guest configuration on the Proxmox host, same as the app VM.
+resource "azurerm_virtual_machine_extension" "guest_config" {
+  name                       = "AzurePolicyforLinux"
+  virtual_machine_id         = azurerm_linux_virtual_machine.pve.id
+  publisher                  = "Microsoft.GuestConfiguration"
+  type                       = "ConfigurationForLinux"
+  type_handler_version       = "1.0"
+  auto_upgrade_minor_version = true
+  automatic_upgrade_enabled  = true
 }
