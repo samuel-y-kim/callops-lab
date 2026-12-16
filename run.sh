@@ -9,6 +9,7 @@
 #   destroy - terraform destroy for AWS
 #   azplan / azapply / azdestroy - same for Azure
 #   vpnplan / vpnapply / vpndestroy - AWS<->Azure VPN (apply after aws+azure, destroy first)
+#   haplan / haapply / hatest / hadestroy - phase 3a: ALB + Auto Scaling Group across 2 AZs, failover test
 set -uo pipefail
 cd "$(dirname "$0")"
 mkdir -p logs
@@ -81,7 +82,14 @@ LOG="logs/${STEP}.log"
       curl -s localhost:8000/health; echo
       curl -s -X POST localhost:8000/calls -H 'Content-Type: application/json' \
         -d '{"caller":"ai-test","transcript":"Hi, my internet has been down for two days and I work from home. I need a technician today or I will cancel my plan."}'; echo ;;
-    *) echo "Unknown step. Use: local | smoke | k8s | k8sdown | tfplan | tfapply | destroy | azplan | azapply | azfix | azdestroy | vpnplan | vpnapply | vpndestroy | aiplan | aiapply | aitest | aidestroy"; exit 1 ;;
+    haplan)    cd terraform/ha && [ -f .terraform.lock.hcl ] || cp ../aws/.terraform.lock.hcl .; terraform fmt && terraform init -input=false && terraform plan -input=false -var-file=../aws/terraform.tfvars ;;
+    haapply)   cd terraform/ha && [ -f .terraform.lock.hcl ] || cp ../aws/.terraform.lock.hcl .; terraform init -input=false && terraform apply -var-file=../aws/terraform.tfvars ;;
+    hatest)    ALB=$(cd terraform/ha && terraform output -raw alb_dns); ASG=$(cd terraform/ha && terraform output -raw asg_name)
+               bash scripts/ha_failover_test.sh "$ALB" "$ASG" graceful 180
+               echo "--- waiting 150s for the replacement instance to become healthy ---"; sleep 150
+               bash scripts/ha_failover_test.sh "$ALB" "$ASG" crash 180 ;;
+    hadestroy) cd terraform/ha && terraform destroy -var-file=../aws/terraform.tfvars ;;
+    *) echo "Unknown step. Use: local | smoke | k8s | k8sdown | tfplan | tfapply | destroy | azplan | azapply | azfix | azdestroy | vpnplan | vpnapply | vpndestroy | aiplan | aiapply | aitest | aidestroy | haplan | haapply | hatest | hadestroy"; exit 1 ;;
   esac
   echo "=== exit code: $? ==="
 } 2>&1 | tee "$LOG"

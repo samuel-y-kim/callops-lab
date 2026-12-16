@@ -1,0 +1,14 @@
+=== HA failover test (graceful) @ Tue Dec 15 23:47:33 EST 2026 ===
+ALB: callops-alb-1580171487.us-east-1.elb.amazonaws.com   ASG: callops-asg   duration: 180s
+--- instances before ---
+i-0c4f432d08318a518	us-east-1b	InService	Healthy
+i-0ea57b39cfd736834	us-east-1a	InService	Healthy
+23:48:01 GRACEFUL TERMINATE (ASG drains target first) i-0c4f432d08318a518
+InProgress
+--- instances after ---
+i-0521abe30ef48b937	us-east-1b	InService	Healthy
+i-0ea57b39cfd736834	us-east-1a	InService	Healthy
+--- result ---
+requests total=185 ok=185 failed=0 removed=i-0c4f432d08318a518
+availability during test: 100.00%
+RESULT: PASS (zero failed requests; 2 healthy instances)

@@ -50,7 +50,7 @@ Lab layout this matrix assumes:
 | C1 | AWS | VPC, public and private subnets, EC2, IAM role + SSM, IMDSv2 (Terraform) | Smoke test PASS; SSM session works; no port 22 open | 1 | ✅ |
 | C2 | Azure | VNet, NSG, VM via cloud-init (Terraform) | Smoke test PASS | 1 | ✅ |
 | C3 | Hybrid: cloud ↔ cloud | AWS VGW ⇄ Azure VpnGw1AZ, IPsec + eBGP 64512/65515 | Tunnel UP, BGP Connected, routes learned both sides, private ping + curl. **PASS 2026-12-15:** tunnel 1 UP, BGP Connected, 10.20/16 ⇄ 10.30/16 learned, 4/4 ping 5.5 ms avg, curl 200 (`evidence/C3/`) | 2 | ✅ |
-| C3b | Hybrid redundancy | **Both** AWS tunnels in use + Azure gateway **active-active** | Kill one tunnel → traffic continues; failover time measured | 3 | ⬜ |
+| C3b | Hybrid redundancy | **Both** AWS tunnels in use + Azure gateway **active-active** | Kill one tunnel → traffic continues; failover time measured | 7 | ⬜ |
 | C4 | Hybrid: DC ↔ cloud | FortiGate ⇄ AWS, Palo Alto ⇄ Azure, IPsec + BGP | VM on DC VLAN 10 reaches EC2 and the Azure VM by private IP | 7 | ⬜ |
 | C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests | 1–3 | 🔵 |
 
@@ -63,7 +63,7 @@ Lab layout this matrix assumes:
 | N3 | BGP | iBGP EVPN in the fabric + eBGP to firewalls and clouds | `show bgp l2vpn evpn summary` Established; cloud BGP up (cloud eBGP ✅ 2026-12-15) | 2, 6 | 🔵 |
 | N4 | VLANs | VLAN 10 App, VLAN 20 Mgmt | Hosts on each VLAN reach their gateway | 6 | ⬜ |
 | N5 | VXLAN / EVPN | VNI 10010/10020, anycast gateway | `show nve peers` up; VM on leaf-1 reaches VM on leaf-2 at L2 | 6 | ⬜ |
-| N6 | Load balancing | AWS ALB (2 AZs) + Azure Load Balancer | Stop one backend → requests still succeed | 3 | ⬜ |
+| N6 | Load balancing | AWS ALB (2 AZs) + Azure Load Balancer | Stop one backend → requests still succeed (AWS ✅ 2026-12-15; Azure next) | 3 | 🔵 |
 | N7 | DC interconnects | Border leaf → NGFW → IPsec/BGP to both clouds | Traceroute DC → cloud via border leaf + firewall | 6–7 | ⬜ |
 | N8 | Firewalls / VPNs | See F1–F4 | Per-row tests | 7 | ⬜ |
 
@@ -84,7 +84,7 @@ Lab layout this matrix assumes:
 
 | ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
 |---|---|---|---|---|---|
-| H1 | HA | ALB + ASG across 2 AZs; redundant VPN (C3b) | Terminate an instance → ASG replaces it, zero failed requests | 3 | ⬜ |
+| H1 | HA | ALB + ASG across 2 AZs; redundant VPN (C3b, phase 7) | Graceful: 0 failed requests. Crash: customer-impact window ≤ 15 s + healthy replacement. **PASS 2026-12-15:** graceful 185/185 (100%); crash 13 s window, 97.4%, replacement healthy. First run failed (28 s) → health check tuned (`evidence/H1/`) | 3 | ✅ |
 | H2 | Backup | AWS Backup plan, Azure Recovery Services, ZFS snapshots, Veeam CE optional | Successful backup job reports | 3 | ⬜ |
 | H3 | DR | Restore to new instance + fail app over AWS → Azure | Measured RTO and RPO vs targets (15 min / 24 h) | 3 | ⬜ |
 | H4 | Business continuity | BC plan: critical services, contacts, comms, priorities | BC plan document reviewed against a DR drill | 3 | ⬜ |

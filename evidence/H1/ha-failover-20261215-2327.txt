@@ -1,0 +1,22 @@
+=== HA failover test @ Tue Dec 15 23:27:53 EST 2026 ===
+ALB: callops-alb-1580171487.us-east-1.elb.amazonaws.com   ASG: callops-asg   duration: 180s
+--- instances before ---
+i-0abe473a94969bdb5	us-east-1a	InService	Healthy
+i-0c4f432d08318a518	us-east-1b	InService	Healthy
+23:28:19 TERMINATING i-0abe473a94969bdb5
+shutting-down
+23:28:25 FAIL http=502
+23:28:25 FAIL http=502
+23:28:26 FAIL http=502
+23:28:27 FAIL http=502
+23:28:29 FAIL http=502
+23:28:34 FAIL http=000
+23:28:38 FAIL http=000
+23:28:42 FAIL http=000
+23:28:47 FAIL http=000
+--- instances after ---
+i-0c4f432d08318a518	us-east-1b	InService	Healthy
+i-0ea57b39cfd736834	us-east-1a	InService	Healthy
+--- result ---
+requests ok=216 failed=9 terminated=i-0abe473a94969bdb5
+RESULT: FAIL (9 failed requests)

@@ -157,8 +157,8 @@ resource "aws_lb_target_group" "app" {
 
   health_check {
     path                = "/health"
-    interval            = 10
-    timeout             = 5
+    interval            = 5 # fast failure detection: ~10s to mark a dead instance unhealthy
+    timeout             = 2
     healthy_threshold   = 2
     unhealthy_threshold = 2
     matcher             = "200"

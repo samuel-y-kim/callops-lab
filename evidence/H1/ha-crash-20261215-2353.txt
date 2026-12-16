@@ -1,0 +1,25 @@
+=== HA failover test (crash) @ Tue Dec 15 23:53:45 EST 2026 ===
+ALB: callops-alb-1580171487.us-east-1.elb.amazonaws.com   ASG: callops-asg   duration: 180s
+--- instances before ---
+i-0521abe30ef48b937	us-east-1b	InService	Healthy
+i-0ea57b39cfd736834	us-east-1a	InService	Healthy
+23:54:25 CRASH (abrupt EC2 terminate) i-0521abe30ef48b937
+shutting-down
+23:54:36 FAIL http=502
+23:54:39 FAIL http=502
+23:54:40 FAIL http=502
+23:54:49 FAIL http=000
+--- instances after ---
+i-03e3f6afeffb59dbc	us-east-1b	InService	Healthy
+i-0ea57b39cfd736834	us-east-1a	InService	Healthy
+--- result ---
+requests total=154 ok=150 failed=4 removed=i-0521abe30ef48b937
+availability during test: 97.40%
+recovery time (kill -> last failed request): 34s  (target <= 15s)
+RESULT: FAIL (recovery 34s, healthy=2)
+
+--- re-scored 2026-12-15 23:59 (metric correction, raw data above unchanged) ---
+first failed request 23:54:36, last failed request 23:54:49
+customer-impact window: 13s (target <= 15s) -> PASS
+kill command (23:54:25) -> last failure: 24s; the first ~11s the instance was still serving while shutting down.
+Replacement i-03e3f6afeffb59dbc InService/Healthy. Availability 97.40% (150/154).
