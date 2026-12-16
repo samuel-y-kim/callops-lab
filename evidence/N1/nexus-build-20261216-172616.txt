@@ -1,0 +1,22 @@
+Enable succeeded: 
+[stdout]
+VM 201 was at loader: booted nxos64-cs.10.4.8.M.bin
+VM 202 was at loader: booted nxos64-cs.10.4.8.M.bin
+VM 211 was at loader: booted nxos64-cs.10.4.8.M.bin
+VM 212 was at loader: booted nxos64-cs.10.4.8.M.bin
+=== EVIDENCE nexus build ===
+KVM acceleration: yes
+      VMID NAME                 STATUS     MEM(MiB)   BOOTDISK(GiB) PID       
+       201 spine1               running    10240             14.14 33191     
+       202 spine2               running    10240             14.14 33481     
+       211 leaf1                running    10240             14.14 33869     
+       212 leaf2                running    10240             14.14 22679     
+       311 h1                   running    1024               3.00 23028     
+       312 h2                   running    1024               3.00 23091     
+       313 h3                   running    1024               3.00 23195     
+               total        used        free      shared  buff/cache   available
+Mem:              62          55           6           0           1           7
+Switches take ~10-15 min to boot NX-OS. Then: bash scripts/nexus_up.sh check
+
+[stderr]
+

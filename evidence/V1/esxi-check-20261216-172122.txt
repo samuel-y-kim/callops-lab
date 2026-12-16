@@ -1,0 +1,9 @@
+Enable succeeded: 
+[stdout]
+=== EVIDENCE esxi check (2026-12-16T22:21:34+00:00) ===
+2 packets transmitted, 0 received, 100% packet loss, time 1012ms
+
+ssh: connect to host 192.168.120.60 port 22: No route to host
+
+[stderr]
+

@@ -36,9 +36,29 @@ PY
     qm set $id --ide2 local:iso/nx-$name.iso,media=cdrom --boot order=sata0 >/dev/null
     n=1; for br in $e1 $e2 $e3 $e4; do [ "$br" != - ] && qm set $id --net$n e1000,bridge=$br >/dev/null; n=$((n+1)); done
   fi
+  # enforce disk boot on every run: 201/202/211 were found with boot order=net0;ide2 (2026-12-16 17:20),
+  # so OVMF never reached NX-OS and they sat at "loader >"; restart any that were running with the wrong order
+  if ! qm config $id | grep -q '^boot: order=sata0$'; then
+    qm set $id --boot order=sata0 >/dev/null; echo "$name: boot order reset to sata0"
+    qm status $id | grep -q running && qm stop $id >/dev/null
+  fi
   qm set $id --onboot 1 >/dev/null   # come back after a pve01 reboot
   qm status $id | grep -q running || qm start $id
 done <<< "$NODES"
+
+# A switch that was rebooted without a saved "boot nxos" variable stops at "loader >" (seen 2026-12-16 after the
+# pve01 reboot). Watch each serial console for ~4 min and boot the image from bootflash if the loader shows up.
+command -v socat >/dev/null || apt-get -y -q install socat >/dev/null 2>&1
+for t in $(seq 1 8); do
+  for id in 201 202 211 212; do
+    s=/var/run/qemu-server/$id.serial0; [ -S $s ] || continue
+    if ( printf '\r'; sleep 3 ) | timeout 5 socat -T 4 - UNIX-CONNECT:$s 2>/dev/null | grep -q 'loader >'; then
+      ( printf 'boot nxos64-cs.10.4.8.M.bin\r'; sleep 2 ) | timeout 4 socat - UNIX-CONNECT:$s >/dev/null 2>&1 || true
+      echo "VM $id was at loader: booted nxos64-cs.10.4.8.M.bin"
+    fi
+  done
+  sleep 20
+done
 
 # test hosts (linked clones of the stage-3 Debian template): h1 leaf1 VLAN10, h2 leaf2 VLAN10, h3 leaf2 VLAN20
 if qm status 9000 >/dev/null 2>&1; then

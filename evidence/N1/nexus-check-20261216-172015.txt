@@ -1,0 +1,54 @@
+Enable succeeded: 
+[stdout]
+
+######## spine1 (192.168.120.11) ########
+ssh: connect to host 192.168.120.11 port 22: No route to host
+(no answer from 192.168.120.11 in 45 s)
+spine1 not reachable yet; serial console tail:
+
+
+loader >                                                                       
+######## spine2 (192.168.120.12) ########
+ssh: connect to host 192.168.120.12 port 22: No route to host
+(no answer from 192.168.120.12 in 45 s)
+spine2 not reachable yet; serial console tail:
+
+
+loader >                                                                       
+######## leaf1 (192.168.120.21) ########
+ssh: connect to host 192.168.120.21 port 22: No route to host
+(no answer from 192.168.120.21 in 45 s)
+leaf1 not reachable yet; serial console tail:
+
+
+loader >                                                                       
+######## leaf2 (192.168.120.22) ########
+ssh: connect to host 192.168.120.22 port 22: No route to host
+(no answer from 192.168.120.22 in 45 s)
+leaf2 not reachable yet; serial console tail:
+
+
+loader >                                                                       
+######## host tests ########
+leaf1 -> h1 172.16.10.11 (local VLAN 10, N4):
+ssh: connect to host 192.168.120.21 port 22: No route to host
+(no answer from 192.168.120.21 in 45 s)
+leaf2 -> h2 172.16.10.12 (local VLAN 10, N4):
+ssh: connect to host 192.168.120.22 port 22: No route to host
+(no answer from 192.168.120.22 in 45 s)
+leaf2 -> h3 172.16.20.13 (local VLAN 20, N4):
+ssh: connect to host 192.168.120.22 port 22: No route to host
+(no answer from 192.168.120.22 in 45 s)
+
+leaf1 learned leaf2's hosts over EVPN (type-2 MAC/IP, next hop = leaf2 VTEP 10.0.1.12, N5):
+ssh: connect to host 192.168.120.21 port 22: No route to host
+(no answer from 192.168.120.21 in 45 s)
+ssh: connect to host 192.168.120.21 port 22: No route to host
+(no answer from 192.168.120.21 in 45 s)
+
+leaf1 (src 10.99.0.11) -> h2 on leaf2 through the VXLAN fabric (N5):
+ssh: connect to host 192.168.120.21 port 22: No route to host
+(no answer from 192.168.120.21 in 45 s)
+
+[stderr]
+
