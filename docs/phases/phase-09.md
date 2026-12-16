@@ -1,13 +1,13 @@
 # Phase 9: Productize as toolkit
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 1 met, 6 partial, 0 built but untested, 2 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 1 met, 7 partial, 0 built but untested, 1 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | 🔵 Partial |
 | R10 | Work with SE, Security, PMO, customers, Global Ops | See P1–P4 | Per-row tests | 🔵 Partial |
 | R11 | Automation & standardization | See A1–A5 | Per-row tests | 🔵 Partial |
-| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
+| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete **2026-12-16:** `docs/evidence-index.md` maps every met/partial row to its files: 13 of 21 met rows have runtime evidence, 8 are backed by repo deliverables only; 0 broken links. | 🔵 Partial |
 | M5 | Complex deployments | Full hybrid stack rebuilt from code in one run | Teardown → rebuild time recorded | ⬜ Not started |
 | D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 🔵 Partial |
 | A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 🔵 Partial |

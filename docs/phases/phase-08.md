@@ -1,12 +1,12 @@
 # Phase 8: Migrations & cutovers
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 0 met, 5 partial, 0 built but untested, 6 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 0 met, 6 partial, 0 built but untested, 5 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests | ⬜ Not started |
 | R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | 🔵 Partial |
-| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
+| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete **2026-12-16:** `docs/evidence-index.md` maps every met/partial row to its files: 13 of 21 met rows have runtime evidence, 8 are backed by repo deliverables only; 0 broken links. | 🔵 Partial |
 | M1 | DC migration | ESXi → Proxmox VM move (OVF export, qm importovf) | VM runs on Proxmox, same app check passes | ⬜ Not started |
 | M2 | Hardware refresh | Drain host, migrate VMs, decommission "old" host | Zero app downtime during move (log) | ⬜ Not started |
 | M3 | Cloud migration | DC VM → AWS (VM Import / AWS MGN) and Hyper-V VM → Azure (VHD) | Migrated VMs boot and pass smoke test in cloud | ⬜ Not started |

@@ -1,6 +1,6 @@
 # Phase 7: Firewalls & Zero Trust
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 1 met, 6 partial, 0 built but untested, 9 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 1 met, 7 partial, 0 built but untested, 8 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 
 | Z2 | IAM | Least-privilege IAM role; Entra ID RBAC; MFA on admin accounts | IAM policy review; MFA enforced screenshot. **Azure OpenAI keyless PASS 2026-12-16:** API keys disabled, access by RBAC only (VM managed identity + operator), AI call succeeded with no key (`evidence/K/ai-keyless-20261216-0714.txt`). **MFA PASS 2026-12-16:** MFA enabled 09:33 on the AWS root and Microsoft admin accounts; AWS Config rule `callops-root-account-mfa-enabled` NON_COMPLIANT at 08:58 → COMPLIANT at 10:15 (`evidence/K/compliance-20261216-085853.txt` → `compliance-20261216-101521.txt`) | ✅ Met |
 | Z3 | Segmentation | SG/NSG + VLAN + firewall zones | Covered by F3 + SG/NSG tests | 🔵 Partial |
 | K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | ⬜ Not started |
-| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
+| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete **2026-12-16:** `docs/evidence-index.md` maps every met/partial row to its files: 13 of 21 met rows have runtime evidence, 8 are backed by repo deliverables only; 0 broken links. | 🔵 Partial |
 | P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2. **2026-12-16:** design-review checklist + security sign-off form written (`docs/templates/`); filled when C4 / F1–F2 are built in phase 7 | 🔵 Partial |
 
 ## Cross-cutting rows (apply to every phase)
