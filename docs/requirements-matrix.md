@@ -108,7 +108,7 @@ Lab layout this matrix assumes:
 | M1 | DC migration | ESXi → Proxmox VM move (OVF export, qm importovf) | VM runs on Proxmox, same app check passes | 8 | ⬜ |
 | M2 | Hardware refresh | Drain host, migrate VMs, decommission "old" host | Zero app downtime during move (log) | 8 | ⬜ |
 | M3 | Cloud migration | DC VM → AWS (VM Import / AWS MGN) and Hyper-V VM → Azure (VHD) | Migrated VMs boot and pass smoke test in cloud | 8 | ⬜ |
-| M4 | Cutovers | Blue/green v1 → v2 behind ALB with MOP | Cutover in window, rollback rehearsed, timings logged | 8 | ⬜ |
+| M4 | Cutovers | Blue/green v1 → v2 behind ALB with MOP | Cutover in window, rollback rehearsed, timings logged **2026-12-16:** built — `terraform/ha/bluegreen.tf` (green ASG + target group, weighted listener) + `scripts/bluegreen_cutover.sh` (runs MOP-002: 100/0 → 90/10 → 0/100 → rollback → roll forward under continuous traffic). Not yet run. | 8 | 🟠 |
 | M5 | Complex deployments | Full hybrid stack rebuilt from code in one run | Teardown → rebuild time recorded | 9 | ⬜ |
 
 ## I. Documentation, automation, collaboration

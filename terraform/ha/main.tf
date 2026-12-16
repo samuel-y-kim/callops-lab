@@ -145,8 +145,10 @@ resource "aws_launch_template" "app" {
     http_tokens = "required" # IMDSv2 only
   }
 
-  user_data = base64encode(templatefile("${path.module}/../aws/user_data.sh.tpl", {
+  user_data = var.blue_ref == "" ? base64encode(templatefile("${path.module}/../aws/user_data.sh.tpl", {
     repo_url = var.github_repo_url
+    })) : base64encode(templatefile("${path.module}/user_data_ref.sh.tpl", {
+    repo_url = var.github_repo_url, ref = var.blue_ref, color = "blue"
   }))
 
   tag_specifications {
@@ -202,8 +204,21 @@ resource "aws_lb_listener" "http" {
   protocol          = "HTTP"
 
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.app.arn
+    type = "forward"
+    forward {
+      target_group {
+        arn    = aws_lb_target_group.app.arn
+        weight = 100
+      }
+      target_group {
+        arn    = aws_lb_target_group.green.arn
+        weight = 0
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [default_action] # M4: weights are shifted by scripts/bluegreen_cutover.sh during the window
   }
 }
 
