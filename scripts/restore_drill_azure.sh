@@ -16,15 +16,17 @@ cd terraform/backup || { echo "run from the repo root"; exit 1; }
 VAULT=$(terraform output -raw azure_vault); SRC=$(terraform output -raw azure_protected_vm)
 SA=$(terraform output -raw azure_restore_staging_sa)
 cd - >/dev/null
-B="-g $RG -v $VAULT -c $SRC -i $SRC --backup-management-type AzureIaasVM"
+B="-g $RG -v $VAULT -c $SRC -i $SRC"                 # item selector (restore-disks takes only this)
+BL="$B --backup-management-type AzureIaasVM"          # listing commands also need the type
 
 {
 echo "=== Azure restore drill @ $(date) ==="
 if az vm show -g "$RG" -n "$NEWVM" >/dev/null 2>&1; then echo "ABORT: $NEWVM already exists (delete it first)"; exit 2; fi
-read -r RP RP_TIME < <(az backup recoverypoint list $B \
-  --query "reverse(sort_by([], &properties.recoveryPointTime))[0].[name,properties.recoveryPointTime]" -o tsv)
+RP=$(az backup recoverypoint list $BL --query "reverse(sort_by([], &properties.recoveryPointTime))[0].name" -o tsv)
+RP_TIME=$(az backup recoverypoint list $BL --query "reverse(sort_by([], &properties.recoveryPointTime))[0].properties.recoveryPointTime" -o tsv)
 [ -z "$RP" ] && { echo "ABORT: no recovery point"; exit 3; }
-echo "Recovery point: $RP (time $RP_TIME UTC)   staging storage: $SA"
+[ -z "$RP_TIME" ] && { echo "ABORT: could not read recovery point time"; exit 3; }
+echo "Recovery point: $RP (time $RP_TIME)   staging storage: $SA"
 
 T0=$(date +%s); echo "$(date +%T) RESTORE START (new VM $NEWVM)"
 JOB=$(az backup restore restore-disks $B --rp-name "$RP" --storage-account "$SA" \
@@ -50,7 +52,7 @@ while [ $(( $(date +%s) - T0 )) -lt 3600 ]; do
 done
 T1=$(date +%s)
 
-RTO=$((T1 - T0)); AGE=$((T0 - $(date -d "${RP_TIME}Z" +%s 2>/dev/null || date -d "$RP_TIME" +%s)))
+RTO=$((T1 - T0)); AGE=$((T0 - $(date -d "$RP_TIME" +%s)))   # recoveryPointTime carries its own UTC offset/Z
 echo "--- result ---"
 [ "$OK" -eq 1 ] && echo "restored app /health: $BODY" || echo "restored app never answered /health within 60 min"
 echo "RTO (restore start -> app healthy): ${RTO}s ($((RTO/60)) min $((RTO%60)) s)  target <= $((RTO_TARGET/60)) min"

@@ -36,7 +36,7 @@ provider "aws" {
 provider "azurerm" {
   features {
     recovery_service {
-      purge_protected_items_from_vault_on_destroy = true
+      purge_protected_items_from_vault_on_destroy          = true
       vm_backup_stop_protection_and_retain_data_on_destroy = false
     }
   }
@@ -129,7 +129,7 @@ resource "azurerm_recovery_services_vault" "main" {
   storage_mode_type   = "LocallyRedundant" # cheapest; production would use GeoRedundant
   # Soft delete is mandatory on new vaults (Azure secure-by-default), so deleted
   # backup data is kept 14 days before the vault itself can be removed.
-  tags                = local.az_tags
+  tags = local.az_tags
 }
 
 resource "azurerm_backup_policy_vm" "daily" {

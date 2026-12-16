@@ -1,7 +1,9 @@
 # Phase 7: CI/CD. Runs on every push and pull request.
 #   1. test      - run the Python tests
 #   2. docker    - build the image; on main, push it to GitHub Container Registry
-#   3. terraform - fmt check + validate for both AWS and Azure (no cloud credentials needed)
+#   3. terraform - fmt check + validate for every stack (no cloud credentials needed)
+#   4. security  - Checkov (Terraform misconfigurations) + Trivy (image CVEs), reports kept as artifacts.
+#                  Report-only for now (phase 4 baseline); switched to blocking after remediation.
 name: ci
 
 on:
@@ -48,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        cloud: [aws, azure, vpn, ai, ha]
+        cloud: [aws, azure, vpn, ai, ha, azure-ha, backup]
     defaults:
       run:
         working-directory: terraform/${{ matrix.cloud }}
@@ -58,3 +60,29 @@ jobs:
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false
       - run: terraform validate
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checkov - Terraform misconfiguration scan
+        run: |
+          pip install --quiet checkov
+          mkdir -p reports
+          checkov -d terraform --framework terraform --compact --soft-fail -o cli -o junitxml --output-file-path console,reports | tee reports/checkov.txt
+      - name: Build image for scanning
+        run: docker build -t callops-scan:${{ github.sha }} app
+      - name: Trivy - image vulnerability scan (HIGH/CRITICAL, fixable)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+            image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --no-progress \
+            callops-scan:${{ github.sha }} | tee reports/trivy.txt
+      - name: Keep scan reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: reports/
