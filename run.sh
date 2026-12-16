@@ -76,8 +76,8 @@ LOG="logs/${STEP}.log"
     aitest)
       # Restart the local app with Azure OpenAI settings (key never printed), then send a test call
       export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
-      export AZURE_OPENAI_ENDPOINT=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw endpoint)
-      export AZURE_OPENAI_DEPLOYMENT=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw deployment)
+      source scripts/tfout.sh; export AZURE_OPENAI_ENDPOINT=$(tfout ai endpoint)
+      export AZURE_OPENAI_DEPLOYMENT=$(tfout ai deployment)
       export AZURE_OPENAI_AUTH=token  # phase 4: API keys are disabled; use a short-lived Entra ID token
       export AZURE_OPENAI_TOKEN=$(az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv)
       docker compose up -d --build --force-recreate app && for i in $(seq 1 30); do curl -sf localhost:8000/health >/dev/null && break; sleep 2; done
@@ -86,7 +86,7 @@ LOG="logs/${STEP}.log"
         -d '{"caller":"ai-test","transcript":"Hi, my internet has been down for two days and I work from home. I need a technician today or I will cancel my plan."}'; echo ;;
     haplan)    cd terraform/ha && [ -f .terraform.lock.hcl ] || cp ../aws/.terraform.lock.hcl .; terraform fmt && terraform init -input=false && terraform plan -input=false -var-file=../aws/terraform.tfvars -var deletion_protection=false ;;
     haapply)   cd terraform/ha && [ -f .terraform.lock.hcl ] || cp ../aws/.terraform.lock.hcl .; terraform init -input=false && terraform apply -var-file=../aws/terraform.tfvars -var deletion_protection=false ;;
-    hatest)    ALB=$(cd terraform/ha && terraform output -raw alb_dns); ASG=$(cd terraform/ha && terraform output -raw asg_name)
+    hatest)    source scripts/tfout.sh; ALB=$(tfout ha alb_dns); ASG=$(tfout ha asg_name)
                bash scripts/ha_failover_test.sh "$ALB" "$ASG" graceful 180
                echo "--- waiting 150s for the replacement instance to become healthy ---"; sleep 150
                bash scripts/ha_failover_test.sh "$ALB" "$ASG" crash 180 ;;

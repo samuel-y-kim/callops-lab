@@ -12,10 +12,9 @@ RG="callops-rg-eastus"; VNET="callops-vnet"; SUBNET="callops-app-subnet"; NEWVM=
 RTO_TARGET=900; RPO_TARGET=86400
 OUT="evidence/H3"; mkdir -p "$OUT"
 LOG="$OUT/azure-restore-$(date +%Y%m%d-%H%M%S).txt"
-cd terraform/backup || { echo "run from the repo root"; exit 1; }
-VAULT=$(terraform output -raw azure_vault); SRC=$(terraform output -raw azure_protected_vm)
-SA=$(terraform output -raw azure_restore_staging_sa)
-cd - >/dev/null
+source scripts/tfout.sh || { echo "run from the repo root"; exit 1; }
+VAULT=$(tfout backup azure_vault); SRC=$(tfout backup azure_protected_vm)
+SA=$(tfout backup azure_restore_staging_sa)
 B="-g $RG -v $VAULT -c $SRC -i $SRC"                 # item selector (restore-disks takes only this)
 BL="$B --backup-management-type AzureIaasVM"          # listing commands also need the type
 

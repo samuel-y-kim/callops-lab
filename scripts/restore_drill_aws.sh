@@ -11,9 +11,8 @@ set -uo pipefail
 REGION="us-east-1"; RTO_TARGET=900; RPO_TARGET=86400
 OUT="evidence/H3"; mkdir -p "$OUT"
 LOG="$OUT/aws-restore-$(date +%Y%m%d-%H%M%S).txt"
-cd terraform/backup || { echo "run from the repo root"; exit 1; }
-VAULT=$(terraform output -raw aws_vault); SRC=$(terraform output -raw aws_protected_instance)
-cd - >/dev/null
+source scripts/tfout.sh || { echo "run from the repo root"; exit 1; }
+VAULT=$(tfout backup aws_vault); SRC=$(tfout backup aws_protected_instance)
 A="--region $REGION"
 
 {

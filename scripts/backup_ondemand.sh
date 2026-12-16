@@ -7,13 +7,12 @@ set -uo pipefail
 WHICH="${1:-both}"
 OUT="evidence/H2"; mkdir -p "$OUT"
 LOG="$OUT/backup-ondemand-$(date +%Y%m%d-%H%M%S).txt"
-cd terraform/backup || { echo "run from the repo root"; exit 1; }
-AWS_VAULT=$(terraform output -raw aws_vault)
-AWS_ROLE=$(terraform output -raw aws_backup_role_arn)
-AWS_INST=$(terraform output -raw aws_protected_instance)
-AZ_VAULT=$(terraform output -raw azure_vault)
-AZ_VM=$(terraform output -raw azure_protected_vm)
-cd - >/dev/null
+source scripts/tfout.sh || { echo "run from the repo root"; exit 1; }
+AWS_VAULT=$(tfout backup aws_vault)
+AWS_ROLE=$(tfout backup aws_backup_role_arn)
+AWS_INST=$(tfout backup aws_protected_instance)
+AZ_VAULT=$(tfout backup azure_vault)
+AZ_VM=$(tfout backup azure_protected_vm)
 RG="callops-rg-eastus"
 REGION="us-east-1"
 
