@@ -1,6 +1,6 @@
 # Status report – Wed Dec 16, 2026
 
-**Overall: 🟢 on track.** Requirements met 20 of 69 (up from 11 on Dec 15), 24 partial.
+**Overall: 🟢 on track.** Requirements met 21 of 69 (up from 11 on Dec 15), 27 partial.
 
 ## Done this period
 - Phase 3 complete: HA (13 s / 10 s failover), backups in both clouds, restores (42 s / 3 min 45 s), cross-cloud failover 35 s, BC plan.
