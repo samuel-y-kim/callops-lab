@@ -54,6 +54,25 @@ echo 'd /run/network 0755 root root -' > /etc/tmpfiles.d/ifupdown2-run.conf
 ip -br addr show vmbr1.10 2>/dev/null | grep -q 192.168.110.1 || ifup vmbr1 vmbr1.10 vmbr1.20 || ifreload -a
 # the routed VLAN sub-interfaces need their VLANs on the bridge itself ("self"); idempotent
 for v in 10 20; do bridge vlan add dev vmbr1 vid $v self 2>/dev/null || true; done
+# networking.service never runs here (see above), so nothing brought vmbr1 back after a reboot and every guest
+# failed to start ("bridge 'vmbr1' does not exist", 2026-12-16). Bring up only the interfaces.d bridges at boot,
+# before Proxmox starts onboot guests; eth0 stays with netplan/cloud-init.
+cat > /etc/systemd/system/callops-bridges.service <<'UNIT'
+[Unit]
+Description=CallOps lab bridges (vmbr1 VLAN 10/20, Nexus fabric links)
+After=network-online.target systemd-tmpfiles-setup.service
+Wants=network-online.target
+Before=pve-guests.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'mkdir -p /run/network; ifup $(awk "/^auto /{print \$2}" /etc/network/interfaces.d/*) || true; for v in 10 20; do bridge vlan add dev vmbr1 vid $v self 2>/dev/null || true; done; sysctl -q -w net.ipv4.ip_forward=1'
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload; systemctl enable callops-bridges.service >/dev/null 2>&1
 
 echo "=== EVIDENCE stage 2 ==="
 pveversion

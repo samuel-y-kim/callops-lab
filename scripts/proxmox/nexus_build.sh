@@ -36,6 +36,7 @@ PY
     qm set $id --ide2 local:iso/nx-$name.iso,media=cdrom --boot order=sata0 >/dev/null
     n=1; for br in $e1 $e2 $e3 $e4; do [ "$br" != - ] && qm set $id --net$n e1000,bridge=$br >/dev/null; n=$((n+1)); done
   fi
+  qm set $id --onboot 1 >/dev/null   # come back after a pve01 reboot
   qm status $id | grep -q running || qm start $id
 done <<< "$NODES"
 

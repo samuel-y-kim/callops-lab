@@ -1,6 +1,9 @@
 # Phase 6 acceptance (N1, N2, N3, N4, N5): show commands from every switch + host pings.
 set -uo pipefail
-nx() { sshpass -p "$NXPW" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR admin@$1 "$2" 2>&1; }
+# hard timeout per command: a half-booted NX-OS accepts TCP 22 and then never answers, which hung the whole
+# run-command (and with it pve01's VM agent) for 90 min on 2026-12-16
+nx() { timeout 45 sshpass -p "$NXPW" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 \
+  -o ServerAliveInterval=5 -o ServerAliveCountMax=3 -o LogLevel=ERROR admin@$1 "$2" 2>&1 || { echo "(no answer from $1 in 45 s)"; return 1; }; }
 for sw in "spine1 192.168.120.11" "spine2 192.168.120.12" "leaf1 192.168.120.21" "leaf2 192.168.120.22"; do
   set -- $sw; echo; echo "######## $1 ($2) ########"
   nx $2 "show version | include 'NXOS: version|uptime'" || { echo "$1 not reachable yet; serial console tail:"

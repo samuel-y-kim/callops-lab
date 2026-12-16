@@ -1,0 +1,20 @@
+Enable succeeded: 
+[stdout]
+bridge 'vmbr1' does not exist
+kvm: -netdev type=tap,id=net0,ifname=tap401i0,script=/usr/libexec/qemu-server/pve-bridge,downscript=/usr/libexec/qemu-server/pve-bridgedown: network script /usr/libexec/qemu-server/pve-bridge failed with status 512
+=== EVIDENCE esxi build ===
+cores: 4
+cpu: host
+ide2: local:iso/esxi8-ks.iso,media=cdrom,size=633524K
+memory: 8192
+name: esxi01
+net0: vmxnet3=BC:24:11:A4:CE:53,bridge=vmbr1,trunks=10;20
+scsi0: tank:vm-401-disk-0,size=40G
+/tank/nfs     	192.168.120.0/24(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,no_root_squash,no_all_squash)
+               total        used        free      shared  buff/cache   available
+Mem:              62           2          60           0           0          60
+Unattended install + reboot takes ~10-15 min. Then: bash scripts/esxi_up.sh check
+
+[stderr]
+start failed: QEMU exited with code 1
+

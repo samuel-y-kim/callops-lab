@@ -5,7 +5,7 @@ set -uo pipefail
 ISO=/var/lib/vz/template/iso/VMware-VMvisor-Installer-8.0U3e-24677879.x86_64.iso
 KSISO=/var/lib/vz/template/iso/esxi8-ks.iso
 ESXIP=192.168.120.60; GW=192.168.120.1; ID=401
-SSH="sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 root@$ESXIP"
+SSH="timeout 60 sshpass -e ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 root@$ESXIP"
 export SSHPASS="$ESXPW"
 
 if [ "$MODE" = build ]; then
