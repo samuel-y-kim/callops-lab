@@ -1,0 +1,11 @@
+target 52.188.149.200
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-16 13:57 -0500
+Nmap scan report for 52.188.149.200
+Host is up (0.030s latency).
+Not shown: 1028 filtered tcp ports (no-response)
+PORT     STATE SERVICE
+8000/tcp open  http-alt
+
+Nmap done: 1 IP address (1 host up) scanned in 14.67 seconds
+3
+3
