@@ -1,6 +1,6 @@
 # Phase 9: Productize as toolkit
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 0 met, 6 partial, 0 built but untested, 3 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 1 met, 6 partial, 0 built but untested, 2 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **9 requirement rows: 0
 | D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 🔵 Partial |
 | A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 🔵 Partial |
 | A5 | Standardization / IaC | Naming + tagging standard, CI gate on every change | CI green; tag policy enforced | 🔵 Partial |
-| P2 | PMO | Project plan with milestones, status report, RACI | Documents in `docs/` | ⬜ Not started |
+| P2 | PMO | Project plan with milestones, status report, RACI | Documents in `docs/`. **PASS 2026-12-16:** `docs/project-plan.md` (milestones), `docs/pmo/status-report-2026-12-16.md`, `docs/pmo/raci.md` | ✅ Met |
 
 ## Cross-cutting rows (apply to every phase)
 

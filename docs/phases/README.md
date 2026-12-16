@@ -10,9 +10,9 @@ Generated 2026-12-16 from `docs/requirements-matrix.md` by `scripts/phase_report
 | [4](phase-04.md) | Hardening & compliance | 11 | 5 | 4 | 0 | 2 |
 | [5](phase-05.md) | Virtualization & servers | 9 | 3 | 3 | 0 | 3 |
 | [6](phase-06.md) | Nexus fabric | 7 | 0 | 1 | 0 | 6 |
-| [7](phase-07.md) | Firewalls & Zero Trust | 16 | 1 | 5 | 0 | 10 |
-| [8](phase-08.md) | Migrations & cutovers | 11 | 0 | 3 | 0 | 8 |
-| [9](phase-09.md) | Productize as toolkit | 9 | 0 | 6 | 0 | 3 |
+| [7](phase-07.md) | Firewalls & Zero Trust | 16 | 1 | 6 | 0 | 9 |
+| [8](phase-08.md) | Migrations & cutovers | 11 | 0 | 5 | 0 | 6 |
+| [9](phase-09.md) | Productize as toolkit | 9 | 1 | 6 | 0 | 2 |
 | [10](phase-10.md) | Docs, demo, teardown | 0 | 0 | 0 | 0 | 0 |
 
-Whole matrix: 69 rows: 20 met, 24 partial, 0 built but untested, 25 not started. Rows shared by several phases are counted in each of them.
+Whole matrix: 69 rows: 21 met, 27 partial, 0 built but untested, 21 not started. Rows shared by several phases are counted in each of them.

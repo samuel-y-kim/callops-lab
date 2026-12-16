@@ -1,6 +1,6 @@
 # Phase 7: Firewalls & Zero Trust
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 1 met, 5 partial, 0 built but untested, 10 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 1 met, 6 partial, 0 built but untested, 9 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 
 | Z3 | Segmentation | SG/NSG + VLAN + firewall zones | Covered by F3 + SG/NSG tests | 🔵 Partial |
 | K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change | ⬜ Not started |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete | ⬜ Not started |
-| P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2 | ⬜ Not started |
+| P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2. **2026-12-16:** design-review checklist + security sign-off form written (`docs/templates/`); filled when C4 / F1–F2 are built in phase 7 | 🔵 Partial |
 
 ## Cross-cutting rows (apply to every phase)
 

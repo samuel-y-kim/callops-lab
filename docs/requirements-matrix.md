@@ -116,7 +116,7 @@ Lab layout this matrix assumes:
 | ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
 |---|---|---|---|---|---|
 | D1 | Implementation plans | One per phase (scope, steps, risks, tests) | Plans in `docs/plans/` | All | 🔵 |
-| D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written | 8 | ⬜ |
+| D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written. **Written 2026-12-16:** template + MOP-001 VPN build (executed for C3 on 2026-12-15), MOP-002 blue/green cutover, MOP-003 ESXi → Proxmox, each step with its own rollback (`docs/mops/`) | 8 | 🔵 |
 | D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log. **Rollback run PASS 2026-12-16:** known-bad release 37c1a9c deployed to AWS + Azure by Ansible; health check failed, playbook rolled back automatically to feea544 (downtime 66 s / 70 s) (`evidence/D3/rollback-drill-20261216-081654.txt`); per-step MOP rollbacks in phase 8 | 8 | 🔵 |
 | D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 9 | 🔵 |
 | A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 1, 9 | 🔵 |
@@ -124,9 +124,9 @@ Lab layout this matrix assumes:
 | A3 | PowerShell | AD, Hyper-V VM creation, Windows hardening scripts | Scripts run clean | 5 | ⬜ |
 | A4 | Python | SKU picker, smoke test, AI app | Already used | 1 | ✅ |
 | A5 | Standardization / IaC | Naming + tagging standard, CI gate on every change | CI green; tag policy enforced | 1, 9 | 🔵 |
-| P1 | Customer communication | Change notification + post-change report templates, used for M4 | Filled examples | 8 | ⬜ |
-| P2 | PMO | Project plan with milestones, status report, RACI | Documents in `docs/` | 9 | ⬜ |
-| P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2 | 7 | ⬜ |
+| P1 | Customer communication | Change notification + post-change report templates, used for M4 | Filled examples. **2026-12-16:** change-notification + post-change-report templates, both filled for the real phase 4 hardening change CHG-20261216-01 (`docs/templates/`); M4 use in phase 8 | 8 | 🔵 |
+| P2 | PMO | Project plan with milestones, status report, RACI | Documents in `docs/`. **PASS 2026-12-16:** `docs/project-plan.md` (milestones), `docs/pmo/status-report-2026-12-16.md`, `docs/pmo/raci.md` | 9 | ✅ |
+| P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2. **2026-12-16:** design-review checklist + security sign-off form written (`docs/templates/`); filled when C4 / F1–F2 are built in phase 7 | 7 | 🔵 |
 | P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover | 1, 8 | 🔵 |
 
 ## J. Outside what a project can prove
