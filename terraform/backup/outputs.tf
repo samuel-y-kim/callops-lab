@@ -21,3 +21,7 @@ output "azure_vault" {
 output "azure_protected_vm" {
   value = data.azurerm_virtual_machine.app.name
 }
+
+output "azure_restore_staging_sa" {
+  value = azurerm_storage_account.restore_staging.name
+}

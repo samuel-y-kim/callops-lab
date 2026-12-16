@@ -15,6 +15,10 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 4.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
   }
 }
 
@@ -149,4 +153,22 @@ resource "azurerm_backup_protected_vm" "app" {
   recovery_vault_name = azurerm_recovery_services_vault.main.name
   source_vm_id        = data.azurerm_virtual_machine.app.id
   backup_policy_id    = azurerm_backup_policy_vm.daily.id
+}
+
+# Staging storage for Azure VM restores (Azure Backup copies the disks here during a restore).
+resource "random_string" "sa" {
+  length  = 6
+  upper   = false
+  special = false
+}
+
+resource "azurerm_storage_account" "restore_staging" {
+  name                            = "callopsrst${random_string.sa.result}"
+  resource_group_name             = data.azurerm_resource_group.main.name
+  location                        = data.azurerm_resource_group.main.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+  tags                            = local.az_tags
 }

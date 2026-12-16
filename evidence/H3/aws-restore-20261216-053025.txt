@@ -1,0 +1,13 @@
+=== AWS restore drill @ Wed Dec 16 05:31:04 EST 2026 ===
+Recovery point: arn:aws:ec2:us-east-1::image/ami-036d7949263f513c3 (created 2026-12-16T01:29:06.828000-05:00)
+Placement: subnet=subnet-0862e6d325dad658f sg=sg-04e3d23a47be4cb43 type=t3.micro
+05:31:11 RESTORE START (launch from recovery point ami-036d7949263f513c3)
+Restored instance: i-057143574f747fa64
+05:31:37 running, public IP 44.222.246.76; waiting for the app
+--- result ---
+restored app /health: {"status":"ok","version":"317ad5b","ai_mode":"rule-based"}
+RTO (restore start -> app healthy): 42s (0 min 42 s)  target <= 15 min
+recovery point age at restore: 4 h 2 min  (RPO target <= 24 h; daily schedule bounds worst case at 24 h)
+RESULT: PASS
+shutting-down
+Restored instance i-057143574f747fa64 terminated (set KEEP=1 to keep it)

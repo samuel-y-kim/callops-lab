@@ -1,0 +1,73 @@
+=== On-demand backup @ Wed Dec 16 01:28:52 EST 2026 ===
+--- AWS: start backup of i-088863b12e24d5087 into callops-vault
+AWS job: 398ec7e7-cc23-472c-951a-d4d4732b0f19  started 01:29:05
+01:29:09 AWS state: RUNNING
+01:29:43 AWS state: RUNNING
+01:30:19 AWS state: RUNNING
+01:31:02 AWS state: RUNNING
+01:31:37 AWS state: RUNNING
+01:32:12 AWS state: RUNNING
+01:32:46 AWS state: RUNNING
+01:33:22 AWS state: COMPLETED
+-------------------------------------------------------------------------
+|                           DescribeBackupJob                           |
++---------------+-------------------------------------------------------+
+|  bytes        |  8589934592                                           |
+|  completed    |  2026-12-16T01:33:13.025000-05:00                     |
+|  created      |  2026-12-16T01:29:06.828000-05:00                     |
+|  recoveryPoint|  arn:aws:ec2:us-east-1::image/ami-036d7949263f513c3   |
+|  state        |  COMPLETED                                            |
++---------------+-------------------------------------------------------+
+--- Azure: start backup of callops-vm in callops-rsv
+39f9d398-31fe-4191-a34a-251c36ac3ac1
+Azure job started 01:33:40
+01:33:50 Azure state: InProgress
+01:34:24 Azure state: InProgress
+01:35:13 Azure state: InProgress
+01:35:55 Azure state: InProgress
+01:36:33 Azure state: InProgress
+01:37:22 Azure state: InProgress
+01:38:22 Azure state: InProgress
+01:39:03 Azure state: InProgress
+01:40:02 Azure state: InProgress
+01:40:46 Azure state: InProgress
+01:41:20 Azure state: InProgress
+01:41:54 Azure state: InProgress
+01:42:26 Azure state: InProgress
+01:42:59 Azure state: InProgress
+01:43:32 Azure state: InProgress
+01:44:04 Azure state: InProgress
+01:44:36 Azure state: InProgress
+01:45:09 Azure state: InProgress
+01:45:41 Azure state: InProgress
+01:46:13 Azure state: InProgress
+01:46:46 Azure state: InProgress
+01:47:18 Azure state: InProgress
+01:47:50 Azure state: InProgress
+01:48:23 Azure state: InProgress
+01:48:55 Azure state: InProgress
+01:49:27 Azure state: InProgress
+01:49:59 Azure state: InProgress
+01:50:32 Azure state: InProgress
+01:51:04 Azure state: InProgress
+01:51:36 Azure state: InProgress
+01:52:08 Azure state: InProgress
+01:52:40 Azure state: InProgress
+01:53:13 Azure state: InProgress
+01:53:46 Azure state: InProgress
+01:54:18 Azure state: InProgress
+01:54:52 Azure state: InProgress
+01:55:24 Azure state: InProgress
+01:55:56 Azure state: InProgress
+01:56:28 Azure state: InProgress
+01:57:01 Azure state: InProgress
+01:57:33 Azure state: InProgress
+01:58:06 Azure state: InProgress
+01:58:38 Azure state: InProgress
+01:59:10 Azure state: InProgress
+01:59:43 Azure state: InProgress
+02:00:15 Azure state: Completed
+Name              Time
+----------------  ---------------------------
+1767580311360134  2026-12-16T06:33:41.927713Z
+=== done @ Wed Dec 16 02:00:18 EST 2026 ===

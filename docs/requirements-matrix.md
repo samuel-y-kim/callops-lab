@@ -86,7 +86,7 @@ Lab layout this matrix assumes:
 |---|---|---|---|---|---|
 | H1 | HA | ALB + ASG across 2 AZs; redundant VPN (C3b, phase 7) | Graceful: 0 failed requests. Crash: customer-impact window ≤ 15 s + healthy replacement. **PASS 2026-12-15:** graceful 185/185 (100%); crash 13 s window, 97.4%, replacement healthy. First run failed (28 s) → health check tuned (`evidence/H1/`) | 3 | ✅ |
 | H2 | Backup | AWS Backup vault + daily plan (7-day retention); Azure Recovery Services vault + daily VM policy (7-day); ZFS snapshots in phase 5 (`terraform/backup/`) | Successful backup job reports for both clouds. **PASS 2026-12-16:** AWS job COMPLETED in 4 min 7 s, recovery point ami-036d7949263f513c3 (8 GiB); Azure job Completed in 26 min 35 s (first full backup), recovery point at 01:33:41 ET (`evidence/H2/backup-ondemand-20261216-012610.txt`) | 3 | ✅ |
-| H3 | DR | Restore to new instance + fail app over AWS → Azure | Measured RTO and RPO vs targets (15 min / 24 h) | 3 | ⬜ |
+| H3 | DR | Restore to new instance (both clouds) + fail app over AWS → Azure | Measured RTO and RPO vs targets (15 min / 24 h). **AWS PASS 2026-12-16:** restored as new instance, app healthy in 42 s, recovery point 4 h 2 min old; restored app reported the backed-up version 317ad5b (`evidence/H3/aws-restore-20261216-053025.txt`). Azure restore drill next (`scripts/restore_drill_azure.sh`) | 3 | 🔵 |
 | H4 | Business continuity | BC plan: critical services, contacts, comms, priorities | BC plan document reviewed against a DR drill | 3 | ⬜ |
 | H5 | Monitoring | Prometheus/Grafana + CloudWatch + Azure Monitor; tunnel and BGP alerts | Alert fires when tunnel is taken down | 1, 3 | 🔵 |
 
