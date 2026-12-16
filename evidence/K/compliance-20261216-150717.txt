@@ -1,0 +1,88 @@
+=== Azure Policy: compliance for callops-rg-eastus (2026-12-16T15:07:17-05:00) ===
+--- callops-nist-800-53-r5 ---
+  policy states: 40 compliant, 56 non-compliant
+  NonCompliant  0015ea4d-51ff-4ce3-8d8c-f3f8f0179a56  ->  callops-dchost
+  NonCompliant  0015ea4d-51ff-4ce3-8d8c-f3f8f0179a56  ->  callops-pve01
+  NonCompliant  0015ea4d-51ff-4ce3-8d8c-f3f8f0179a56  ->  callops-vm
+  NonCompliant  013e242c-8828-4970-87b3-ab247555486d  ->  callops-dchost
+  NonCompliant  013e242c-8828-4970-87b3-ab247555486d  ->  callops-pve01
+  NonCompliant  037eea7a-bd0a-46c5-9a66-03aea78705d3  ->  callops-openai-g23w3u
+  NonCompliant  22730e10-96f6-4aac-ad84-9383d35b5917  ->  callops-dchost
+  NonCompliant  22730e10-96f6-4aac-ad84-9383d35b5917  ->  callops-pve01
+  NonCompliant  22730e10-96f6-4aac-ad84-9383d35b5917  ->  callops-vm
+  NonCompliant  2a1a9cdf-e04d-429a-8416-3bfb72a1b26f  ->  callopsrstyauyf9
+  NonCompliant  2e94d99a-8a36-4563-bc77-810d8893b671  ->  callops-rsv
+  NonCompliant  34c877ad-507e-4c82-993e-3452a6e0ad3c  ->  callopsrstyauyf9
+  NonCompliant  4733ea7b-a883-42fe-8cac-97454c2a9e4a  ->  callopsrstyauyf9
+  NonCompliant  501541f7-f7e7-4cd6-868c-4190fdad3ac9  ->  callops-dchost
+  NonCompliant  501541f7-f7e7-4cd6-868c-4190fdad3ac9  ->  callops-pve01
+  NonCompliant  501541f7-f7e7-4cd6-868c-4190fdad3ac9  ->  callops-vm
+  NonCompliant  67121cc7-ff39-4ab8-b7e3-95b84dab487d  ->  callops-openai-g23w3u
+  NonCompliant  6ba6d016-e7c3-4842-b8f2-4992ebc0d72d  ->  callops-dchost
+  NonCompliant  6ba6d016-e7c3-4842-b8f2-4992ebc0d72d  ->  callops-pve01
+  NonCompliant  6ba6d016-e7c3-4842-b8f2-4992ebc0d72d  ->  callops-vm
+  NonCompliant  6edd7eda-6dd8-40f7-810d-67160c639cd9  ->  callopsrstyauyf9
+  NonCompliant  6fac406b-40ca-413b-bf8e-0bf964659c25  ->  callopsrstyauyf9
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-dchost
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-dchost_osdisk_1_6a8e3125f7c848ec9a56873644df1a2a
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-pve01
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-pve01-zfs
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-pve01_osdisk_1_6c1619457ba047a492ccfbdfea2b11ef
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-vm
+  NonCompliant  702dd420-7fcc-42c5-afe8-4026edd20fe0  ->  callops-vm_osdisk_1_957c54a5ceaa4c608e5cf14f034b004a
+  NonCompliant  72650e9f-97bc-4b2a-ab5f-9781a9fcecbc  ->  callops-dchost
+  NonCompliant  9daedab3-fb2d-461e-b861-71790eead4f6  ->  callops-dchost
+  NonCompliant  9daedab3-fb2d-461e-b861-71790eead4f6  ->  callops-pve01
+  NonCompliant  9daedab3-fb2d-461e-b861-71790eead4f6  ->  callops-vm
+  NonCompliant  a7aca53f-2ed4-4466-a25e-0b45ade68efd  ->  callops-vnet
+  NonCompliant  b0f33259-77d7-4c9e-aac6-3aabcfae693c  ->  callops-dchost
+  NonCompliant  b0f33259-77d7-4c9e-aac6-3aabcfae693c  ->  callops-pve01
+  NonCompliant  b0f33259-77d7-4c9e-aac6-3aabcfae693c  ->  callops-vm
+  NonCompliant  bb91dfba-c30d-4263-9add-9c2384e659a6  ->  callops-dchost
+  NonCompliant  bb91dfba-c30d-4263-9add-9c2384e659a6  ->  callops-pve01
+  NonCompliant  bb91dfba-c30d-4263-9add-9c2384e659a6  ->  callops-vm
+--- callops-iso-27001 ---
+  policy states: 42 compliant, 7 non-compliant
+  NonCompliant  auditunrestrictednetworkaccesstostorageaccounts  ->  callopsrstyauyf9
+  NonCompliant  previewmonitorunprotectednetworkendpointsinazuresecuritycenter  ->  callops-dchost
+  NonCompliant  previewmonitorunprotectednetworkendpointsinazuresecuritycenter  ->  callops-pve01
+  NonCompliant  previewmonitorunprotectednetworkendpointsinazuresecuritycenter  ->  callops-vm
+  NonCompliant  previewmonitorvmvulnerabilitiesinazuresecuritycenter  ->  callops-dchost
+  NonCompliant  previewmonitorvmvulnerabilitiesinazuresecuritycenter  ->  callops-pve01
+  NonCompliant  previewmonitorvmvulnerabilitiesinazuresecuritycenter  ->  callops-vm
+
+=== AWS Config rules (NIST 800-53 r5 mapping in rule description) ===
+----------------------------------------------------------------------
+|                   DescribeComplianceByConfigRule                   |
++----------------------------------------------+---------------------+
+|  callops-backup-plan-min-frequency-retention |  COMPLIANT          |
+|  callops-ec2-detailed-monitoring             |  NON_COMPLIANT      |
+|  callops-ec2-imdsv2-check                    |  COMPLIANT          |
+|  callops-ec2-instance-no-public-ip           |  NON_COMPLIANT      |
+|  callops-ec2-managed-by-ssm                  |  INSUFFICIENT_DATA  |
+|  callops-encrypted-volumes                   |  COMPLIANT          |
+|  callops-iam-root-access-key-check           |  COMPLIANT          |
+|  callops-restricted-ssh                      |  COMPLIANT          |
+|  callops-root-account-mfa-enabled            |  COMPLIANT          |
+|  callops-s3-bucket-ssl-requests-only         |  COMPLIANT          |
+|  callops-s3-public-access-blocked            |  COMPLIANT          |
+|  callops-vpc-default-sg-closed               |  COMPLIANT          |
+|  callops-vpc-flow-logs-enabled               |  COMPLIANT          |
++----------------------------------------------+---------------------+
+--------------------------------------------------------------------------------------
+|                                 DescribeConfigRules                                |
++----------------------------------------------+-------------------------------------+
+|  callops-backup-plan-min-frequency-retention |  NIST 800-53 r5: CP-9, CP-10        |
+|  callops-ec2-detailed-monitoring             |  NIST 800-53 r5: CA-7, SI-4         |
+|  callops-ec2-imdsv2-check                    |  NIST 800-53 r5: AC-6, SC-7         |
+|  callops-ec2-instance-no-public-ip           |  NIST 800-53 r5: AC-4, SC-7         |
+|  callops-ec2-managed-by-ssm                  |  NIST 800-53 r5: CM-2, CM-8         |
+|  callops-encrypted-volumes                   |  NIST 800-53 r5: SC-28              |
+|  callops-iam-root-access-key-check           |  NIST 800-53 r5: AC-2, AC-6         |
+|  callops-restricted-ssh                      |  NIST 800-53 r5: AC-17, SC-7        |
+|  callops-root-account-mfa-enabled            |  NIST 800-53 r5: IA-2(1)            |
+|  callops-s3-bucket-ssl-requests-only         |  NIST 800-53 r5: SC-8               |
+|  callops-s3-public-access-blocked            |  NIST 800-53 r5: AC-3, AC-21        |
+|  callops-vpc-default-sg-closed               |  NIST 800-53 r5: AC-4, SC-7         |
+|  callops-vpc-flow-logs-enabled               |  NIST 800-53 r5: AU-2, AU-12, SI-4  |
++----------------------------------------------+-------------------------------------+

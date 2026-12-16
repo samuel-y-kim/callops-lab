@@ -14,14 +14,23 @@ if ! qm status 9000 >/dev/null 2>&1; then
   qm set 9000 --ide2 tank:cloudinit --boot order=scsi0 --ciuser callops --ipconfig0 ip=dhcp >/dev/null
   qm template 9000
 fi
-if ! qm status 101 >/dev/null 2>&1; then
+clone101() {
   qm clone 9000 101 --name app01 >/dev/null            # linked clone (ZFS)
   qm set 101 --ipconfig0 ip=192.168.110.50/24,gw=192.168.110.1 --nameserver 168.63.129.16 >/dev/null
-fi
+}
+waitping() { # $1 = tries (2 s each); sets up/boot_s
+  local t0=$(date +%s); up=no
+  for i in $(seq 1 "$1"); do ping -c1 -W1 192.168.110.50 >/dev/null 2>&1 && { up=yes; break; }; sleep 2; done
+  boot_s=$(( $(date +%s) - t0 ))
+}
+qm status 101 >/dev/null 2>&1 || clone101
 qm status 101 | grep -q running || qm start 101
-t0=$(date +%s); up=no
-for i in $(seq 1 90); do ping -c1 -W1 192.168.110.50 >/dev/null 2>&1 && { up=yes; break; }; sleep 2; done
-boot_s=$(( $(date +%s) - t0 ))
+waitping 90
+if [ $up = no ]; then   # self-heal: a guest left without network (e.g. by an old crash-consistent rollback) is re-cloned
+  echo "app01 silent after ${boot_s}s: re-cloning from template 9000"
+  qm stop 101 --skiplock 1 >/dev/null 2>&1 || true; qm destroy 101 --purge 1 --skiplock 1 >/dev/null
+  clone101; qm start 101; waitping 90
+fi
 
 echo "=== EVIDENCE stage 3 ==="
 echo "KVM acceleration: $([ $KVM = 1 ] && echo yes || echo 'no (TCG emulation)')"
@@ -32,15 +41,15 @@ zfs list -o name,used,origin -r tank | head -8
 
 echo "--- VM snapshot + rollback ---"
 qm listsnapshot 101 | grep -q pre-change && qm delsnapshot 101 pre-change
-qm snapshot 101 pre-change --description "before change window"
+# --vmstate: RAM is saved too, so rollback resumes the running guest instead of booting a crash-consistent disk
+qm snapshot 101 pre-change --description "before change window" --vmstate 1
 qm set 101 --memory 1536 >/dev/null     # the "change": memory 1024 -> 1536 (pending until reboot)
 echo "memory before rollback: $(qm config 101 | sed -n 's/^memory: //p') MiB"
-qm rollback 101 pre-change
+qm rollback 101 pre-change --start 1
 echo "memory after rollback:  $(qm config 101 | sed -n 's/^memory: //p') MiB (expected: 1024)"
 qm status 101 | grep -q running || qm start 101
-t0=$(date +%s); up=no
-for i in $(seq 1 90); do ping -c1 -W1 192.168.110.50 >/dev/null 2>&1 && { up=yes; break; }; sleep 2; done
-echo "app01 answers ping after rollback: $up (after $(( $(date +%s) - t0 ))s; status: $(qm status 101))"
+waitping 90
+echo "app01 answers ping after rollback: $up (after ${boot_s}s; status: $(qm status 101))"
 
 echo "--- ZFS dataset snapshot + rollback ---"
 zfs list tank/demo >/dev/null 2>&1 || zfs create tank/demo

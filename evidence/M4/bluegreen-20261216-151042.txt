@@ -1,0 +1,19 @@
+=== Blue/green cutover (MOP-002) @ Wed Dec 16 15:10:42 EST 2026 ===
+ALB callops-alb-1779331446.us-east-1.elb.amazonaws.com | blue=feea544 green=3ec8ead | hold 60s per step
+--- pre-check: waiting for 2 healthy targets in each group (user_data builds the app, ~5 min) ---
+15:11:07 healthy blue=2 green=2
+15:11:17 weights blue/green = 100/0
+15:12:17 [baseline 100/0 (expect all blue)] requests ok=116 fail=0  blue=95 green=21
+15:12:22 weights blue/green = 90/10
+15:13:22 [canary 90/10] requests ok=141 fail=0  blue=129 green=12
+15:13:25 weights blue/green = 0/100
+15:14:25 [cutover 0/100 (expect all green)] requests ok=135 fail=0  blue=28 green=107
+15:14:29 weights blue/green = 100/0
+rollback: API call 3.842s, traffic all-blue after 16.66s
+15:15:42 [ROLLBACK rehearsal 100/0 (expect all blue)] requests ok=134 fail=0  blue=134 green=0
+15:15:47 weights blue/green = 0/100
+15:16:47 [roll forward 0/100 (final)] requests ok=146 fail=0  blue=29 green=117
+--- result ---
+window: 340s, failed requests: 0
+PASS: zero failed requests through cutover, rollback and roll-forward
+Next (MOP step 3-4): hold blue 24 h, then: bash scripts/bluegreen_cutover.sh down (lab: tear down to stop cost)
