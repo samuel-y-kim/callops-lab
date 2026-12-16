@@ -1,10 +1,14 @@
+# shellcheck shell=bash
 # Phase 6 (N1-N5) body, run on pve01 through run-command. scripts/nexus_up.sh prepends
 # NXPW (admin password) and CFG_B64 (tar of network/nexus/configs). Idempotent.
 set -euo pipefail
 IMG=/var/lib/vz/template/qcow/nexus9300v64.10.4.8.M.qcow2
 [ -s "$IMG" ] || { echo "FAIL: $IMG missing (run scripts/stage_images.sh)"; exit 1; }
-command -v genisoimage >/dev/null || apt-get -y -q install genisoimage sshpass >/dev/null 2>&1
-command -v sshpass >/dev/null || apt-get -y -q install sshpass >/dev/null 2>&1
+need=""; command -v genisoimage >/dev/null || need+=" genisoimage"; command -v sshpass >/dev/null || need+=" sshpass"
+if [ -n "$need" ]; then
+  # shellcheck disable=SC2086
+  { apt-get -q update && apt-get -y -q install $need; } >/var/log/nexus-apt.log 2>&1 || { echo "FAIL: apt install$need (see /var/log/nexus-apt.log)"; exit 1; }
+fi
 KVM=1; [ -e /dev/kvm ] || KVM=0
 
 # keep ZFS ARC from eating the RAM the 4 switches need (4 x 10 GB on a 64 GB host)
@@ -36,7 +40,7 @@ PY
     qm set $id --ide2 local:iso/nx-$name.iso,media=cdrom --boot order=sata0 >/dev/null
     n=1; for br in $e1 $e2 $e3 $e4; do [ "$br" != - ] && qm set $id --net$n e1000,bridge=$br >/dev/null; n=$((n+1)); done
   fi
-  qm status $id | grep -q running || qm start $id
+  [[ $(qm status $id) == *running* ]] || qm start $id
 done <<< "$NODES"
 
 # test hosts (linked clones of the stage-3 Debian template): h1 leaf1 VLAN10, h2 leaf2 VLAN10, h3 leaf2 VLAN20
@@ -44,7 +48,7 @@ if qm status 9000 >/dev/null 2>&1; then
   while read -r id name br ip gw; do
     qm status $id >/dev/null 2>&1 || { qm clone 9000 $id --name $name >/dev/null
       qm set $id --net0 virtio,bridge=$br --ipconfig0 ip=$ip/24,gw=$gw >/dev/null; }
-    qm status $id | grep -q running || qm start $id
+    [[ $(qm status $id) == *running* ]] || qm start $id
   done <<'H'
 311 h1 nxh1 172.16.10.11 172.16.10.1
 312 h2 nxh2 172.16.10.12 172.16.10.1
