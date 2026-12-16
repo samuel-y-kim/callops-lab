@@ -1,0 +1,15 @@
+ComplexityEnabled           : True
+DistinguishedName           : DC=callops,DC=lab
+LockoutDuration             : 00:15:00
+LockoutObservationWindow    : 00:15:00
+LockoutThreshold            : 5
+MaxPasswordAge              : 60.00:00:00
+MinPasswordAge              : 1.00:00:00
+MinPasswordLength           : 14
+objectClass                 : {domainDNS}
+objectGuid                  : a557c3b6-0810-4a07-802f-17e3dd223e7d
+PasswordHistoryCount        : 24
+ReversibleEncryptionEnabled : False
+
+
+

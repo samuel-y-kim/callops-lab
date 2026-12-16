@@ -10,3 +10,11 @@ Prepended http:// to ''
   blob deleted
 nexus9300v64.10.4.8.M.qcow2  local sha256 6acde308b90af70bdbed6d9e341bdb8f22bc8ed6d59fee1bd4c89197a957de12
   uploading 2.7G ...
+  uploaded in 1740s
+Enable succeeded: 
+
+/var/lib/waagent/run-command/download/54/script.sh: 1: export: https://callopsrstyauyf9.blob.core.windows.net/vendor-images/nexus9300v64.10.4.8.M.qcow2?se: bad variable name
+Prepended http:// to ''
+
+  blob deleted
+container deleted

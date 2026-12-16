@@ -58,3 +58,37 @@
   NonCompliant  previewmonitorvmvulnerabilitiesinazuresecuritycenter  ->  callops-vm
 
 === AWS Config rules (NIST 800-53 r5 mapping in rule description) ===
+----------------------------------------------------------------------
+|                   DescribeComplianceByConfigRule                   |
++----------------------------------------------+---------------------+
+|  callops-backup-plan-min-frequency-retention |  COMPLIANT          |
+|  callops-ec2-detailed-monitoring             |  COMPLIANT          |
+|  callops-ec2-imdsv2-check                    |  COMPLIANT          |
+|  callops-ec2-instance-no-public-ip           |  NON_COMPLIANT      |
+|  callops-ec2-managed-by-ssm                  |  INSUFFICIENT_DATA  |
+|  callops-encrypted-volumes                   |  NON_COMPLIANT      |
+|  callops-iam-root-access-key-check           |  COMPLIANT          |
+|  callops-restricted-ssh                      |  COMPLIANT          |
+|  callops-root-account-mfa-enabled            |  COMPLIANT          |
+|  callops-s3-bucket-ssl-requests-only         |  COMPLIANT          |
+|  callops-s3-public-access-blocked            |  COMPLIANT          |
+|  callops-vpc-default-sg-closed               |  NON_COMPLIANT      |
+|  callops-vpc-flow-logs-enabled               |  NON_COMPLIANT      |
++----------------------------------------------+---------------------+
+--------------------------------------------------------------------------------------
+|                                 DescribeConfigRules                                |
++----------------------------------------------+-------------------------------------+
+|  callops-backup-plan-min-frequency-retention |  NIST 800-53 r5: CP-9, CP-10        |
+|  callops-ec2-detailed-monitoring             |  NIST 800-53 r5: CA-7, SI-4         |
+|  callops-ec2-imdsv2-check                    |  NIST 800-53 r5: AC-6, SC-7         |
+|  callops-ec2-instance-no-public-ip           |  NIST 800-53 r5: AC-4, SC-7         |
+|  callops-ec2-managed-by-ssm                  |  NIST 800-53 r5: CM-2, CM-8         |
+|  callops-encrypted-volumes                   |  NIST 800-53 r5: SC-28              |
+|  callops-iam-root-access-key-check           |  NIST 800-53 r5: AC-2, AC-6         |
+|  callops-restricted-ssh                      |  NIST 800-53 r5: AC-17, SC-7        |
+|  callops-root-account-mfa-enabled            |  NIST 800-53 r5: IA-2(1)            |
+|  callops-s3-bucket-ssl-requests-only         |  NIST 800-53 r5: SC-8               |
+|  callops-s3-public-access-blocked            |  NIST 800-53 r5: AC-3, AC-21        |
+|  callops-vpc-default-sg-closed               |  NIST 800-53 r5: AC-4, SC-7         |
+|  callops-vpc-flow-logs-enabled               |  NIST 800-53 r5: AU-2, AU-12, SI-4  |
++----------------------------------------------+-------------------------------------+
