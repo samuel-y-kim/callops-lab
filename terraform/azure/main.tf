@@ -111,6 +111,11 @@ resource "azurerm_linux_virtual_machine" "app" {
   admin_username        = "azureuser"
   network_interface_ids = [azurerm_network_interface.app.id]
 
+
+  identity { # phase 4: lets the app call Azure OpenAI with no API key
+    type = "SystemAssigned"
+  }
+
   admin_ssh_key {
     username   = "azureuser"
     public_key = var.ssh_public_key

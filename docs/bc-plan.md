@@ -73,13 +73,13 @@ in progress via <method>. Next update HH:MM ET."*
 |---|---|---|---|
 | One instance/VM crashes | ≤ 15 s of errors | Automatic: LB health probe removes it; ASG / repair replaces it | H1 (13 s), N6 (10 s) |
 | One availability zone fails | ≤ 15 s of errors | Automatic: instances in the other zone keep serving | Instances spread across 2 zones in both clouds |
-| Whole region / cloud down | Minutes | Manual: switch traffic to the other cloud (DNS cutover) | Planned drill (H3, AWS → Azure) |
+| Whole region / cloud down | ~35 s | Automatic: Azure Traffic Manager health-checks both clouds and moves DNS to Azure; alert pages on-call | H3 drill: 35 s, 0 errors on Azure; alert fired in 4 min 50 s |
 | Bad deployment | Until rollback | Roll back to previous image/commit; blue/green in phase 8 | — |
 | Data corruption / ransomware | Up to RPO (24 h) of data | Isolate, restore newest clean recovery point to a new instance | H3 restore drills; Azure soft delete keeps deleted backups 14 days |
 | Credential leak | Varies | Rotate keys, review CloudTrail / Activity Log, restore if changed | Rotated an exposed AWS key during the build |
 
 ## 8. Dependencies and single points of failure
-- **Single region per cloud** (us-east-1, East US): a regional outage needs the cross-cloud failover. Mitigation: the second cloud is the regional DR site.
+- **Single region per cloud** (us-east-1, East US): a regional outage is covered by the automatic cross-cloud failover (tested: 35 s). Traffic Manager itself is a global Azure service.
 - **One VPN tunnel up** (tunnel 2 down by design in the lab): redundant tunnel planned (C3b, phase 7).
 - **Daily backups only:** RPO is 24 h. Lower RPO would need more frequent backups or replication.
 - **Person dependency:** one engineer in the lab. Mitigated by runbooks, MOPs and the shift handoff template.
@@ -91,7 +91,7 @@ in progress via <method>. Next update HH:MM ET."*
 | Instance crash failover (both clouds) | Quarterly and after LB changes | 2026-12-15 / 16 | PASS (13 s / 10 s) |
 | Backup job success | Daily (automatic) + monthly review | 2026-12-16 | PASS (both clouds) |
 | Restore to new instance | Quarterly | 2026-12-16 | PASS: AWS 42 s, Azure 3 min 45 s |
-| Cross-cloud failover | Twice a year | Planned | — |
+| Cross-cloud failover | Twice a year | 2026-12-16 | PASS: 35 s to Azure, failback 16 s, alert 4 min 50 s |
 | Tabletop walkthrough of this plan | Twice a year | Planned | — |
 
 ## 10. Changes to this plan

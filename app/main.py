@@ -7,9 +7,13 @@ What it does:
   - GET  /metrics    -> Prometheus metrics
 
 AI mode:
-  If AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_KEY and AZURE_OPENAI_DEPLOYMENT are set,
+  If AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_DEPLOYMENT are set and auth is available,
   summaries come from Azure OpenAI. Otherwise a free rule-based summarizer is used,
   so the whole project runs locally at $0.
+  AZURE_OPENAI_AUTH picks how the app authenticates (phase 4: no API keys in Azure):
+    managed-identity - token from the VM's managed identity (Azure Instance Metadata Service)
+    token            - a short-lived Entra ID token in AZURE_OPENAI_TOKEN (local testing)
+    key              - legacy API key in AZURE_OPENAI_KEY (disabled on the hardened account)
 """
 
 import os
@@ -84,7 +88,7 @@ def azure_openai_summary(transcript: str) -> tuple[str, str]:
         ],
         "max_completion_tokens": 1000,  # GPT-5 family: reasoning tokens count toward this limit
     }
-    r = httpx.post(url, json=body, headers={"api-key": os.environ["AZURE_OPENAI_KEY"]}, timeout=20)
+    r = httpx.post(url, json=body, headers=_auth_headers(), timeout=20)
     r.raise_for_status()
     text = r.json()["choices"][0]["message"]["content"].strip()
     lines = [l.strip() for l in text.splitlines() if l.strip()]
@@ -94,8 +98,40 @@ def azure_openai_summary(transcript: str) -> tuple[str, str]:
     return lines[0], sentiment
 
 
+_MI_TOKEN = {"value": "", "expires": 0.0}
+_COGNITIVE_SCOPE = "https://cognitiveservices.azure.com/"
+
+
+def _auth_headers() -> dict:
+    """Auth header for Azure OpenAI, based on AZURE_OPENAI_AUTH (default: key)."""
+    mode = os.getenv("AZURE_OPENAI_AUTH", "key")
+    if mode == "key":
+        return {"api-key": os.environ["AZURE_OPENAI_KEY"]}
+    if mode == "token":
+        return {"Authorization": f"Bearer {os.environ['AZURE_OPENAI_TOKEN']}"}
+    # managed-identity: ask the Azure Instance Metadata Service; cache until 5 min before expiry
+    if not _MI_TOKEN["value"] or time.time() > _MI_TOKEN["expires"] - 300:
+        r = httpx.get(
+            "http://169.254.169.254/metadata/identity/oauth2/token",
+            params={"api-version": "2018-02-01", "resource": _COGNITIVE_SCOPE},
+            headers={"Metadata": "true"},
+            timeout=5,
+        )
+        r.raise_for_status()
+        data = r.json()
+        _MI_TOKEN.update(value=data["access_token"], expires=float(data["expires_on"]))
+    return {"Authorization": f"Bearer {_MI_TOKEN['value']}"}
+
+
 def ai_enabled() -> bool:
-    return all(os.getenv(k) for k in ("AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_KEY", "AZURE_OPENAI_DEPLOYMENT"))
+    if not (os.getenv("AZURE_OPENAI_ENDPOINT") and os.getenv("AZURE_OPENAI_DEPLOYMENT")):
+        return False
+    mode = os.getenv("AZURE_OPENAI_AUTH", "key")
+    if mode == "key":
+        return bool(os.getenv("AZURE_OPENAI_KEY"))
+    if mode == "token":
+        return bool(os.getenv("AZURE_OPENAI_TOKEN"))
+    return mode == "managed-identity"
 
 
 @app.get("/health")

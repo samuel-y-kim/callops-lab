@@ -77,7 +77,8 @@ LOG="logs/${STEP}.log"
       export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
       export AZURE_OPENAI_ENDPOINT=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw endpoint)
       export AZURE_OPENAI_DEPLOYMENT=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw deployment)
-      export AZURE_OPENAI_KEY=$(cd terraform/ai && export TF_VAR_azure_location=$(grep -oP "location\s*=\s*\"\K[^\"]+" ../azure/chosen.auto.tfvars) && terraform output -raw key)
+      export AZURE_OPENAI_AUTH=token  # phase 4: API keys are disabled; use a short-lived Entra ID token
+      export AZURE_OPENAI_TOKEN=$(az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv)
       docker compose up -d --build --force-recreate app && for i in $(seq 1 30); do curl -sf localhost:8000/health >/dev/null && break; sleep 2; done
       curl -s localhost:8000/health; echo
       curl -s -X POST localhost:8000/calls -H 'Content-Type: application/json' \

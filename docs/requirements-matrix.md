@@ -24,7 +24,7 @@ Lab layout this matrix assumes:
 | R3 | VMware, Proxmox, Hyper-V | See V1–V3 | Per-row tests | 5 | ⬜ |
 | R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 1–2, 7 | 🔵 |
 | R5 | NGFW, VPNs, segmentation, Zero Trust | See F1–F4, Z1–Z4 | Per-row tests | 7 | ⬜ |
-| R6 | HA, backup, DR, business continuity | See H1–H5 | Per-row tests | 3 | ⬜ |
+| R6 | HA, backup, DR, business continuity | See H1–H5 | Per-row tests | 3 | ✅ |
 | R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests | 8 | ⬜ |
 | R8 | Hardening, vulnerability remediation, security validation, compliance | See K1–K6 | Per-row tests | 4 | ⬜ |
 | R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | 8–9 | 🔵 |
@@ -86,9 +86,9 @@ Lab layout this matrix assumes:
 |---|---|---|---|---|---|
 | H1 | HA | ALB + ASG across 2 AZs; redundant VPN (C3b, phase 7) | Graceful: 0 failed requests. Crash: customer-impact window ≤ 15 s + healthy replacement. **PASS 2026-12-15:** graceful 185/185 (100%); crash 13 s window, 97.4%, replacement healthy. First run failed (28 s) → health check tuned (`evidence/H1/`) | 3 | ✅ |
 | H2 | Backup | AWS Backup vault + daily plan (7-day retention); Azure Recovery Services vault + daily VM policy (7-day); ZFS snapshots in phase 5 (`terraform/backup/`) | Successful backup job reports for both clouds. **PASS 2026-12-16:** AWS job COMPLETED in 4 min 7 s, recovery point ami-036d7949263f513c3 (8 GiB); Azure job Completed in 26 min 35 s (first full backup), recovery point at 01:33:41 ET (`evidence/H2/backup-ondemand-20261216-012610.txt`) | 3 | ✅ |
-| H3 | DR | Restore to new instance (both clouds) + fail app over AWS → Azure | Measured RTO and RPO vs targets (15 min / 24 h). **AWS PASS 2026-12-16:** restored as new instance, app healthy in 42 s, recovery point 4 h 2 min old; restored app reported the backed-up version 317ad5b (`evidence/H3/aws-restore-20261216-053025.txt`). **Azure PASS 2026-12-16:** restored as new VM in the same VNet, app healthy in 3 min 45 s, recovery point 4 h 17 min old, same version 317ad5b; restored VM/NIC/disk deleted after (`evidence/H3/azure-restore-20261216-054904.txt`). Cross-cloud failover (AWS → Azure) still to drill | 3 | 🔵 |
-| H4 | Business continuity | BC plan: critical services, contacts, comms, priorities | BC plan document reviewed against a DR drill | 3 | ⬜ |
-| H5 | Monitoring | Prometheus/Grafana + CloudWatch + Azure Monitor; tunnel and BGP alerts | Alert fires when tunnel is taken down | 1, 3 | 🔵 |
+| H3 | DR | Restore to new instance (both clouds) + fail app over AWS → Azure | Measured RTO and RPO vs targets (15 min / 24 h). **AWS PASS 2026-12-16:** restored as new instance, app healthy in 42 s, recovery point 4 h 2 min old; restored app reported the backed-up version 317ad5b (`evidence/H3/aws-restore-20261216-053025.txt`). **Azure PASS 2026-12-16:** restored as new VM in the same VNet, app healthy in 3 min 45 s, recovery point 4 h 17 min old, same version 317ad5b; restored VM/NIC/disk deleted after (`evidence/H3/azure-restore-20261216-054904.txt`). **Cross-cloud failover PASS 2026-12-16:** Azure Traffic Manager (priority routing, 10 s probes, 10 s TTL); AWS app stopped → users served by Azure in 35 s, 7 failed requests, 0 errors on Azure, failback 16 s (`evidence/H3/crosscloud-failover-20261216-062317.txt`) | 3 | ✅ |
+| H4 | Business continuity | BC plan: critical services, contacts, comms, priorities (`docs/bc-plan.md`) | BC plan document reviewed against a DR drill. **PASS 2026-12-16:** every scenario now has drill evidence (crash 13 s / 10 s, restore 42 s / 3:45, cross-cloud 35 s); results recorded in the plan | 3 | ✅ |
+| H5 | Monitoring | Prometheus/Grafana (app metrics) + Azure Monitor metric alert on Traffic Manager endpoint health (severity 1, action group `callops-ops`) | Alert fires when the primary goes down. **PASS 2026-12-16:** `callops-primary-endpoint-down` fired 4 min 50 s after the AWS outage during the cross-cloud drill (`evidence/H3/crosscloud-failover-20261216-062317.txt`) | 1, 3 | ✅ |
 
 ## G. Compliance
 

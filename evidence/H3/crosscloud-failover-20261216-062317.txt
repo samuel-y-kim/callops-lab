@@ -1,0 +1,61 @@
+=== Cross-cloud failover drill (AWS -> Azure) @ Wed Dec 16 06:23:18 EST 2026 ===
+URL: http://callops-bwdq6y.trafficmanager.net:8000/health   AWS: 3.219.231.88 (i-088863b12e24d5087)   Azure: 52.188.149.200
+--- waiting for both endpoints Online (max 5 min)
+06:23:33 aws-primary:Online azure-secondary:Online 
+06:23:50 before: served by AWS, http 200
+--- steady traffic 20 s
+06:23:51 AWS 200
+06:23:53 AWS 200
+06:23:56 AWS 200
+06:23:59 AWS 200
+06:24:04 AWS 200
+06:24:08 AWS 200
+06:24:11 AWS 200
+06:24:15 AWS 200
+06:24:18 AWS 200
+06:24:21 AWS 200
+06:24:23 OUTAGE: stopping the app on AWS (i-088863b12e24d5087)
+06:24:35 AWS 000
+06:24:38 AWS 000
+06:24:41 AWS 000
+06:24:43 AWS 000
+06:24:46 AWS 000
+06:24:48 AWS 000
+06:24:52 AWS 000
+06:24:55 AWS 200
+06:24:58 AZURE 200
+--- on Azure: keep serving while waiting for the H5 alert to fire (max 10 min)
+06:25:13 AZURE 200  alert fired: 0
+06:25:33 AZURE 200  alert fired: 0
+06:25:54 AZURE 200  alert fired: 0
+06:26:11 AZURE 200  alert fired: 0
+06:26:28 AZURE 200  alert fired: 0
+06:26:41 AZURE 200  alert fired: 0
+06:26:55 AZURE 200  alert fired: 0
+06:27:07 AZURE 200  alert fired: 0
+06:27:20 AZURE 200  alert fired: 0
+06:27:32 AZURE 200  alert fired: 0
+06:27:48 AZURE 200  alert fired: 0
+06:28:01 AZURE 200  alert fired: 0
+06:28:14 AZURE 200  alert fired: 0
+06:28:29 AZURE 200  alert fired: 0
+06:28:45 AZURE 200  alert fired: 0
+06:28:57 AZURE 200  alert fired: 0
+06:29:13 AZURE 200  alert fired: 1
+--- failback: starting the app on AWS
+06:29:19 AZURE 200
+06:29:24 AZURE 200
+06:29:30 AWS 200
+--- result ---
+failed requests during switch: 7
+failover RTO (AWS outage -> first healthy answer from Azure): 35s (0 min 35 s)  target <= 15 min
+errors while on Azure: 0
+H5 alert 'callops-primary-endpoint-down' fired 290s after the outage
+failback to AWS after app restart: 16s
+RESULT: PASS
+
+# NOTE (added 2026-12-16): the cloud label on each line comes from a separate DNS lookup
+# (getent) than curl's own lookup. During the switch they can briefly disagree: the
+# "06:24:55 AWS 200" line was most likely already answered by Azure (the AWS app was stopped
+# at 06:24:23 and returned only 000 until then). The RTO uses the first line labelled AZURE
+# (06:24:58), which is the conservative reading.
