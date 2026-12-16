@@ -121,7 +121,7 @@ Lab layout this matrix assumes:
 | D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 9 | 🔵 |
 | A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 1, 9 | 🔵 |
 | A2 | Ansible | CIS hardening + app deploy playbooks | Idempotent second run = 0 changes. **CIS PASS 2026-12-16:** 2nd run changed=0 on both hosts (`evidence/A2/ansible-cis-20261216-080510.txt`); **Deploy PASS 2026-12-16:** feea544 rolled out to AWS + Azure by playbook, health-checked, 2nd run changed=0 (`evidence/A2/ansible-deploy-20261216-081055.txt`) | 4 | ✅ |
-| A3 | PowerShell | AD, Hyper-V VM creation, Windows hardening scripts | Scripts run clean | 5 | ⬜ |
+| A3 | PowerShell | AD, Hyper-V VM creation, Windows hardening scripts | Scripts run clean **2026-12-16:** PSScriptAnalyzer 1.25.0 on DCHOST01 over all 6 scripts in `scripts/onprem/`: 0 errors, 1 warning (empty catch in 04-hyperv-vm.ps1, fixed: now logs with Write-Verbose). Scripts already ran end-to-end for S1/V3/Z4 (see evidence). `evidence/A3/psscriptanalyzer-20261216-135953.txt`, `scripts/a3_lint.sh`. | 5 | ✅ |
 | A4 | Python | SKU picker, smoke test, AI app | Already used | 1 | ✅ |
 | A5 | Standardization / IaC | Naming + tagging standard, CI gate on every change | CI green; tag policy enforced | 1, 9 | 🔵 |
 | P1 | Customer communication | Change notification + post-change report templates, used for M4 | Filled examples. **2026-12-16:** change-notification + post-change-report templates, both filled for the real phase 4 hardening change CHG-20261216-01 (`docs/templates/`); M4 use in phase 8 | 8 | 🔵 |

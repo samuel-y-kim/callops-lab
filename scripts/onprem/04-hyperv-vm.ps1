@@ -60,7 +60,7 @@ $local = New-Object pscredential("$name\Administrator", $sec)
 $domain = New-Object pscredential('CALLOPS\callopsadmin', $sec)
 $joined = $false
 for ($i = 0; $i -lt 60; $i++) {
-  try { $joined = Invoke-Command -VMName $name -Credential $domain -ScriptBlock { (Get-CimInstance Win32_ComputerSystem).Domain -eq 'callops.lab' } -ErrorAction Stop; break } catch {}
+  try { $joined = Invoke-Command -VMName $name -Credential $domain -ScriptBlock { (Get-CimInstance Win32_ComputerSystem).Domain -eq 'callops.lab' } -ErrorAction Stop; break } catch { Write-Verbose "domain login not ready yet: $($_.Exception.Message)" }
   try { Invoke-Command -VMName $name -Credential $local -ScriptBlock { $true } -ErrorAction Stop | Out-Null; break } catch { Start-Sleep 20 }
 }
 if (-not $joined) {

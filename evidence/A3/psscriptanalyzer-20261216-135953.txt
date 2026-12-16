@@ -1,0 +1,12 @@
+PSScriptAnalyzer 1.25.0 on DCHOST01, 2026-12-16T14:00:41
+Scripts: 01-host-roles.ps1, 02-ad-forest.ps1, 03-net-dhcp-gpo.ps1, 04-hyperv-vm.ps1, 05-member-verify.ps1, 06-win-cis.ps1
+Findings: Error=0 Warning=1 Info=0
+
+ScriptName       Line Severity RuleName                   
+----------       ---- -------- --------                   
+04-hyperv-vm.ps1   63  Warning PSAvoidUsingEmptyCatchBlock
+
+
+
+Excluded by design (run-command passes secrets as parameters; Write-Host is the evidence log): PSAvoidUsingWriteHost, PSAvoidUsingConvertToSecureStringWithPlainText, PSAvoidUsingPlainTextForPassword, PSUseShouldProcessForStateChangingFunctions
+
