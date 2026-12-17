@@ -1,0 +1,7 @@
+VMware-VMvisor-Installer-8.0U3e-24677879.x86_64.iso  in the blob cache (sha256 9782c96ffd01cc56da17ec31573da69f4cba2f9402e67c8b55d05d9472c7376a), no upload
+  matches Broadcom's published SHA-256
+  pve01 sha256 9782c96ffd01cc56da17ec31573da69f4cba2f9402e67c8b55d05d9472c7376a
+  MATCH: /var/tmp/cachetest/VMware-VMvisor-Installer-8.0U3e-24677879.x86_64.iso on pve01
+nexus9300v64.10.4.8.M.qcow2  in the blob cache (sha256 6acde308b90af70bdbed6d9e341bdb8f22bc8ed6d59fee1bd4c89197a957de12), no upload
+  pve01 sha256 6acde308b90af70bdbed6d9e341bdb8f22bc8ed6d59fee1bd4c89197a957de12
+  MATCH: /var/tmp/cachetest/nexus9300v64.10.4.8.M.qcow2 on pve01
