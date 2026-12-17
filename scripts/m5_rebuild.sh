@@ -19,7 +19,7 @@ step() { local name=$1; shift; local t=$(date +%s); echo; echo "######## $(date 
   printf '[step] %-34s rc=%s  %4ss  (t+%ss)\n' "$name" $rc $(( $(date +%s)-t )) $(( $(date +%s)-T0 ))
   [ $rc -eq 0 ] || FAILED+=("$name"); return $rc; }
 tfs() { local s=$1; shift; (cd terraform/$s && terraform init -input=false >/dev/null && terraform "$@" 2>&1 | grep -E '^(Apply|Destroy) complete|Error|error:' ); }
-smoke() { local url; url=$(tfout $1 app_url 2>/dev/null) || { echo "no $1 app_url"; return 1; }
+smoke() { local url; url=$(tfout $1 app_url 2>/dev/null) || { echo "no $1 app_url"; return 1; }; url=${url%/health}
   for i in $(seq 1 60); do curl -fs -m 5 "$url/health" >/dev/null && { echo "$1 $url healthy after ${i}0 s"; return 0; }; sleep 10; done
   echo "$1 $url NOT healthy"; return 1; }
 azure_destroy_keep_rg() { (cd terraform/azure && terraform init -input=false >/dev/null &&
@@ -30,6 +30,7 @@ echo "=== M5 full hybrid rebuild @ $(date) ==="
 if [ "${1:-}" != rebuild ]; then
   echo "--- pre-check (what we are about to destroy works) ---"
   step "pre: smoke AWS" smoke aws; step "pre: smoke Azure" smoke azure
+  [ ${#FAILED[@]} -eq 0 ] || { echo "STOP: pre-check failed, nothing torn down"; exit 1; }
   TD=$(date +%s)
   step "teardown proxmox" tfs proxmox destroy "${VF[@]}"
   step "teardown onprem" tfs onprem destroy "${VF[@]}"
