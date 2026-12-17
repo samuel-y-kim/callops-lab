@@ -36,7 +36,7 @@ text{font-family:'Segoe UI',Arial,sans-serif}
 <rect x="500" y="560" width="320" height="110" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
 <circle cx="794" cy="584" r="10" fill="#16a34a"/>
 <text x="522" y="606" class="bt">Leaf-2 · border</text>
-<text x="522" y="642" class="bs">VTEP · host h3</text>
+<text x="522" y="642" class="bs">VTEP · h3 · eBGP to edge1</text>
 <rect x="900" y="380" width="410" height="140" rx="14" fill="#fff" stroke="#d97706" stroke-width="5"/>
 <circle cx="1284" cy="404" r="10" fill="#d97706"/>
 <text x="922" y="426" class="bt">FortiGate-VM (PAYG)</text>
@@ -66,10 +66,10 @@ text{font-family:'Segoe UI',Arial,sans-serif}
 <circle cx="1284" cy="924" r="10" fill="#16a34a"/>
 <text x="752" y="946" class="bt">VLAN 20 · Mgmt</text>
 <text x="752" y="982" class="bs">192.168.20.0/24 · DHCP</text>
-<rect x="120" y="1030" width="1190" height="100" rx="14" fill="#fff" stroke="#d97706" stroke-width="5"/>
-<circle cx="1284" cy="1054" r="10" fill="#d97706"/>
-<text x="142" y="1076" class="bt">Segmentation: zone deny-by-default on the NGFWs</text>
-<text x="142" y="1112" class="bs">only ping / app / test ports between DC, AWS and the Azure app</text>
+<rect x="120" y="1030" width="1190" height="100" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1284" cy="1054" r="10" fill="#16a34a"/>
+<text x="142" y="1076" class="bt">DC edge: edge1 (FRR + nftables), eBGP AS 65100 to the border leaf</text>
+<text x="142" y="1112" class="bs">zones deny-by-default + log · DC host reaches EC2 and Azure VM by private IP</text>
 <rect x="120" y="1160" width="1190" height="110" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
 <circle cx="1284" cy="1184" r="10" fill="#16a34a"/>
 <text x="142" y="1206" class="bt">Migrations: ESXi → Proxmox, hardware refresh, VMDK/VHD → AWS + Azure</text>

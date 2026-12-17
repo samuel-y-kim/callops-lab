@@ -58,11 +58,11 @@ panel(80, 190, 1270, 1250, "Private data center (nested on Azure) · DC subnet 1
 for sx in (280, 660):
     for lx in (280, 660):
         line(sx, 370, lx, 560)
-line(820, 615, 900, 470, Y, True)  # border leaf -> FortiGate (N7)
+line(820, 615, 900, 470, Y, True)  # border leaf -> FortiGate (planned)
 box(120, 260, 320, 110, "Spine-1", "Nexus 9300v · NX-OS 10.4(8)")
 box(500, 260, 320, 110, "Spine-2", "Nexus 9300v · NX-OS 10.4(8)")
 box(120, 560, 320, 110, "Leaf-1 · compute", "VTEP · hosts h1, h2")
-box(500, 560, 320, 110, "Leaf-2 · border", "VTEP · host h3")
+box(500, 560, 320, 110, "Leaf-2 · border", "VTEP · h3 · eBGP to edge1")
 box(900, 380, 410, 140, "FortiGate-VM (PAYG)", "DC edge NGFW · IPS · AV", "P", "IPsec + BGP to AWS / Palo Alto")
 text(120, 720, "OSPF underlay · iBGP EVPN (spines = RR) · VXLAN VNI 10010 / 10020 · anycast GW", "fl", "#0f766e")
 box(120, 750, 370, 120, "Proxmox VE 9", "pve01 · ZFS · VLAN bridge", "B", "hosts the Nexus fabric + ESXi")
@@ -70,7 +70,7 @@ box(520, 750, 370, 120, "VMware ESXi 8.0U3", "NFS datastore · port groups", "B"
 box(920, 750, 390, 120, "Hyper-V", "WS 2022 · AD callops.lab", "B", "DNS · DHCP · 3 GPOs")
 box(120, 900, 580, 100, "VLAN 10 · App", "192.168.10.0/24 · DHCP · SRV01")
 box(730, 900, 580, 100, "VLAN 20 · Mgmt", "192.168.20.0/24 · DHCP")
-box(120, 1030, 1190, 100, "Segmentation: zone deny-by-default on the NGFWs", "only ping / app / test ports between DC, AWS and the Azure app", "P")
+box(120, 1030, 1190, 100, "DC edge: edge1 (FRR + nftables), eBGP AS 65100 to the border leaf", "zones deny-by-default + log · DC host reaches EC2 and Azure VM by private IP")
 box(120, 1160, 1190, 110, "Migrations: ESXi → Proxmox, hardware refresh, VMDK/VHD → AWS + Azure", "M1–M4 done with MOPs, rollback and before/after app checks")
 box(120, 1300, 1190, 110, "Full rebuild from code (M5): teardown 16 min · rebuild ~94 min", "AWS, Azure, DC host + AD, pve01, Nexus fabric, ESXi · all checks green")
 

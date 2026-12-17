@@ -1,0 +1,50 @@
+Enable succeeded: 
+[stdout]
+=== EDGE TEST (2026-12-17T21:06:59+00:00) Azure app 10.30.1.4, AWS app 10.20.1.31 ===
+generating cloud-init ISO
+[h2] EDGETEST-BEGIN h2
+[h2] ## trace 10.30.1.4
+[h2]   hop 1: From 172.16.10.1
+[h2]   hop 2: From 172.31.255.2
+[h2]   hop 3: From 192.168.120.1
+[h2]   hop 4: bytes from 10.30.1.4
+[h2] ## ping 10.30.1.4
+[h2] 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+[h2] ## app 10.30.1.4:8000
+[h2] HTTP/1.1 200 OK
+[h2]   RESULT app 10.30.1.4 OPEN
+[h2] ## tcp 10.30.1.4:22
+[h2]   RESULT tcp 10.30.1.4:22 BLOCKED
+[h2] ## trace 10.20.1.31
+[h2]   hop 1: From 172.16.10.1
+[h2]   hop 2: From 172.31.255.2
+[h2]   hop 3: From 192.168.120.1
+[h2]   hop 4: bytes from 10.20.1.31
+[h2] ## ping 10.20.1.31
+[h2] 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+[h2] ## app 10.20.1.31:8000
+[h2] HTTP/1.1 200 OK
+[h2]   RESULT app 10.20.1.31 OPEN
+[h2] EDGETEST-END h2
+generating cloud-init ISO
+[h3] EDGETEST-BEGIN h3
+[h3] ## ping 10.30.1.4
+[h3] 3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+[h3] ## app 10.30.1.4:8000
+[h3]   RESULT app 10.30.1.4 BLOCKED
+[h3] EDGETEST-END h3
+## edge1 nftables counters
+  allow_ping bytes 588
+  allow_app bytes 120
+  allow_trace bytes 0
+  deny_log bytes 660
+## edge1 deny log (last 6)
+  EDGE-DENY IN=eth0 OUT=eth1 MAC=bc:24:11:64:72:c3:bc:57:9e:84:1b:08:08:00 SRC=172.16.20.13 DST=10.30.1.4 DF PROTO=TCP SPT=56872 DPT=8000 SYN 
+  EDGE-DENY IN=eth0 OUT=eth1 MAC=bc:24:11:64:72:c3:bc:57:9e:84:1b:08:08:00 SRC=172.16.20.13 DST=10.30.1.4 DF PROTO=TCP SPT=56872 DPT=8000 SYN 
+  EDGE-DENY IN=eth0 OUT=eth1 MAC=bc:24:11:64:72:c3:bc:57:9e:84:1b:08:08:00 SRC=172.16.20.13 DST=10.30.1.4 DF PROTO=TCP SPT=56872 DPT=8000 SYN 
+  EDGE-DENY IN=eth0 OUT=eth1 MAC=bc:24:11:64:72:c3:bc:57:9e:84:1b:08:08:00 SRC=172.16.20.13 DST=10.30.1.4 DF PROTO=TCP SPT=56872 DPT=8000 SYN 
+  EDGE-DENY IN=eth0 OUT=eth1 MAC=bc:24:11:64:72:c3:bc:57:9e:84:1b:08:08:00 SRC=172.16.20.13 DST=10.30.1.4 DF PROTO=TCP SPT=56872 DPT=8000 SYN 
+  EDGE-DENY IN=eth0 OUT=eth1 MAC=bc:24:11:64:72:c3:bc:57:9e:84:1b:08:08:00 SRC=172.16.20.13 DST=10.30.1.4 DF PROTO=TCP SPT=56872 DPT=8000 SYN 
+
+[stderr]
+
