@@ -1,6 +1,6 @@
 # Phase 1: Cloud foundation + CI
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **14 requirement rows: 7 met, 7 partial, 0 built but untested, 0 not started.**
+Generated 2026-12-16 from `docs/requirements-matrix.md`. **14 requirement rows: 8 met, 6 partial, 0 built but untested, 0 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Generated 2026-12-16 from `docs/requirements-matrix.md`. **14 requirement rows: 
 | A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 🔵 Partial |
 | A4 | Python | SKU picker, smoke test, AI app | Already used | ✅ Met |
 | A5 | Standardization / IaC | Naming + tagging standard, CI gate on every change | CI green; tag policy enforced **2026-12-16 tag audit** (`evidence/A5/tag-audit-*.txt`): Azure 20 of 24 resources carry Project + ManagedBy; misses callops-nic, callops-law and both guest-config extensions → tags added in Terraform. AWS: 32 tagged resources; 2 EC2 instance ARNs without Project — both already terminated (describe-instances returns nothing; tagging API keeps them briefly), but ASG launches do skip provider default_tags → Project/ManagedBy now propagated from the ASG + launch template. **Applied 14:17:** callops-nic, guest-config extension and callops-law tagged (tag-only plans, 0 add/0 destroy); pve01 extension tagged on next proxmox_up. Re-audit pending. | 🔵 Partial |
-| P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover | 🔵 Partial |
+| P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover. **PASS 2026-12-16:** `docs/handoff-template.md` + `docs/runbook.md`; filled after the phase 8 cutovers in `docs/pmo/handoff-2026-12-16.md` (what ran, open items with owners, do-not-do list) | ✅ Met |
 
 ## Cross-cutting rows (apply to every phase)
 

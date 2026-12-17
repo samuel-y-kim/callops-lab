@@ -25,7 +25,7 @@ Lab layout this matrix assumes:
 | R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 1–2, 7 | 🔵 |
 | R5 | NGFW, VPNs, segmentation, Zero Trust | See F1–F4, Z1–Z4 | Per-row tests (Z2 ✅, Z4 ✅) | 7 | 🔵 |
 | R6 | HA, backup, DR, business continuity | See H1–H5 | Per-row tests | 3 | ✅ |
-| R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests | 8 | ⬜ |
+| R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests (M2 ✅, M3 ✅, M4 ✅, M1 🔵, M5 ⬜) | 8 | 🔵 |
 | R8 | Hardening, vulnerability remediation, security validation, compliance | See K1–K6 | Per-row tests (K1 ✅, K5 ✅) | 4 | 🔵 |
 | R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | 8–9 | 🔵 |
 | R10 | Work with SE, Security, PMO, customers, Global Ops | See P1–P4 | Per-row tests | 9 | 🔵 |
@@ -116,7 +116,7 @@ Lab layout this matrix assumes:
 | ID | Requirement | Lab deliverable | Acceptance test (evidence) | Phase | Status |
 |---|---|---|---|---|---|
 | D1 | Implementation plans | One per phase (scope, steps, risks, tests) | Plans in `docs/plans/` **2026-12-16:** `docs/plans/phase-01.md`…`phase-09.md` (scope rows, steps, risks, exit tests). | All | ✅ |
-| D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written. **Written 2026-12-16:** template + MOP-001 VPN build (executed for C3 on 2026-12-15), MOP-002 blue/green cutover, MOP-003 ESXi → Proxmox, each step with its own rollback (`docs/mops/`) | 8 | 🔵 |
+| D2 | MOPs | MOP template + MOPs for VPN build, cutover, migration | Each MOP executed as written. **Written 2026-12-16:** template + MOP-001 VPN build (executed for C3 on 2026-12-15), MOP-002 blue/green cutover, MOP-003 ESXi → Proxmox, each step with its own rollback (`docs/mops/`). **Executed 2026-12-16:** MOP-002 as written for M4 (`evidence/M4/bluegreen-20261216-151042.txt`); MOP-003 for M1 with one deviation: the before-move app check on ESXi could not run (guest power-on blocked by triple nesting, see V1), the Proxmox-side steps ran as written (`evidence/M1/`). | 8 | 🔵 |
 | D3 | Rollback | Rollback step for every MOP step, at least one rollback actually run | Rollback log. **Rollback run PASS 2026-12-16:** known-bad release 37c1a9c deployed to AWS + Azure by Ansible; health check failed, playbook rolled back automatically to feea544 (downtime 66 s / 70 s) (`evidence/D3/rollback-drill-20261216-081654.txt`); per-step MOP rollbacks in phase 8 | 8 | 🔵 |
 | D4 | Documentation | README, architecture brief, runbook, topology, deck | Reviewed and current | 9 | 🔵 |
 | A1 | Terraform | aws, azure, vpn, ai stacks → reusable modules + remote state | `terraform validate` in CI; module used twice | 1, 9 | 🔵 |
@@ -124,10 +124,10 @@ Lab layout this matrix assumes:
 | A3 | PowerShell | AD, Hyper-V VM creation, Windows hardening scripts | Scripts run clean **2026-12-16:** PSScriptAnalyzer 1.25.0 on DCHOST01 over all 6 scripts in `scripts/onprem/`: 0 errors, 1 warning (empty catch in 04-hyperv-vm.ps1, fixed: now logs with Write-Verbose). Scripts already ran end-to-end for S1/V3/Z4 (see evidence). `evidence/A3/psscriptanalyzer-20261216-135953.txt`, `scripts/a3_lint.sh`. | 5 | ✅ |
 | A4 | Python | SKU picker, smoke test, AI app | Already used | 1 | ✅ |
 | A5 | Standardization / IaC | Naming + tagging standard, CI gate on every change | CI green; tag policy enforced **2026-12-16 tag audit** (`evidence/A5/tag-audit-*.txt`): Azure 20 of 24 resources carry Project + ManagedBy; misses callops-nic, callops-law and both guest-config extensions → tags added in Terraform. AWS: 32 tagged resources; 2 EC2 instance ARNs without Project — both already terminated (describe-instances returns nothing; tagging API keeps them briefly), but ASG launches do skip provider default_tags → Project/ManagedBy now propagated from the ASG + launch template. **Applied 14:17:** callops-nic, guest-config extension and callops-law tagged (tag-only plans, 0 add/0 destroy); pve01 extension tagged on next proxmox_up. Re-audit pending. | 1, 9 | 🔵 |
-| P1 | Customer communication | Change notification + post-change report templates, used for M4 | Filled examples. **2026-12-16:** change-notification + post-change-report templates, both filled for the real phase 4 hardening change CHG-20261216-01 (`docs/templates/`); M4 use in phase 8 | 8 | 🔵 |
+| P1 | Customer communication | Change notification + post-change report templates, used for M4 | Filled examples. **2026-12-16:** change-notification + post-change-report templates, both filled for the real phase 4 hardening change CHG-20261216-01 (`docs/templates/`). **PASS 2026-12-16:** both also filled for the real M4 release CHG-20261216-02 (blue/green, 0 failed requests, rollback 16.7 s), including the failed first attempt and its cause | 8 | ✅ |
 | P2 | PMO | Project plan with milestones, status report, RACI | Documents in `docs/`. **PASS 2026-12-16:** `docs/project-plan.md` (milestones), `docs/pmo/status-report-2026-12-16.md`, `docs/pmo/raci.md` | 9 | ✅ |
 | P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2. **2026-12-16:** design-review checklist + security sign-off form written (`docs/templates/`); filled when C4 / F1–F2 are built in phase 7 | 7 | 🔵 |
-| P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover | 1, 8 | 🔵 |
+| P4 | Global Ops | US ⇄ India shift handoff template, runbook | Template exists; used after cutover. **PASS 2026-12-16:** `docs/handoff-template.md` + `docs/runbook.md`; filled after the phase 8 cutovers in `docs/pmo/handoff-2026-12-16.md` (what ran, open items with owners, do-not-do list) | 1, 8 | ✅ |
 
 ## J. Outside what a project can prove
 
