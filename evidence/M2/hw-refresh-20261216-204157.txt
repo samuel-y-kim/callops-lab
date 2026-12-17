@@ -1,0 +1,15 @@
+=== M2 hardware refresh @ Wed Dec 16 20:41:57 EST 2026 : t3.micro -> t3.small (ASG callops-asg) ===
+20:42:02 healthy=2 old hosts: i-04b88912cd9acfe8b t3.micro us-east-1b;i-06ed2f5109fbc4e7a t3.micro us-east-1a
+20:43:28 launch template -> t3.small; instance refresh started
+20:43:34 refresh Pending	None | healthy=2 | i-0139e456fdfb4a2ec t3.small us-east-1a;i-04b88912cd9acfe8b t3.micro us-east-1b;i-06ed2f5109fbc4e7a t3.micro us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+20:44:57 refresh InProgress	25 | healthy=2 | i-0139e456fdfb4a2ec t3.small us-east-1a;i-04b88912cd9acfe8b t3.micro us-east-1b;i-06ed2f5109fbc4e7a t3.micro us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+20:46:22 refresh InProgress	25 | healthy=4 | i-0139e456fdfb4a2ec t3.small us-east-1a;i-04b88912cd9acfe8b t3.micro us-east-1b;i-06ed2f5109fbc4e7a t3.micro us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+20:47:32 refresh InProgress	25 | healthy=4 | i-0139e456fdfb4a2ec t3.small us-east-1a;i-04b88912cd9acfe8b t3.micro us-east-1b;i-06ed2f5109fbc4e7a t3.micro us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+20:48:41 refresh InProgress	25 | healthy=4 | i-0139e456fdfb4a2ec t3.small us-east-1a;i-04b88912cd9acfe8b t3.micro us-east-1b;i-06ed2f5109fbc4e7a t3.micro us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+20:49:50 refresh InProgress	25 | healthy=4 | i-0139e456fdfb4a2ec t3.small us-east-1a;i-04b88912cd9acfe8b t3.micro us-east-1b;i-06ed2f5109fbc4e7a t3.micro us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+20:51:00 refresh InProgress	50 | healthy=2 | i-0139e456fdfb4a2ec t3.small us-east-1a;i-04b88912cd9acfe8b t3.micro us-east-1b;i-06ed2f5109fbc4e7a t3.micro us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+20:52:10 refresh Successful	100 | healthy=2 | i-0139e456fdfb4a2ec t3.small us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+--- result ---
+window 635s, requests 1474, failed 0
+new hosts: i-0139e456fdfb4a2ec t3.small us-east-1a;i-0a4147dc6ec834454 t3.small us-east-1b
+PASS: all hosts replaced (t3.micro -> t3.small) with zero failed requests

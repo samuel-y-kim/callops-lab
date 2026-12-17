@@ -1,0 +1,16 @@
+=== M3 cloud migration @ Wed Dec 16 22:13:54 EST 2026 ===
+Enable succeeded: 
+[stdout]
+=== M3 export of VM 501 (2026-12-17T03:15:46+00:00) ===
+   3221225984 m1-app.vhd
+   328845824 m1-app.vmdk
+Azure: 1104 MiB of 3072 MiB sent as page ranges (zero ranges skipped)
+Azure: VHD upload done in 20s
+
+[stderr]
+
+Azure: VM m3-app (Standard_E2bds_v5) created from m3-app-osdisk in 55s
+Azure: m3-app (10.30.1.5) app check from pve01 (same VNet) =callops-app-ok (123s after create)
+Azure: test VM and disk deleted
+--- result ---
+window 195s. Tear down the import bucket/role: bash scripts/m3_migrate.sh down

@@ -234,14 +234,20 @@ resource "aws_autoscaling_group" "app" {
   health_check_grace_period = 300   # time for user_data to build the container
 
   launch_template {
-    id      = aws_launch_template.app.id
-    version = "$Latest"
+    id = aws_launch_template.app.id
+    # a concrete version (not "$Latest") so a launch template change also changes the ASG, which is
+    # what makes Terraform start the instance refresh below
+    version = aws_launch_template.app.latest_version
   }
 
   instance_refresh {
     strategy = "Rolling"
+    # M2 hardware refresh: launch-before-terminate (capacity never drops below 2) and wait out the
+    # ~5 min user_data build before an instance counts as healthy, so a refresh drops no requests
     preferences {
-      min_healthy_percentage = 50
+      min_healthy_percentage = 100
+      max_healthy_percentage = 200
+      instance_warmup        = 420
     }
   }
 
