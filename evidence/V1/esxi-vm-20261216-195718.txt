@@ -1,0 +1,19 @@
+Enable succeeded: 
+[stdout]
+=== V1 ESXi VM from golden image (2026-12-17T00:57:44+00:00) ===
+pve01 kvm_intel nested=Y
+   HV Support: 3
+VM m1-app id=1 on ESXi, disk cloned from golden/deb13-golden.vmdk
+   msg = "Disconnected from virtual machine."
+}
+VM (VLAN 10, 192.168.110.70) answers ping: no (303s)
+app check: none
+Create Snapshot:
+after change (NIC disconnected), ping: no
+--Snapshot State       : powered off
+after revert to pre-change (memory snapshot), ping: no (152s)
+--Snapshot Name        : pre-change
+--Snapshot Created On  : 12/17/2026 1:2:59
+
+[stderr]
+

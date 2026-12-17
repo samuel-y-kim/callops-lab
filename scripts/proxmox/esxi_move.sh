@@ -10,7 +10,10 @@ esx() { timeout 300 sshpass -e ssh -o ServerAliveInterval=5 -o ServerAliveCountM
 check() { curl -s -m 5 http://$VMIP:8080/ || echo none; }
 T0=$(date +%s)
 echo "=== M1 ESXi -> Proxmox move ($(date -Is)) ==="
-if qm status $ID >/dev/null 2>&1; then echo "VM $ID already exists (moved earlier)"; else
+if qm status $ID >/dev/null 2>&1; then echo "VM $ID already exists (moved earlier)"
+  qm config $ID | grep -q '^boot: order=scsi0' || { qm set $ID --boot order=scsi0 >/dev/null; qm stop $ID >/dev/null 2>&1; }
+  qm status $ID | grep -q running || qm start $ID
+else
   VID=$(esx 'vim-cmd vmsvc/getallvms' | awk -v n=$VMN '$2==n{print $1}')
   [ -n "$VID" ] || { echo "FAIL: $VMN not on ESXi (run: bash scripts/esxi_up.sh vm)"; exit 1; }
   echo "before (ESXi vmid $VID): app check = $(check)"
@@ -23,7 +26,8 @@ if qm status $ID >/dev/null 2>&1; then echo "VM $ID already exists (moved earlie
     --net0 virtio,bridge=vmbr1,tag=10 --serial0 socket >/dev/null
   qm disk import $ID $DS/$VMN/$VMN.vmdk tank --format raw 2>&1 | tail -1
   cp $DS/$VMN/seed.iso /var/lib/vz/template/iso/m1-seed.iso   # same NoCloud seed: same instance-id, no re-init
-  qm set $ID --scsi0 tank:vm-$ID-disk-0 --ide2 local:iso/m1-seed.iso,media=cdrom --boot order=scsi0 >/dev/null
+  qm set $ID --scsi0 tank:vm-$ID-disk-0 --ide2 local:iso/m1-seed.iso,media=cdrom >/dev/null
+  qm set $ID --boot order=scsi0 >/dev/null   # separate call: in one call with --scsi0 the boot order was not applied (net0;ide2)
   qm start $ID
 fi
 T1=$(date +%s); up=no

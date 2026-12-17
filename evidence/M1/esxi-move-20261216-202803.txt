@@ -1,0 +1,12 @@
+Enable succeeded: 
+[stdout]
+=== M1 ESXi -> Proxmox move (2026-12-17T01:28:19+00:00) ===
+VM 501 already exists (moved earlier)
+after (Proxmox VM 501, virtio NIC on vmbr1 VLAN 10): app check = callops-app-ok (ok: yes, 15s after start)
+total move window: 22s
+name: m1-app
+net0: virtio=BC:24:11:1C:6D:B7,bridge=vmbr1,tag=10
+scsi0: tank:vm-501-disk-0,size=3G
+
+[stderr]
+

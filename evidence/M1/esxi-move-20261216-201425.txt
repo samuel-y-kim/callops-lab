@@ -1,0 +1,14 @@
+Enable succeeded: 
+[stdout]
+=== M1 ESXi -> Proxmox move (2026-12-17T01:14:47+00:00) ===
+before (ESXi vmid 1): app check = none
+ESXi: shut down + unregistered after 8s
+unused0: successfully imported disk 'tank:vm-501-disk-0'
+after (Proxmox VM 501, virtio NIC on vmbr1 VLAN 10): app check = none (ok: no, 464s after start)
+total move window: 482s
+name: m1-app
+net0: virtio=BC:24:11:1C:6D:B7,bridge=vmbr1,tag=10
+scsi0: tank:vm-501-disk-0,size=3G
+
+[stderr]
+

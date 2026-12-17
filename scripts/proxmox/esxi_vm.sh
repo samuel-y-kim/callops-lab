@@ -21,7 +21,7 @@ esx 'esxcli hardware cpu global get | grep -i "HV Support"'
 mkdir -p $DS/golden $DS/$VMN
 if [ ! -s $DS/golden/deb13-golden-flat.vmdk ]; then
   qemu-img convert -O vmdk -o subformat=monolithicSparse,adapter_type=lsilogic "$IMG" $DS/golden/deb13-src.vmdk
-  esx "vmkfstools -i /vmfs/volumes/pve-nfs/golden/deb13-src.vmdk /vmfs/volumes/pve-nfs/golden/deb13-golden.vmdk -d thin" | tail -1
+  esx "vmkfstools -i /vmfs/volumes/pve-nfs/golden/deb13-src.vmdk /vmfs/volumes/pve-nfs/golden/deb13-golden.vmdk -d thin" | tr '\r' '\n' | tail -1
   rm -f $DS/golden/deb13-src.vmdk
 fi
 
@@ -61,8 +61,7 @@ EOF
 fi
 
 # 3. clone from the golden disk and register the VM (VLAN10-App port group)
-if ! esx 'vim-cmd vmsvc/getallvms' | grep -q " $VMN "; then
-  [ -s $DS/$VMN/$VMN-flat.vmdk ] || esx "vmkfstools -i /vmfs/volumes/pve-nfs/golden/deb13-golden.vmdk /vmfs/volumes/pve-nfs/$VMN/$VMN.vmdk -d thin" | tail -1
+writevmx() { # a hand-written VMX needs PCI/PCIe bridges, or power-on fails with "No PCIe slot available for SCSI0"
   cat > $DS/$VMN/$VMN.vmx <<EOF
 .encoding = "UTF-8"
 config.version = "8"
@@ -83,12 +82,31 @@ ethernet0.present = "TRUE"
 ethernet0.virtualDev = "vmxnet3"
 ethernet0.networkName = "VLAN10-App"
 ethernet0.addressType = "generated"
+pciBridge0.present = "TRUE"
+pciBridge4.present = "TRUE"
+pciBridge4.virtualDev = "pcieRootPort"
+pciBridge4.functions = "8"
+pciBridge5.present = "TRUE"
+pciBridge5.virtualDev = "pcieRootPort"
+pciBridge5.functions = "8"
+pciBridge6.present = "TRUE"
+pciBridge6.virtualDev = "pcieRootPort"
+pciBridge6.functions = "8"
+pciBridge7.present = "TRUE"
+pciBridge7.virtualDev = "pcieRootPort"
+pciBridge7.functions = "8"
 EOF
-  esx "vim-cmd solo/registervm /vmfs/volumes/pve-nfs/$VMN/$VMN.vmx" >/dev/null
-fi
+}
 VID=$(esx 'vim-cmd vmsvc/getallvms' | awk -v n=$VMN '$2==n{print $1}')
+if [ -z "$VID" ]; then
+  [ -s $DS/$VMN/$VMN-flat.vmdk ] || esx "vmkfstools -i /vmfs/volumes/pve-nfs/golden/deb13-golden.vmdk /vmfs/volumes/pve-nfs/$VMN/$VMN.vmdk -d thin" | tr '\r' '\n' | tail -1
+  writevmx; esx "vim-cmd solo/registervm /vmfs/volumes/pve-nfs/$VMN/$VMN.vmx" >/dev/null
+  VID=$(esx 'vim-cmd vmsvc/getallvms' | awk -v n=$VMN '$2==n{print $1}')
+elif esx "vim-cmd vmsvc/power.getstate $VID" | grep -q 'Powered off'; then   # refresh the config of a stopped VM
+  esx "vim-cmd vmsvc/snapshot.removeall $VID" >/dev/null; writevmx; esx "vim-cmd vmsvc/reload $VID" >/dev/null
+fi
 echo "VM $VMN id=$VID on ESXi, disk cloned from golden/deb13-golden.vmdk"
-esx "vim-cmd vmsvc/power.getstate $VID" | grep -q 'Powered on' || esx "vim-cmd vmsvc/power.on $VID" | tail -1
+esx "vim-cmd vmsvc/power.getstate $VID" | grep -q 'Powered on' || esx "vim-cmd vmsvc/power.on $VID" | tail -2
 echo "VM (VLAN 10, $VMIP) answers ping: $(waitping $VMIP 120)"
 echo "app check: $(curl -s -m 5 http://$VMIP:8080/ || echo none)"
 
