@@ -1,0 +1,208 @@
+config system global
+    set hostname "callops-fgt-dc"
+    set admintimeout 30
+end
+config system admin
+    edit "callops-cli"
+        set accprofile "super_admin"
+        set vdom "root"
+        set ssh-public-key1 "${ssh_key}"
+        set trusthost1 ${admin_ip} 255.255.255.255
+        set password "${pw}"
+    next
+end
+config system interface
+    edit "port1"
+        set alias "untrust"
+        set mode static
+        set ip 10.30.6.4 255.255.255.0
+        set allowaccess ping https
+    next
+    edit "port2"
+        set alias "dc-trust"
+        set mode static
+        set ip 10.30.5.4 255.255.255.0
+        set allowaccess ping
+    next
+end
+config router static
+    edit 1
+        set gateway 10.30.6.1
+        set device "port1"
+    next
+end
+config vpn ipsec phase1-interface
+    edit "aws-t1"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set nattraversal enable
+        set dpd on-idle
+        set remote-gw ${aws_t1_ip}
+        set psksecret ${aws_t1_psk}
+    next
+    edit "aws-t2"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set nattraversal enable
+        set dpd on-idle
+        set remote-gw ${aws_t2_ip}
+        set psksecret ${aws_t2_psk}
+    next
+    edit "pa-azure"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set nattraversal enable
+        set dpd on-idle
+        set remote-gw ${pa_ip}
+        set psksecret ${pa_psk}
+    next
+end
+config vpn ipsec phase2-interface
+    edit "aws-t1"
+        set phase1name "aws-t1"
+        set proposal aes256-sha256
+        set dhgrp 14
+        set auto-negotiate enable
+    next
+    edit "aws-t2"
+        set phase1name "aws-t2"
+        set proposal aes256-sha256
+        set dhgrp 14
+        set auto-negotiate enable
+    next
+    edit "pa-azure"
+        set phase1name "pa-azure"
+        set proposal aes256-sha256
+        set dhgrp 14
+        set pfs enable
+        set auto-negotiate enable
+    next
+end
+config system interface
+    edit "aws-t1"
+        set ip 169.254.22.2 255.255.255.255
+        set remote-ip 169.254.22.1 255.255.255.252
+        set allowaccess ping
+    next
+    edit "aws-t2"
+        set ip 169.254.22.6 255.255.255.255
+        set remote-ip 169.254.22.5 255.255.255.252
+        set allowaccess ping
+    next
+    edit "pa-azure"
+        set ip 169.254.30.1 255.255.255.255
+        set remote-ip 169.254.30.2 255.255.255.252
+        set allowaccess ping
+    next
+end
+config system zone
+    edit "dc"
+        set interface "port2"
+    next
+    edit "aws"
+        set interface "aws-t1" "aws-t2"
+    next
+    edit "azure"
+        set interface "pa-azure"
+    next
+end
+config router bgp
+    set as 65010
+    set router-id 10.30.5.4
+    set ebgp-multipath enable
+    config neighbor
+        edit "169.254.22.1"
+            set remote-as 64512
+        next
+        edit "169.254.22.5"
+            set remote-as 64512
+        next
+        edit "169.254.30.2"
+            set remote-as 65020
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.30.5.0 255.255.255.0
+        next
+    end
+end
+config firewall address
+    edit "dc-subnet"
+        set subnet 10.30.5.0 255.255.255.0
+    next
+    edit "aws-vpc"
+        set subnet 10.20.0.0 255.255.0.0
+    next
+    edit "azure-app"
+        set subnet 10.30.1.0 255.255.255.0
+    next
+end
+config firewall service custom
+    edit "callops-app-8000"
+        set tcp-portrange 8000
+    next
+    edit "callops-test-8081"
+        set tcp-portrange 8081
+    next
+end
+config firewall service group
+    edit "callops-allowed"
+        set member "PING" "callops-app-8000" "callops-test-8081"
+    next
+end
+config firewall policy
+    edit 10
+        set name "dc-to-aws"
+        set srcintf "dc"
+        set dstintf "aws"
+        set srcaddr "dc-subnet"
+        set dstaddr "aws-vpc"
+        set action accept
+        set schedule "always"
+        set service "callops-allowed"
+        set utm-status enable
+        set av-profile "default"
+        set ips-sensor "default"
+        set ssl-ssh-profile "certificate-inspection"
+        set logtraffic all
+    next
+    edit 20
+        set name "dc-to-azure-app"
+        set srcintf "dc"
+        set dstintf "azure"
+        set srcaddr "dc-subnet"
+        set dstaddr "azure-app"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+        set comments "Palo Alto enforces App-ID + threat prevention for this path"
+    next
+    edit 90
+        set name "deny-log-all"
+        set srcintf "dc" "aws" "azure"
+        set dstintf "dc" "aws" "azure"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end
+config log setting
+    set fwpolicy-implicit-log enable
+end
