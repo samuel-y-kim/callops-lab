@@ -21,15 +21,15 @@ Lab layout this matrix assumes:
 |---|---|---|---|---|---|
 | R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | Whole lab built from a written implementation plan; I act as deployment lead | Plan → build → test → sign-off record for each phase **2026-12-17:** sign-off log `docs/pmo/phase-signoff.md`: plan (D1) → build (git) → test (evidence index, K6) per phase; phases 1, 2, 3, 4, 6 proposed "signed off with exceptions" (open rows depend on phase 7), waiting for Sam's tick; 5, 7, 8, 9, 10 open. | All | 🔵 |
 | R2 | Compute, storage, networking, cloud | See S1–S5, N1–N8, C1–C4 | Per-row tests below | All | 🔵 |
-| R3 | VMware, Proxmox, Hyper-V | See V1–V3 | Per-row tests (V3 ✅, V2 ✅, V1 🔵) | 5 | 🔵 |
+| R3 | VMware, Proxmox, Hyper-V | See V1–V3 | Per-row tests (V3 ✅, V2 ✅, V1 ✅ with accepted exception R23) **2026-12-17:** all sub-rows met. | 5 | ✅ |
 | R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 1–2, 7 | 🔵 |
 | R5 | NGFW, VPNs, segmentation, Zero Trust | See F1–F4, Z1–Z4 | Per-row tests (Z2 ✅, Z4 ✅) | 7 | 🔵 |
 | R6 | HA, backup, DR, business continuity | See H1–H5 | Per-row tests | 3 | ✅ |
-| R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests (M2 ✅, M3 ✅, M4 ✅, M1 🔵, M5 ⬜) | 8 | 🔵 |
+| R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests (M1 ✅ (R23), M2 ✅, M3 ✅, M4 ✅, M5 ✅) **2026-12-17:** all sub-rows met; M5 full teardown + rebuild from code passed. | 8 | ✅ |
 | R8 | Hardening, vulnerability remediation, security validation, compliance | See K1–K6 | Per-row tests (K1 ✅, K5 ✅) | 4 | 🔵 |
 | R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | 8–9 | 🔵 |
 | R10 | Work with SE, Security, PMO, customers, Global Ops | See P1–P4 | Per-row tests | 9 | 🔵 |
-| R11 | Automation & standardization | See A1–A5 | Per-row tests | 1, 4, 9 | 🔵 |
+| R11 | Automation & standardization | See A1–A5 | Per-row tests **2026-12-17:** A1–A5 all met; proven end to end by M5 (whole lab rebuilt from code). | 1, 4, 9 | ✅ |
 
 ## B. Virtualization & servers
 

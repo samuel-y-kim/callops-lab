@@ -14,15 +14,15 @@ echo "options zfs zfs_arc_max=4294967296" > /etc/modprobe.d/zfs-arc.conf
 # point-to-point fabric links + host-facing ports: one isolated Linux bridge each
 add_br() { ip link show "$1" >/dev/null 2>&1 || { ip link add "$1" type bridge; ip link set "$1" mtu 9216 up; }
   grep -q "^auto $1\$" /etc/network/interfaces.d/nexus 2>/dev/null || printf 'auto %s\niface %s inet manual\n    bridge-ports none\n    bridge-stp off\n    bridge-fd 0\n    mtu 9216\n\n' "$1" "$1" >> /etc/network/interfaces.d/nexus; }
-for b in nxs1l1 nxs1l2 nxs2l1 nxs2l2 nxh1 nxh2 nxh3; do add_br $b; done
+for b in nxs1l1 nxs1l2 nxs2l1 nxs2l2 nxh1 nxh2 nxh3 nxedge; do add_br $b; done
 
 W=/root/nexus; mkdir -p $W; echo "$CFG_B64" | base64 -d | tar -xz -C $W
-# id name eth1/1 eth1/2 eth1/3 eth1/4
-NODES="201 spine1 nxs1l1 nxs1l2 - -
-202 spine2 nxs2l1 nxs2l2 - -
-211 leaf1 nxs1l1 nxs2l1 nxh1 -
-212 leaf2 nxs1l2 nxs2l2 nxh2 nxh3"
-while read -r id name e1 e2 e3 e4; do
+# id name eth1/1 eth1/2 eth1/3 eth1/4 eth1/5 (leaf2 eth1/5 = border link to edge1, scripts/edge_up.sh)
+NODES="201 spine1 nxs1l1 nxs1l2 - - -
+202 spine2 nxs2l1 nxs2l2 - - -
+211 leaf1 nxs1l1 nxs2l1 nxh1 - -
+212 leaf2 nxs1l2 nxs2l2 nxh2 nxh3 nxedge"
+while read -r id name e1 e2 e3 e4 e5; do
   python3 - "$W/configs/$name.cfg" "$W/$name/nxos_config.txt" <<'PY'
 import os,sys; os.makedirs(os.path.dirname(sys.argv[2]),exist_ok=True)
 open(sys.argv[2],'w').write(open(sys.argv[1]).read().replace('__ADMIN_PW__',os.environ['NXPW']))
@@ -34,7 +34,7 @@ PY
       --net0 e1000,bridge=vmbr1,tag=20 >/dev/null
     qm set $id --sata0 tank:0,import-from=$IMG >/dev/null
     qm set $id --ide2 local:iso/nx-$name.iso,media=cdrom --boot order=sata0 >/dev/null
-    n=1; for br in $e1 $e2 $e3 $e4; do [ "$br" != - ] && qm set $id --net$n e1000,bridge=$br >/dev/null; n=$((n+1)); done
+    n=1; for br in $e1 $e2 $e3 $e4 $e5; do [ "$br" != - ] && qm set $id --net$n e1000,bridge=$br >/dev/null; n=$((n+1)); done
   fi
   # enforce disk boot on every run: 201/202/211 were found with boot order=net0;ide2 (2026-12-16 17:20),
   # so OVMF never reached NX-OS and they sat at "loader >"; restart any that were running with the wrong order
