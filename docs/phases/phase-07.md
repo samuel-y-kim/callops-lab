@@ -1,6 +1,6 @@
 # Phase 7: Firewalls & Zero Trust
 
-Generated 2026-12-17 from `docs/requirements-matrix.md`. **16 requirement rows: 2 met, 7 partial, 0 built but untested, 7 not started.**
+Generated 2026-12-17 from `docs/requirements-matrix.md`. **16 requirement rows: 3 met, 6 partial, 0 built but untested, 7 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Generated 2026-12-17 from `docs/requirements-matrix.md`. **16 requirement rows: 
 | Z2 | IAM | Least-privilege IAM role; Entra ID RBAC; MFA on admin accounts | IAM policy review; MFA enforced screenshot. **Azure OpenAI keyless PASS 2026-12-16:** API keys disabled, access by RBAC only (VM managed identity + operator), AI call succeeded with no key (`evidence/K/ai-keyless-20261216-0714.txt`). **MFA PASS 2026-12-16:** MFA enabled 09:33 on the AWS root and Microsoft admin accounts; AWS Config rule `callops-root-account-mfa-enabled` NON_COMPLIANT at 08:58 → COMPLIANT at 10:15 (`evidence/K/compliance-20261216-085853.txt` → `compliance-20261216-101521.txt`) | ✅ Met |
 | Z3 | Segmentation | SG/NSG + VLAN + firewall zones | Covered by F3 + SG/NSG tests | 🔵 Partial |
 | K2 | Security validation | Post-change validation checklist + external nmap + firewall rule tests | Signed checklist per change **2026-12-16 external nmap (TCP 1–10000) of AWS callops-app 32.198.33.19:** 9,999 ports filtered, only 8000/tcp open; its SG sg-04e3d23a47be4cb43 allows 8000 only from the admin /32; no SSH/RDP exposed (`evidence/K2/nmap-20261216-1337*.txt`). **Azure callops-vm 52.188.149.200 (13:57):** 1,029 ports scanned, only 8000/tcp open; NSG rule allow-app-from-my-ip = 8000 from admin /32 (`evidence/K2/nmap-azure-20261216-1357*.txt`). Open item: DCHOST01 NSG allows RDP 3389 from admin /32 (onprem/main.tf). | 🔵 Partial |
-| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete **2026-12-16:** `docs/evidence-index.md` maps every met/partial row to its files: 13 of 21 met rows have runtime evidence, 8 are backed by repo deliverables only; 0 broken links. | 🔵 Partial |
+| K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete **2026-12-16:** `docs/evidence-index.md` maps every met/partial row to its files: 13 of 21 met rows have runtime evidence, 8 are backed by repo deliverables only; 0 broken links. **PASS 2026-12-17:** re-generated (`scripts/evidence_index.py`): all 38 met rows indexed, 27 with a runtime evidence file in `evidence/<ID>/`, 11 backed by repo deliverables (plans, templates, docs); all 101 evidence paths cited in the matrix and index exist (0 broken). | ✅ Met |
 | P3 | SE & Security handoffs | Design review checklist, security sign-off form | Filled for C4 / F1–F2. **2026-12-16:** design-review checklist + security sign-off form written (`docs/templates/`); filled when C4 / F1–F2 are built in phase 7 | 🔵 Partial |
 
 ## Cross-cutting rows (apply to every phase)

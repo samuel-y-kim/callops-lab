@@ -1,8 +1,8 @@
 # Evidence index (K6)
 
-Every met (✅) and partial (🔵) requirement with the evidence files behind it. Generated 2026-12-16 from `docs/requirements-matrix.md` and `evidence/`.
+Every met (✅) and partial (🔵) requirement with the evidence files behind it. Generated 2026-12-17 from `docs/requirements-matrix.md` and `evidence/` by `scripts/evidence_index.py`. Do not edit by hand.
 
-Met rows: 21. With a runtime evidence file: 13. Backed by repo deliverables only (code/docs/config in git): 8 (R6, S4, C1, C2, H4, K5, A4, P2).
+Met rows: 41. With a runtime evidence file: 29. Backed by repo deliverables only (code/docs/config in git): 12 (R6, S4, C1, C2, H4, K5, K6, D1, A4, P1, P2, P4).
 
 | Row | Requirement | Status | Evidence |
 |---|---|---|---|
@@ -12,24 +12,30 @@ Met rows: 21. With a runtime evidence file: 13. Backed by repo deliverables only
 | R4 | AWS, Azure, hybrid connectivity | 🔵 | repo deliverable |
 | R5 | NGFW, VPNs, segmentation, Zero Trust | 🔵 | repo deliverable |
 | R6 | HA, backup, DR, business continuity | ✅ | repo deliverable |
+| R7 | DC migrations, hardware refresh, cloud migrations, cutovers | 🔵 | repo deliverable |
 | R8 | Hardening, vulnerability remediation, security validation, compliance | 🔵 | repo deliverable |
 | R9 | Implementation plans, MOPs, rollback, documentation | 🔵 | repo deliverable |
 | R10 | Work with SE, Security, PMO, customers, Global Ops | 🔵 | repo deliverable |
 | R11 | Automation & standardization | 🔵 | repo deliverable |
-| V2 | Proxmox | 🔵 | `evidence/V2/proxmox-20261216-095336.txt`<br>`evidence/V2/proxmox-20261216-103108.txt`<br>`evidence/V2/proxmox-20261216-132905.txt`<br>`evidence/V2/proxmox-20261216-133849.txt` |
+| V1 | VMware | 🔵 | `evidence/V1/esxi-build-20261216-152528.txt`<br>`evidence/V1/esxi-build-20261216-152650.txt`<br>`evidence/V1/esxi-build-20261216-161030.txt`<br>`evidence/V1/esxi-build-20261216-165729.txt`<br>`evidence/V1/esxi-build-20261216-170343.txt`<br>`evidence/V1/esxi-build-20261216-173415.txt`<br>`evidence/V1/esxi-build-20261216-194029.txt`<br>`evidence/V1/esxi-check-20261216-172122.txt`<br>`evidence/V1/esxi-check-20261216-174510.txt`<br>`evidence/V1/esxi-check-20261216-182547.txt`<br>`evidence/V1/esxi-vm-20261216-194429.txt`<br>`evidence/V1/esxi-vm-20261216-195718.txt`<br>`evidence/V1/stage-images-20261216-092303.txt`<br>`evidence/V1/stage-images-20261216-103550.txt` |
+| V2 | Proxmox | ✅ | `evidence/V2/proxmox-20261216-095336.txt`<br>`evidence/V2/proxmox-20261216-103108.txt`<br>`evidence/V2/proxmox-20261216-132905.txt`<br>`evidence/V2/proxmox-20261216-133849.txt`<br>`evidence/V2/proxmox-20261216-134635.txt`<br>`evidence/V2/proxmox-20261216-135939.txt`<br>`evidence/V2/proxmox-20261216-151108.txt`<br>`evidence/V2/proxmox-20261216-165524.txt`<br>`evidence/V2/proxmox-20261216-170048.txt`<br>`evidence/V2/proxmox-20261216-182417.txt` |
 | V3 | Hyper-V | ✅ | `evidence/V3/hyperv-vm-20261216-081219.txt`<br>`evidence/V3/member-verify-20261216-082615.txt` |
 | S1 | Windows servers | ✅ | `evidence/S1/ad-net-dhcp-gpo-20261216-081050.txt`<br>`evidence/V3/member-verify-20261216-082615.txt` |
 | S2 | Linux servers | ✅ | `evidence/A2/ansible-cis-20261216-080510.txt` |
-| S3 | Storage | 🔵 | repo deliverable |
+| S3 | Storage | ✅ | `evidence/S3/azdisk-restore-20261216-135212.txt`<br>`evidence/S3/ebs-restore-20261216-134434.txt`<br>`evidence/V1/esxi-check-20261216-174510.txt` |
 | S4 | Compute | ✅ | repo deliverable |
 | C1 | AWS | ✅ | repo deliverable |
 | C2 | Azure | ✅ | repo deliverable |
 | C3 | Hybrid: cloud ↔ cloud | ✅ | `evidence/C3/vpn-verify-20261215-0906.txt` |
-| C5 | Cloud networking | 🔵 | repo deliverable |
-| N3 | BGP | 🔵 | repo deliverable |
+| C5 | Cloud networking | 🔵 | `evidence/C5/nat-test-20261217-092834.txt`<br>`evidence/C5/routes-20261216-134003.txt` |
+| N1 | Cisco Nexus | ✅ | `evidence/N1/nexus-build-20261216-151815.txt`<br>`evidence/N1/nexus-build-20261216-160955.txt`<br>`evidence/N1/nexus-build-20261216-165653.txt`<br>`evidence/N1/nexus-build-20261216-170234.txt`<br>`evidence/N1/nexus-build-20261216-172324.txt`<br>`evidence/N1/nexus-build-20261216-172616.txt`<br>`evidence/N1/nexus-check-20261216-152407.txt`<br>`evidence/N1/nexus-check-20261216-153511.txt`<br>`evidence/N1/nexus-check-20261216-172015.txt`<br>`evidence/N1/nexus-check-20261216-174404.txt`<br>`evidence/N1/nexus-check-20261216-182634.txt`<br>`evidence/N1/nexus-hostping-20261216-224406.txt`<br>`evidence/N1/nexus-summary-20261216-174619.txt`<br>`evidence/N1/nexus-summary-20261216-182822.txt` |
+| N2 | OSPF | ✅ | `evidence/N1/nexus-summary-20261216-174619.txt` |
+| N3 | BGP | 🔵 | `evidence/N1/nexus-summary-20261216-174619.txt` |
+| N4 | VLANs | ✅ | `evidence/N1/nexus-check-20261216-174404.txt` |
+| N5 | VXLAN / EVPN | ✅ | `evidence/N1/nexus-check-20261216-174404.txt`<br>`evidence/N1/nexus-hostping-20261216-224406.txt` |
 | N6 | Load balancing | ✅ | `evidence/N6/azure-lb-crash-20261216-011209-run1.txt`<br>`evidence/N6/azure-lb-crash-20261216-011253-run2-INVALID.txt`<br>`evidence/N6/azure-lb-crash-20261216-011850.txt` |
 | F4 | VPNs | 🔵 | repo deliverable |
-| Z1 | Zero Trust | 🔵 | repo deliverable |
+| Z1 | Zero Trust | ✅ | `evidence/K2/nmap-20261216-133705.txt`<br>`evidence/K2/nmap-20261216-133721.txt`<br>`evidence/K2/nmap-azure-20261216-135706.txt`<br>`evidence/K2/nmap-dchost-20261216-142121.txt` |
 | Z2 | IAM | ✅ | `evidence/K/ai-keyless-20261216-0714.txt`<br>`evidence/K/compliance-20261216-085853.txt` |
 | Z3 | Segmentation | 🔵 | repo deliverable |
 | Z4 | Hardening | ✅ | `evidence/Z4/linux-lynis-20261216-092653.txt`<br>`evidence/Z4/windows-cis-20261216-085812.txt`<br>`evidence/Z4/windows-pwpolicy-20261216-101805.txt` |
@@ -39,18 +45,25 @@ Met rows: 21. With a runtime evidence file: 13. Backed by repo deliverables only
 | H4 | Business continuity | ✅ | repo deliverable |
 | H5 | Monitoring | ✅ | `evidence/H3/crosscloud-failover-20261216-062317.txt` |
 | K1 | Vulnerability remediation | ✅ | `evidence/K/checkov-20261216-083218.txt`<br>`evidence/K/os-patch-scan-20261216-084229.txt` |
-| K3 | NIST | 🔵 | `evidence/K/compliance-20261216-085853.txt`<br>`evidence/K/compliance-20261216-132654.txt` |
-| K4 | ISO 27001 | 🔵 | repo deliverable |
+| K2 | Security validation | 🔵 | `evidence/K2/nmap-20261216-133705.txt`<br>`evidence/K2/nmap-20261216-133721.txt`<br>`evidence/K2/nmap-azure-20261216-135706.txt`<br>`evidence/K2/nmap-dchost-20261216-142121.txt` |
+| K3 | NIST | ✅ | `evidence/K/compliance-20261216-085853.txt`<br>`evidence/K/compliance-20261216-132654.txt`<br>`evidence/K/compliance-20261216-150717.txt`<br>`evidence/K/compliance-20261217-095333.txt` |
+| K4 | ISO 27001 | ✅ | `evidence/K/compliance-20261216-150717.txt` |
 | K5 | SOC 2 | ✅ | repo deliverable |
-| D1 | Implementation plans | 🔵 | repo deliverable |
-| D2 | MOPs | 🔵 | repo deliverable |
-| D3 | Rollback | 🔵 | `evidence/D3/rollback-drill-20261216-081654.txt` |
+| K6 | Compliance evidence | ✅ | repo deliverable |
+| M1 | DC migration | 🔵 | `evidence/M1/esxi-move-20261216-201425.txt`<br>`evidence/M1/esxi-move-20261216-202803.txt` |
+| M2 | Hardware refresh | ✅ | `evidence/M2/hw-refresh-20261216-204157.txt` |
+| M3 | Cloud migration | ✅ | `evidence/M3/m3-migrate-20261216-210717.txt`<br>`evidence/M3/m3-migrate-20261216-221353.txt` |
+| M4 | Cutovers | ✅ | `evidence/M4/bluegreen-20261216-143133.txt`<br>`evidence/M4/bluegreen-20261216-151042.txt` |
+| D1 | Implementation plans | ✅ | repo deliverable |
+| D2 | MOPs | 🔵 | `evidence/M4/bluegreen-20261216-151042.txt` |
+| D3 | Rollback | ✅ | `evidence/D3/rollback-drill-20261216-081654.txt`<br>`evidence/M4/bluegreen-20261216-151042.txt` |
 | D4 | Documentation | 🔵 | repo deliverable |
-| A1 | Terraform | 🔵 | repo deliverable |
+| A1 | Terraform | ✅ | `evidence/A1/modules-remote-state-20261217-095621.txt` |
 | A2 | Ansible | ✅ | `evidence/A2/ansible-cis-20261216-080510.txt`<br>`evidence/A2/ansible-deploy-20261216-081055.txt` |
+| A3 | PowerShell | ✅ | `evidence/A3/psscriptanalyzer-20261216-135953.txt` |
 | A4 | Python | ✅ | repo deliverable |
-| A5 | Standardization / IaC | 🔵 | repo deliverable |
-| P1 | Customer communication | 🔵 | repo deliverable |
+| A5 | Standardization / IaC | ✅ | `evidence/A5/tag-audit-20261216-140049.txt`<br>`evidence/A5/tag-audit-20261217-092719.txt` |
+| P1 | Customer communication | ✅ | repo deliverable |
 | P2 | PMO | ✅ | repo deliverable |
 | P3 | SE & Security handoffs | 🔵 | repo deliverable |
-| P4 | Global Ops | 🔵 | repo deliverable |
+| P4 | Global Ops | ✅ | repo deliverable |

@@ -5,7 +5,16 @@
 #   the route tables and destroys this stack again (a NAT gateway costs ~$32/month if left running).
 
 terraform {
-  required_version = ">= 1.5"
+  required_version = ">= 1.10" # S3 backend native locking (use_lockfile)
+  # Remote state (A1): S3 bucket from terraform/state-backend, versioned + encrypted, locked by a
+  # lock object next to the state (no DynamoDB table needed since Terraform 1.10).
+  backend "s3" {
+    bucket       = "callops-tfstate-774683226011"
+    key          = "natdemo/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -26,18 +35,8 @@ variable "region" {
   default = "us-east-1"
 }
 
-data "aws_vpc" "main" {
-  tags = { Name = "callops-vpc" }
-}
-
-data "aws_subnet" "public" {
-  vpc_id = data.aws_vpc.main.id
-  tags   = { Name = "callops-public" }
-}
-
-data "aws_subnet" "private" {
-  vpc_id = data.aws_vpc.main.id
-  tags   = { Name = "callops-private" }
+module "net" {
+  source = "../modules/lab-network"
 }
 
 data "aws_ssm_parameter" "al2023" {
@@ -52,12 +51,12 @@ resource "aws_eip" "nat" {
 
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
-  subnet_id     = data.aws_subnet.public.id
+  subnet_id     = module.net.public_subnet_id
   tags          = { Name = "callops-nat" }
 }
 
 resource "aws_route_table" "private" {
-  vpc_id = data.aws_vpc.main.id
+  vpc_id = module.net.vpc_id
   route {
     cidr_block     = "0.0.0.0/0"
     nat_gateway_id = aws_nat_gateway.main.id
@@ -66,14 +65,14 @@ resource "aws_route_table" "private" {
 }
 
 resource "aws_route_table_association" "private" {
-  subnet_id      = data.aws_subnet.private.id
+  subnet_id      = module.net.private_subnet_id
   route_table_id = aws_route_table.private.id
 }
 
 resource "aws_security_group" "private" {
   name        = "callops-private-test"
   description = "Private test host: no inbound, HTTPS out only (SSM + egress check)"
-  vpc_id      = data.aws_vpc.main.id
+  vpc_id      = module.net.vpc_id
 
   egress {
     description = "HTTPS out through the NAT gateway"
@@ -87,7 +86,7 @@ resource "aws_security_group" "private" {
 resource "aws_instance" "private" {
   ami                         = data.aws_ssm_parameter.al2023.value
   instance_type               = "t3.micro"
-  subnet_id                   = data.aws_subnet.private.id
+  subnet_id                   = module.net.private_subnet_id
   associate_public_ip_address = false
   vpc_security_group_ids      = [aws_security_group.private.id]
   iam_instance_profile        = "callops-ec2-profile" # SSM role from terraform/aws

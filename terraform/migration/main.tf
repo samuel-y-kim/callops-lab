@@ -32,13 +32,8 @@ variable "my_ip_cidr" {
 
 data "aws_caller_identity" "me" {}
 
-data "aws_vpc" "main" {
-  tags = { Name = "callops-vpc" }
-}
-
-data "aws_subnet" "public_a" {
-  vpc_id = data.aws_vpc.main.id
-  tags   = { Name = "callops-public" }
+module "net" {
+  source = "../modules/lab-network"
 }
 
 # ---------- staging bucket for the disk image ----------
@@ -150,7 +145,7 @@ resource "aws_security_group" "migrated" {
   #checkov:skip=CKV2_AWS_5:R20 attached by scripts/m3_migrate.sh to the instance launched from the imported AMI
   name        = "callops-migrated"
   description = "Migrated DC VM: app port 8080 from admin IP only"
-  vpc_id      = data.aws_vpc.main.id
+  vpc_id      = module.net.vpc_id
 
   ingress {
     description = "App check from admin IP"
@@ -178,5 +173,5 @@ output "sg_id" {
 }
 
 output "subnet_id" {
-  value = data.aws_subnet.public_a.id
+  value = module.net.public_subnet_id
 }
