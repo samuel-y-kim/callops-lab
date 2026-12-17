@@ -1,0 +1,211 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:#fff}
+text{font-family:'Segoe UI',Arial,sans-serif}
+.h1{font-size:56px;font-weight:700} .h2{font-size:27px} .lg{font-size:28px;font-weight:600}
+.pt{font-size:36px;font-weight:700} .bt{font-size:29px;font-weight:700;fill:#0f172a} .bs{font-size:21px;fill:#475569}
+.rl{font-size:25px;font-weight:600} .fl{font-size:25px;font-weight:700} .ll{font-size:26px;font-weight:700} .sl{font-size:22px;font-weight:600}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1800" viewBox="0 0 3200 1800">
+<rect width="3200" height="1800" fill="#fff"/>
+<text x="80" y="100" class="h1" fill="#134e4a">CallOps Lab: Hybrid Data Center &amp; Multi-Cloud Deployment</text>
+<text x="80" y="152" class="h2" fill="#475569">Hands-on lab mapped to the Senior Data Center &amp; Cloud Deployment Engineer skill set · github.com/samuel-y-kim/callops-lab · status Dec 17, 2026</text>
+<rect x="2200" y="70" width="54" height="36" rx="8" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<text x="2268" y="99" class="lg" fill="#16a34a">Built + tested</text>
+<rect x="2530" y="70" width="54" height="36" rx="8" fill="#fff" stroke="#d97706" stroke-width="5"/>
+<text x="2598" y="99" class="lg" fill="#d97706">Code ready, deploy pending</text>
+<rect x="2980" y="70" width="54" height="36" rx="8" fill="#fff" stroke="#64748b" stroke-width="5" stroke-dasharray="8 6"/>
+<text x="3048" y="99" class="lg" fill="#64748b">Planned</text>
+<rect x="80" y="190" width="1270" height="1250" rx="22" fill="#f0fdfa" stroke="#0f766e" stroke-width="4"/>
+<text x="116" y="252" class="pt" fill="#0f766e">Private data center (nested on Azure) · DC subnet 10.30.5.0/24</text>
+<line x1="280" y1="370" x2="280" y2="560" stroke="#16a34a" stroke-width="4"/>
+<line x1="280" y1="370" x2="660" y2="560" stroke="#16a34a" stroke-width="4"/>
+<line x1="660" y1="370" x2="280" y2="560" stroke="#16a34a" stroke-width="4"/>
+<line x1="660" y1="370" x2="660" y2="560" stroke="#16a34a" stroke-width="4"/>
+<line x1="820" y1="615" x2="900" y2="470" stroke="#64748b" stroke-width="4" stroke-dasharray="14 10"/>
+<rect x="120" y="260" width="320" height="110" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="414" cy="284" r="10" fill="#16a34a"/>
+<text x="142" y="306" class="bt">Spine-1</text>
+<text x="142" y="342" class="bs">Nexus 9300v · NX-OS 10.4(8)</text>
+<rect x="500" y="260" width="320" height="110" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="794" cy="284" r="10" fill="#16a34a"/>
+<text x="522" y="306" class="bt">Spine-2</text>
+<text x="522" y="342" class="bs">Nexus 9300v · NX-OS 10.4(8)</text>
+<rect x="120" y="560" width="320" height="110" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="414" cy="584" r="10" fill="#16a34a"/>
+<text x="142" y="606" class="bt">Leaf-1 · compute</text>
+<text x="142" y="642" class="bs">VTEP · hosts h1, h2</text>
+<rect x="500" y="560" width="320" height="110" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="794" cy="584" r="10" fill="#16a34a"/>
+<text x="522" y="606" class="bt">Leaf-2 · border</text>
+<text x="522" y="642" class="bs">VTEP · host h3</text>
+<rect x="900" y="380" width="410" height="140" rx="14" fill="#fff" stroke="#d97706" stroke-width="5"/>
+<circle cx="1284" cy="404" r="10" fill="#d97706"/>
+<text x="922" y="426" class="bt">FortiGate-VM (PAYG)</text>
+<text x="922" y="462" class="bs">DC edge NGFW · IPS · AV</text>
+<text x="922" y="490" class="bs">IPsec + BGP to AWS / Palo Alto</text>
+<text x="120" y="720" class="fl" fill="#0f766e">OSPF underlay · iBGP EVPN (spines = RR) · VXLAN VNI 10010 / 10020 · anycast GW</text>
+<rect x="120" y="750" width="370" height="120" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="464" cy="774" r="10" fill="#16a34a"/>
+<text x="142" y="796" class="bt">Proxmox VE 9</text>
+<text x="142" y="832" class="bs">pve01 · ZFS · VLAN bridge</text>
+<text x="142" y="860" class="bs">hosts the Nexus fabric + ESXi</text>
+<rect x="520" y="750" width="370" height="120" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="864" cy="774" r="10" fill="#16a34a"/>
+<text x="542" y="796" class="bt">VMware ESXi 8.0U3</text>
+<text x="542" y="832" class="bs">NFS datastore · port groups</text>
+<text x="542" y="860" class="bs">guest power-on: nesting (R23)</text>
+<rect x="920" y="750" width="390" height="120" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1284" cy="774" r="10" fill="#16a34a"/>
+<text x="942" y="796" class="bt">Hyper-V</text>
+<text x="942" y="832" class="bs">WS 2022 · AD callops.lab</text>
+<text x="942" y="860" class="bs">DNS · DHCP · 3 GPOs</text>
+<rect x="120" y="900" width="580" height="100" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="674" cy="924" r="10" fill="#16a34a"/>
+<text x="142" y="946" class="bt">VLAN 10 · App</text>
+<text x="142" y="982" class="bs">192.168.10.0/24 · DHCP · SRV01</text>
+<rect x="730" y="900" width="580" height="100" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1284" cy="924" r="10" fill="#16a34a"/>
+<text x="752" y="946" class="bt">VLAN 20 · Mgmt</text>
+<text x="752" y="982" class="bs">192.168.20.0/24 · DHCP</text>
+<rect x="120" y="1030" width="1190" height="100" rx="14" fill="#fff" stroke="#d97706" stroke-width="5"/>
+<circle cx="1284" cy="1054" r="10" fill="#d97706"/>
+<text x="142" y="1076" class="bt">Segmentation: zone deny-by-default on the NGFWs</text>
+<text x="142" y="1112" class="bs">only ping / app / test ports between DC, AWS and the Azure app</text>
+<rect x="120" y="1160" width="1190" height="110" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1284" cy="1184" r="10" fill="#16a34a"/>
+<text x="142" y="1206" class="bt">Migrations: ESXi → Proxmox, hardware refresh, VMDK/VHD → AWS + Azure</text>
+<text x="142" y="1242" class="bs">M1–M4 done with MOPs, rollback and before/after app checks</text>
+<rect x="120" y="1300" width="1190" height="110" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1284" cy="1324" r="10" fill="#16a34a"/>
+<text x="142" y="1346" class="bt">Full rebuild from code (M5): teardown 16 min · rebuild ~94 min</text>
+<text x="142" y="1382" class="bs">AWS, Azure, DC host + AD, pve01, Nexus fabric, ESXi · all checks green</text>
+<rect x="1440" y="190" width="1680" height="610" rx="22" fill="#fff7ed" stroke="#c2410c" stroke-width="4"/>
+<text x="1476" y="252" class="pt" fill="#c2410c">AWS · us-east-1 · VPC 10.20.0.0/16</text>
+<rect x="1480" y="300" width="360" height="140" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1814" cy="324" r="10" fill="#16a34a"/>
+<text x="1502" y="346" class="bt">VPN Gateway</text>
+<text x="1502" y="382" class="bs">ASN 64512</text>
+<text x="1502" y="410" class="bs">built per test, then removed</text>
+<rect x="1890" y="280" width="590" height="500" rx="12" fill="none" stroke="#c2410c" stroke-width="3" stroke-dasharray="8 7"/>
+<text x="1908" y="316" class="rl" fill="#c2410c">Public subnet 10.20.1.0/24</text>
+<rect x="2510" y="280" width="580" height="500" rx="12" fill="none" stroke="#c2410c" stroke-width="3" stroke-dasharray="8 7"/>
+<text x="2528" y="316" class="rl" fill="#c2410c">Private subnet 10.20.2.0/24</text>
+<rect x="1915" y="335" width="540" height="98" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2429" cy="359" r="10" fill="#16a34a"/>
+<text x="1937" y="381" class="bt">EC2 · CallOps API</text>
+<text x="1937" y="417" class="bs">t3.micro · IMDSv2 · user_data</text>
+<rect x="1915" y="445" width="540" height="98" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2429" cy="469" r="10" fill="#16a34a"/>
+<text x="1937" y="491" class="bt">Application Load Balancer</text>
+<text x="1937" y="527" class="bs">2 AZs · crash failover 13 s</text>
+<rect x="1915" y="555" width="540" height="98" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2429" cy="579" r="10" fill="#16a34a"/>
+<text x="1937" y="601" class="bt">IAM role + SSM</text>
+<text x="1937" y="637" class="bs">no SSH · SG admin /32 only</text>
+<rect x="1915" y="665" width="540" height="98" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2429" cy="689" r="10" fill="#16a34a"/>
+<text x="1937" y="711" class="bt">AWS Config</text>
+<text x="1937" y="747" class="bs">13 rules mapped to NIST 800-53</text>
+<rect x="2535" y="335" width="530" height="98" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3039" cy="359" r="10" fill="#16a34a"/>
+<text x="2557" y="381" class="bt">Auto Scaling Group</text>
+<text x="2557" y="417" class="bs">multi-AZ · self-healing</text>
+<rect x="2535" y="445" width="530" height="98" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3039" cy="469" r="10" fill="#16a34a"/>
+<text x="2557" y="491" class="bt">AWS Backup</text>
+<text x="2557" y="527" class="bs">daily · restore drill 42 s</text>
+<rect x="2535" y="555" width="530" height="98" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3039" cy="579" r="10" fill="#16a34a"/>
+<text x="2557" y="601" class="bt">NAT gateway + private host</text>
+<text x="2557" y="637" class="bs">egress via NAT EIP only (C5)</text>
+<rect x="2535" y="665" width="530" height="98" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3039" cy="689" r="10" fill="#16a34a"/>
+<text x="2557" y="711" class="bt">VM Import</text>
+<text x="2557" y="747" class="bs">VMDK → AMI, app check OK (M3)</text>
+<line x1="1660" y1="440" x2="1660" y2="960" stroke="#16a34a" stroke-width="6"/>
+<text x="1690" y="838" class="ll" fill="#16a34a">IPsec + eBGP 64512 ⇄ 65515 · active-active, 4 tunnels · tunnel lost: 0 drops · gateway instance lost: ~3 s</text>
+<rect x="1440" y="860" width="1680" height="580" rx="22" fill="#f0f9ff" stroke="#0369a1" stroke-width="4"/>
+<text x="1476" y="922" class="pt" fill="#0369a1">Azure · East US · VNet 10.30.0.0/16</text>
+<rect x="1480" y="960" width="360" height="140" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1814" cy="984" r="10" fill="#16a34a"/>
+<text x="1502" y="1006" class="bt">VPN Gateway</text>
+<text x="1502" y="1042" class="bs">VpnGw1AZ · ASN 65515</text>
+<text x="1502" y="1070" class="bs">active-active · built per test</text>
+<rect x="1480" y="1130" width="360" height="140" rx="14" fill="#fff" stroke="#d97706" stroke-width="5"/>
+<circle cx="1814" cy="1154" r="10" fill="#d97706"/>
+<text x="1502" y="1176" class="bt">Palo Alto VM-Series</text>
+<text x="1502" y="1212" class="bs">App-ID · threat · zones</text>
+<text x="1502" y="1240" class="bs">IPsec + BGP to FortiGate</text>
+<rect x="1890" y="945" width="590" height="470" rx="12" fill="none" stroke="#0369a1" stroke-width="3" stroke-dasharray="8 7"/>
+<text x="1908" y="981" class="rl" fill="#0369a1">App subnet 10.30.1.0/24</text>
+<rect x="2510" y="945" width="580" height="470" rx="12" fill="none" stroke="#0369a1" stroke-width="3" stroke-dasharray="8 7"/>
+<text x="2528" y="981" class="rl" fill="#0369a1">Platform &amp; AI services</text>
+<rect x="1915" y="1000" width="540" height="92" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2429" cy="1024" r="10" fill="#16a34a"/>
+<text x="1937" y="1046" class="bt">Load Balancer + VM Scale Set</text>
+<text x="1937" y="1082" class="bs">zones 1–2 · crash failover 10 s</text>
+<rect x="1915" y="1103" width="540" height="92" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2429" cy="1127" r="10" fill="#16a34a"/>
+<text x="1937" y="1149" class="bt">callops-vm · CallOps API</text>
+<text x="1937" y="1185" class="bs">cloud-init · CIS hardened</text>
+<rect x="1915" y="1206" width="540" height="92" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2429" cy="1230" r="10" fill="#16a34a"/>
+<text x="1937" y="1252" class="bt">Azure Policy</text>
+<text x="1937" y="1288" class="bs">NIST 800-53 · ISO 27001 (audit)</text>
+<rect x="1915" y="1309" width="540" height="92" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2429" cy="1333" r="10" fill="#16a34a"/>
+<text x="1937" y="1355" class="bt">Entra ID · RBAC · MFA</text>
+<text x="1937" y="1391" class="bs">keyless OpenAI via managed identity</text>
+<rect x="2535" y="1000" width="530" height="92" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3039" cy="1024" r="10" fill="#16a34a"/>
+<text x="2557" y="1046" class="bt">Azure OpenAI</text>
+<text x="2557" y="1082" class="bs">gpt-5.4-mini · call summaries</text>
+<rect x="2535" y="1103" width="530" height="92" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3039" cy="1127" r="10" fill="#16a34a"/>
+<text x="2557" y="1149" class="bt">Recovery Services</text>
+<text x="2557" y="1185" class="bs">daily VM backup · restore tested</text>
+<rect x="2535" y="1206" width="530" height="92" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3039" cy="1230" r="10" fill="#16a34a"/>
+<text x="2557" y="1252" class="bt">Azure Monitor</text>
+<text x="2557" y="1288" class="bs">endpoint-down alert in 4 m 50 s</text>
+<rect x="2535" y="1309" width="530" height="92" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3039" cy="1333" r="10" fill="#16a34a"/>
+<text x="2557" y="1355" class="bt">Traffic Manager</text>
+<text x="2557" y="1391" class="bs">AWS ⇄ Azure failover drill</text>
+<line x1="1310" y1="450" x2="1480" y2="370" stroke="#64748b" stroke-width="4" stroke-dasharray="14 10"/>
+<line x1="1310" y1="490" x2="1480" y2="1200" stroke="#64748b" stroke-width="4" stroke-dasharray="14 10"/>
+<text x="1330" y="395" class="sl" fill="#64748b">IPsec/BGP</text>
+<rect x="80" y="1490" width="3040" height="270" rx="22" fill="#f8fafc" stroke="#334155" stroke-width="4"/>
+<text x="116" y="1552" class="pt" fill="#334155">Automation · Security · Operations plane</text>
+<rect x="120" y="1585" width="340" height="130" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="434" cy="1609" r="10" fill="#16a34a"/>
+<text x="142" y="1631" class="bt">GitHub Actions CI</text>
+<text x="142" y="1667" class="bs">test · build · Checkov</text>
+<rect x="490" y="1585" width="340" height="130" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="804" cy="1609" r="10" fill="#16a34a"/>
+<text x="512" y="1631" class="bt">Terraform</text>
+<text x="512" y="1667" class="bs">15 stacks + module · S3 state</text>
+<rect x="860" y="1585" width="340" height="130" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1174" cy="1609" r="10" fill="#16a34a"/>
+<text x="882" y="1631" class="bt">Python · Bash</text>
+<text x="882" y="1667" class="bs">smoke tests · drills · SigV4</text>
+<rect x="1230" y="1585" width="340" height="130" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1544" cy="1609" r="10" fill="#16a34a"/>
+<text x="1252" y="1631" class="bt">Prometheus · Grafana</text>
+<text x="1252" y="1667" class="bs">alerts · dashboards</text>
+<rect x="1600" y="1585" width="340" height="130" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="1914" cy="1609" r="10" fill="#16a34a"/>
+<text x="1622" y="1631" class="bt">Ansible</text>
+<text x="1622" y="1667" class="bs">CIS L1 · deploy + rollback</text>
+<rect x="1970" y="1585" width="340" height="130" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2284" cy="1609" r="10" fill="#16a34a"/>
+<text x="1992" y="1631" class="bt">PowerShell</text>
+<text x="1992" y="1667" class="bs">AD · Hyper-V · GPOs</text>
+<rect x="2340" y="1585" width="340" height="130" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="2654" cy="1609" r="10" fill="#16a34a"/>
+<text x="2362" y="1631" class="bt">Trivy · Checkov</text>
+<text x="2362" y="1667" class="bs">CI scans · risk register</text>
+<rect x="2710" y="1585" width="340" height="130" rx="14" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+<circle cx="3024" cy="1609" r="10" fill="#16a34a"/>
+<text x="2732" y="1631" class="bt">Runbooks · MOPs</text>
+<text x="2732" y="1667" class="bs">MOP-001..003 · handoff</text>
+</svg></body></html>
