@@ -22,6 +22,9 @@ tfs() { local s=$1; shift; (cd terraform/$s && terraform init -input=false >/dev
 smoke() { local url; url=$(tfout $1 app_url 2>/dev/null) || { echo "no $1 app_url"; return 1; }; url=${url%/health}
   for i in $(seq 1 60); do curl -fs -m 5 "$url/health" >/dev/null && { echo "$1 $url healthy after ${i}0 s"; return 0; }; sleep 10; done
   echo "$1 $url NOT healthy"; return 1; }
+# Azure refuses to delete VM extensions (incl. the policy-deployed AzurePolicyfor* ones) while the VM is deallocated: start it first
+vm_destroy() { az vm start -g callops-rg-eastus -n $2 -o none 2>/dev/null; echo "$2 started for clean extension delete"
+  (cd terraform/$1 && terraform init -input=false >/dev/null && terraform destroy "${VF[@]}" 2>&1 | grep -E '^Destroy complete|Error|error:' ); }
 azure_destroy_keep_rg() { (cd terraform/azure && terraform init -input=false >/dev/null &&
   T=$(terraform state list | grep -v '^azurerm_resource_group\.main$' | sed 's/^/-target=/') &&
   { [ -z "$T" ] && echo "azure: nothing to destroy"; } || terraform destroy $T 2>&1 | grep -E '^Destroy complete|Error' ); }
@@ -32,9 +35,9 @@ if [ "${1:-}" != rebuild ]; then
   step "pre: smoke AWS" smoke aws; step "pre: smoke Azure" smoke azure
   [ ${#FAILED[@]} -eq 0 ] || { echo "STOP: pre-check failed, nothing torn down"; exit 1; }
   TD=$(date +%s)
-  step "teardown proxmox" tfs proxmox destroy "${VF[@]}"
-  step "teardown onprem" tfs onprem destroy "${VF[@]}"
-  step "teardown azure (keep RG)" azure_destroy_keep_rg
+  step "teardown proxmox" vm_destroy proxmox callops-pve01 || exit 1
+  step "teardown onprem" vm_destroy onprem callops-dchost || exit 1
+  step "teardown azure (keep RG)" azure_destroy_keep_rg || exit 1
   step "teardown aws" tfs aws destroy
   echo "TEARDOWN total $(( $(date +%s)-TD ))s"
 fi

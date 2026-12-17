@@ -1,13 +1,13 @@
-output "azure_vpn_public_ip" {
-  value = azurerm_public_ip.vpn.ip_address
+output "azure_vpn_public_ips" {
+  value = { for k, p in azurerm_public_ip.vpn : k => p.ip_address }
 }
 
-output "aws_tunnel1_address" {
-  value = aws_vpn_connection.azure.tunnel1_address
+output "aws_vpn_connection_ids" {
+  value = { for k, c in aws_vpn_connection.azure : k => c.id }
 }
 
 output "check_tunnel_status" {
-  value = "aws ec2 describe-vpn-connections --vpn-connection-ids ${aws_vpn_connection.azure.id} --query 'VpnConnections[0].VgwTelemetry[*].[OutsideIpAddress,Status]' --output table"
+  value = "aws ec2 describe-vpn-connections --vpn-connection-ids ${join(" ", [for c in aws_vpn_connection.azure : c.id])} --query 'VpnConnections[].VgwTelemetry[].[OutsideIpAddress,Status]' --output table"
 }
 
 output "check_bgp_azure" {
