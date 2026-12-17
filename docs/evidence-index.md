@@ -2,7 +2,7 @@
 
 Every met (✅) and partial (🔵) requirement with the evidence files behind it. Generated 2026-12-17 from `docs/requirements-matrix.md` and `evidence/` by `scripts/evidence_index.py`. Do not edit by hand.
 
-Met rows: 41. With a runtime evidence file: 29. Backed by repo deliverables only (code/docs/config in git): 12 (R6, S4, C1, C2, H4, K5, K6, D1, A4, P1, P2, P4).
+Met rows: 44. With a runtime evidence file: 32. Backed by repo deliverables only (code/docs/config in git): 12 (R6, S4, C1, C2, H4, K5, K6, D1, A4, P1, P2, P4).
 
 | Row | Requirement | Status | Evidence |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Met rows: 41. With a runtime evidence file: 29. Backed by repo deliverables only
 | R9 | Implementation plans, MOPs, rollback, documentation | 🔵 | repo deliverable |
 | R10 | Work with SE, Security, PMO, customers, Global Ops | 🔵 | repo deliverable |
 | R11 | Automation & standardization | 🔵 | repo deliverable |
-| V1 | VMware | 🔵 | `evidence/V1/esxi-build-20261216-152528.txt`<br>`evidence/V1/esxi-build-20261216-152650.txt`<br>`evidence/V1/esxi-build-20261216-161030.txt`<br>`evidence/V1/esxi-build-20261216-165729.txt`<br>`evidence/V1/esxi-build-20261216-170343.txt`<br>`evidence/V1/esxi-build-20261216-173415.txt`<br>`evidence/V1/esxi-build-20261216-194029.txt`<br>`evidence/V1/esxi-check-20261216-172122.txt`<br>`evidence/V1/esxi-check-20261216-174510.txt`<br>`evidence/V1/esxi-check-20261216-182547.txt`<br>`evidence/V1/esxi-vm-20261216-194429.txt`<br>`evidence/V1/esxi-vm-20261216-195718.txt`<br>`evidence/V1/stage-images-20261216-092303.txt`<br>`evidence/V1/stage-images-20261216-103550.txt` |
+| V1 | VMware | ✅ | `evidence/V1/esxi-build-20261216-152528.txt`<br>`evidence/V1/esxi-build-20261216-152650.txt`<br>`evidence/V1/esxi-build-20261216-161030.txt`<br>`evidence/V1/esxi-build-20261216-165729.txt`<br>`evidence/V1/esxi-build-20261216-170343.txt`<br>`evidence/V1/esxi-build-20261216-173415.txt`<br>`evidence/V1/esxi-build-20261216-194029.txt`<br>`evidence/V1/esxi-check-20261216-172122.txt`<br>`evidence/V1/esxi-check-20261216-174510.txt`<br>`evidence/V1/esxi-check-20261216-182547.txt`<br>`evidence/V1/esxi-vm-20261216-194429.txt`<br>`evidence/V1/esxi-vm-20261216-195718.txt`<br>`evidence/V1/stage-images-20261216-092303.txt`<br>`evidence/V1/stage-images-20261216-103550.txt` |
 | V2 | Proxmox | ✅ | `evidence/V2/proxmox-20261216-095336.txt`<br>`evidence/V2/proxmox-20261216-103108.txt`<br>`evidence/V2/proxmox-20261216-132905.txt`<br>`evidence/V2/proxmox-20261216-133849.txt`<br>`evidence/V2/proxmox-20261216-134635.txt`<br>`evidence/V2/proxmox-20261216-135939.txt`<br>`evidence/V2/proxmox-20261216-151108.txt`<br>`evidence/V2/proxmox-20261216-165524.txt`<br>`evidence/V2/proxmox-20261216-170048.txt`<br>`evidence/V2/proxmox-20261216-182417.txt` |
 | V3 | Hyper-V | ✅ | `evidence/V3/hyperv-vm-20261216-081219.txt`<br>`evidence/V3/member-verify-20261216-082615.txt` |
 | S1 | Windows servers | ✅ | `evidence/S1/ad-net-dhcp-gpo-20261216-081050.txt`<br>`evidence/V3/member-verify-20261216-082615.txt` |
@@ -50,12 +50,12 @@ Met rows: 41. With a runtime evidence file: 29. Backed by repo deliverables only
 | K4 | ISO 27001 | ✅ | `evidence/K/compliance-20261216-150717.txt` |
 | K5 | SOC 2 | ✅ | repo deliverable |
 | K6 | Compliance evidence | ✅ | repo deliverable |
-| M1 | DC migration | 🔵 | `evidence/M1/esxi-move-20261216-201425.txt`<br>`evidence/M1/esxi-move-20261216-202803.txt` |
+| M1 | DC migration | ✅ | `evidence/M1/esxi-move-20261216-201425.txt`<br>`evidence/M1/esxi-move-20261216-202803.txt` |
 | M2 | Hardware refresh | ✅ | `evidence/M2/hw-refresh-20261216-204157.txt` |
 | M3 | Cloud migration | ✅ | `evidence/M3/m3-migrate-20261216-210717.txt`<br>`evidence/M3/m3-migrate-20261216-221353.txt` |
 | M4 | Cutovers | ✅ | `evidence/M4/bluegreen-20261216-143133.txt`<br>`evidence/M4/bluegreen-20261216-151042.txt` |
 | D1 | Implementation plans | ✅ | repo deliverable |
-| D2 | MOPs | 🔵 | `evidence/M4/bluegreen-20261216-151042.txt` |
+| D2 | MOPs | ✅ | `evidence/M4/bluegreen-20261216-151042.txt` |
 | D3 | Rollback | ✅ | `evidence/D3/rollback-drill-20261216-081654.txt`<br>`evidence/M4/bluegreen-20261216-151042.txt` |
 | D4 | Documentation | 🔵 | repo deliverable |
 | A1 | Terraform | ✅ | `evidence/A1/modules-remote-state-20261217-095621.txt` |

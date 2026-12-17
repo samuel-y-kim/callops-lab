@@ -8,11 +8,11 @@ Generated 2026-12-17 from `docs/requirements-matrix.md` by `scripts/phase_report
 | [2](phase-02.md) | Hybrid VPN + AI | 5 | 1 | 4 | 0 | 0 |
 | [3](phase-03.md) | HA, backup, DR | 9 | 8 | 1 | 0 | 0 |
 | [4](phase-04.md) | Hardening & compliance | 11 | 8 | 3 | 0 | 0 |
-| [5](phase-05.md) | Virtualization & servers | 9 | 7 | 2 | 0 | 0 |
+| [5](phase-05.md) | Virtualization & servers | 9 | 8 | 1 | 0 | 0 |
 | [6](phase-06.md) | Nexus fabric | 7 | 5 | 1 | 0 | 1 |
 | [7](phase-07.md) | Firewalls & Zero Trust | 16 | 3 | 6 | 0 | 7 |
-| [8](phase-08.md) | Migrations & cutovers | 11 | 7 | 4 | 0 | 0 |
+| [8](phase-08.md) | Migrations & cutovers | 11 | 9 | 2 | 0 | 0 |
 | [9](phase-09.md) | Productize as toolkit | 9 | 4 | 4 | 0 | 1 |
 | [10](phase-10.md) | Docs, demo, teardown | 0 | 0 | 0 | 0 | 0 |
 
-Whole matrix: 69 rows: 41 met, 20 partial, 0 built but untested, 8 not started. Rows shared by several phases are counted in each of them.
+Whole matrix: 69 rows: 44 met, 17 partial, 0 built but untested, 8 not started. Rows shared by several phases are counted in each of them.
