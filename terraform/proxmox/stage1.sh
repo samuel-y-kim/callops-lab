@@ -3,6 +3,8 @@
 set -euxo pipefail
 exec > /var/log/pve-stage1.log 2>&1
 export DEBIAN_FRONTEND=noninteractive
+# Debian 13 images pull in grub-pc on full-upgrade; with no BIOS boot disk its postinst asks for an install device and fails
+echo "grub-pc grub-pc/install_devices_empty boolean true" | debconf-set-selections
 hostnamectl set-hostname pve01
 # Proxmox needs the hostname to resolve to the real IP, and cloud-init must not rewrite it
 cat > /etc/cloud/cloud.cfg.d/99-pve.cfg <<CFG

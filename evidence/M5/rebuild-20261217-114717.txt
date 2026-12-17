@@ -1,0 +1,437 @@
+=== M5 full hybrid rebuild @ Thu Dec 17 11:47:17 EST 2026 ===
+[skip] rebuild aws
+[skip] rebuild azure
+[skip] re-apply ai (new VM identity)
+[skip] rebuild onprem host + roles
+[skip] rebuild AD + net + SRV01
+
+######## 11:47:18 rebuild proxmox stages 1-3
+[0m[1mrandom_password.root: Refreshing state... [id=none][0m
+[0m[1mdata.azurerm_resource_group.main: Reading...[0m[0m
+[0m[1mdata.azurerm_resource_group.main: Read complete after 3s [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus][0m
+[0m[1mazurerm_managed_disk.zfs: Refreshing state... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/disks/callops-pve01-zfs][0m
+[0m[1mdata.azurerm_subnet.dc: Reading...[0m[0m
+[0m[1mdata.azurerm_subnet.dc: Read complete after 8s [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Network/virtualNetworks/callops-vnet/subnets/callops-dc-subnet][0m
+[0m[1mazurerm_network_interface.pve: Refreshing state... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Network/networkInterfaces/callops-pve01-nic][0m
+[0m[1mazurerm_linux_virtual_machine.pve: Refreshing state... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01][0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Refreshing state... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01/dataDisks/callops-pve01-zfs][0m
+[0m[1mazurerm_dev_test_global_vm_shutdown_schedule.pve: Refreshing state... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.DevTestLab/schedules/shutdown-computevm-callops-pve01][0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Refreshing state... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01/extensions/AzurePolicyforLinux][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+[31m-[0m/[32m+[0m destroy and then create replacement[0m
+
+Terraform will perform the following actions:
+
+[1m  # azurerm_dev_test_global_vm_shutdown_schedule.pve[0m must be [1m[31mreplaced[0m
+[0m[31m-[0m/[32m+[0m[0m resource "azurerm_dev_test_global_vm_shutdown_schedule" "pve" {
+      [33m~[0m[0m id                    = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.DevTestLab/schedules/shutdown-computevm-callops-pve01" -> (known after apply)
+        tags                  = {
+            "ManagedBy" = "terraform"
+            "Phase"     = "5-proxmox"
+            "Project"   = "callops-lab"
+        }
+      [33m~[0m[0m virtual_machine_id    = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01" -> (known after apply) [31m# forces replacement[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+
+        [90m# (1 unchanged block hidden)[0m[0m
+    }
+
+[1m  # azurerm_linux_virtual_machine.pve[0m must be [1m[31mreplaced[0m
+[0m[31m-[0m/[32m+[0m[0m resource "azurerm_linux_virtual_machine" "pve" {
+      [33m~[0m[0m allow_extension_operations                             = true -> (known after apply)
+      [33m~[0m[0m custom_data                                            = (sensitive value) [31m# forces replacement[0m[0m
+      [33m~[0m[0m disable_password_authentication                        = true -> (known after apply)
+      [33m~[0m[0m disk_controller_type                                   = "SCSI" -> (known after apply)
+      [31m-[0m[0m encryption_at_host_enabled                             = false [90m-> null[0m[0m
+      [33m~[0m[0m id                                                     = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01" -> (known after apply)
+        name                                                   = "callops-pve01"
+      [33m~[0m[0m os_managed_disk_id                                     = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/disks/callops-pve01_OsDisk_1_48af5f8dcb1146b7885ed1d0f68fa0be" -> (known after apply)
+      [33m~[0m[0m patch_assessment_mode                                  = "ImageDefault" -> (known after apply)
+      [33m~[0m[0m patch_mode                                             = "ImageDefault" -> (known after apply)
+      [33m~[0m[0m private_ip_address                                     = "10.30.5.20" -> (known after apply)
+      [33m~[0m[0m private_ip_addresses                                   = [
+          [31m-[0m[0m "10.30.5.20",
+        ] -> (known after apply)
+      [33m~[0m[0m provision_vm_agent                                     = true -> (known after apply)
+      [32m+[0m[0m public_ip_address                                      = (known after apply)
+      [33m~[0m[0m public_ip_addresses                                    = [] -> (known after apply)
+      [31m-[0m[0m secure_boot_enabled                                    = false [90m-> null[0m[0m
+        tags                                                   = {
+            "ManagedBy" = "terraform"
+            "Phase"     = "5-proxmox"
+            "Project"   = "callops-lab"
+        }
+      [33m~[0m[0m virtual_machine_id                                     = "ba6b1886-b1f2-46f2-93da-2a67e867f26d" -> (known after apply)
+      [33m~[0m[0m vm_agent_platform_updates_enabled                      = true -> (known after apply)
+      [31m-[0m[0m vtpm_enabled                                           = false [90m-> null[0m[0m
+        [90m# (24 unchanged attributes hidden)[0m[0m
+
+      [33m~[0m[0m identity {
+          [31m-[0m[0m identity_ids = [] [90m-> null[0m[0m
+          [33m~[0m[0m principal_id = "24d5bd0d-7712-4e69-83ce-6ba4e550ded0" -> (known after apply)
+          [33m~[0m[0m tenant_id    = "20796154-1380-43bb-9920-d7048dcb004f" -> (known after apply)
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+
+      [33m~[0m[0m os_disk {
+          [33m~[0m[0m id                               = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/disks/callops-pve01_OsDisk_1_48af5f8dcb1146b7885ed1d0f68fa0be" -> (known after apply)
+          [33m~[0m[0m name                             = "callops-pve01_OsDisk_1_48af5f8dcb1146b7885ed1d0f68fa0be" -> (known after apply)
+            [90m# (7 unchanged attributes hidden)[0m[0m
+        }
+
+      [33m~[0m[0m termination_notification (known after apply)
+
+        [90m# (3 unchanged blocks hidden)[0m[0m
+    }
+
+[1m  # azurerm_virtual_machine_data_disk_attachment.zfs[0m must be [1m[31mreplaced[0m
+[0m[31m-[0m/[32m+[0m[0m resource "azurerm_virtual_machine_data_disk_attachment" "zfs" {
+      [33m~[0m[0m id                        = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01/dataDisks/callops-pve01-zfs" -> (known after apply)
+      [33m~[0m[0m virtual_machine_id        = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01" -> (known after apply) [31m# forces replacement[0m[0m
+        [90m# (5 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # azurerm_virtual_machine_extension.guest_config[0m must be [1m[31mreplaced[0m
+[0m[31m-[0m/[32m+[0m[0m resource "azurerm_virtual_machine_extension" "guest_config" {
+      [33m~[0m[0m id                          = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01/extensions/AzurePolicyforLinux" -> (known after apply)
+        name                        = "AzurePolicyforLinux"
+      [31m-[0m[0m provision_after_extensions  = [] [90m-> null[0m[0m
+        tags                        = {
+            "ManagedBy" = "terraform"
+            "Phase"     = "5-proxmox"
+            "Project"   = "callops-lab"
+        }
+      [33m~[0m[0m virtual_machine_id          = "/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01" -> (known after apply) [31m# forces replacement[0m[0m
+        [90m# (6 unchanged attributes hidden)[0m[0m
+    }
+
+[1mPlan:[0m [0m4 to add, 0 to change, 4 to destroy.
+[0m[1mazurerm_dev_test_global_vm_shutdown_schedule.pve: Destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.DevTestLab/schedules/shutdown-computevm-callops-pve01][0m[0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01/dataDisks/callops-pve01-zfs][0m[0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01/extensions/AzurePolicyforLinux][0m[0m
+[0m[1mazurerm_dev_test_global_vm_shutdown_schedule.pve: Destruction complete after 4s[0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Still destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-...s-pve01/extensions/AzurePolicyforLinux, 00m10s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Still destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-...lops-pve01/dataDisks/callops-pve01-zfs, 00m10s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Destruction complete after 19s[0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Still destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-...lops-pve01/dataDisks/callops-pve01-zfs, 00m20s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Destruction complete after 23s[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-....Compute/virtualMachines/callops-pve01, 00m10s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-....Compute/virtualMachines/callops-pve01, 00m20s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-....Compute/virtualMachines/callops-pve01, 00m30s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still destroying... [id=/subscriptions/46b2074e-6546-47b1-b8a6-....Compute/virtualMachines/callops-pve01, 00m40s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Destruction complete after 41s[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Creating...[0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still creating... [00m10s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still creating... [00m20s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still creating... [00m30s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still creating... [00m40s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still creating... [00m50s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Still creating... [01m00s elapsed][0m[0m
+[0m[1mazurerm_linux_virtual_machine.pve: Creation complete after 1m6s [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01][0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Creating...[0m[0m
+[0m[1mazurerm_dev_test_global_vm_shutdown_schedule.pve: Creating...[0m[0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Creating...[0m[0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Still creating... [00m10s elapsed][0m[0m
+[0m[1mazurerm_dev_test_global_vm_shutdown_schedule.pve: Still creating... [00m10s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Still creating... [00m10s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Still creating... [00m20s elapsed][0m[0m
+[0m[1mazurerm_dev_test_global_vm_shutdown_schedule.pve: Still creating... [00m20s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Still creating... [00m20s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Still creating... [00m30s elapsed][0m[0m
+[0m[1mazurerm_dev_test_global_vm_shutdown_schedule.pve: Still creating... [00m30s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Still creating... [00m30s elapsed][0m[0m
+[0m[1mazurerm_dev_test_global_vm_shutdown_schedule.pve: Creation complete after 32s [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.DevTestLab/schedules/shutdown-computevm-callops-pve01][0m
+[0m[1mazurerm_virtual_machine_data_disk_attachment.zfs: Creation complete after 37s [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01/dataDisks/callops-pve01-zfs][0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Still creating... [00m40s elapsed][0m[0m
+[0m[1mazurerm_virtual_machine_extension.guest_config: Creation complete after 43s [id=/subscriptions/46b2074e-6546-47b1-b8a6-e1c31161a062/resourceGroups/callops-rg-eastus/providers/Microsoft.Compute/virtualMachines/callops-pve01/extensions/AzurePolicyforLinux][0m
+[0m[1m[32m
+Apply complete! Resources: 4 added, 0 changed, 4 destroyed.[0m
+[0m[1m[32m
+Outputs:
+
+[0mpve_ip = "10.30.5.20"
+pve_ui = "https://10.30.5.20:8006 (open from DCHOST01; user root, realm PAM)"
+root_password = <sensitive>
+== waiting for stage 1 (Proxmox kernel + reboot, ~8-12 min) ==
+stage 1 not done (1/40)
+stage 1 not done (2/40)
+Proxmox kernel up: 7.0.14-34-pve
+== stage 2: proxmox-ve, ZFS, VLAN bridge ==
+Enable succeeded: 
+[stdout]
+=== EVIDENCE stage 2 ===
+pve-manager/9.3.1/4cbab754a7da645d (running kernel: 7.0.14-34-pve)
+kernel: 7.0.14-34-pve
+nested KVM available: yes
+  pool: tank
+ state: ONLINE
+config:
+
+	NAME                     STATE     READ WRITE CKSUM
+	tank                     ONLINE       0     0     0
+	  disk/azure/scsi1/lun0  ONLINE       0     0     0
+
+Name         Type     Status     Total (KiB)      Used (KiB) Available (KiB)        %
+local         dir     active        65742576         5944728        56789184    9.04%
+tank      zfspool     active       129040384             408       129039976    0.00%
+eth0             UP             10.30.5.20/24 metric 100 fe80::6245:bdff:feed:7add/64 
+vmbr1            UNKNOWN        fe80::9c4e:7bff:fe00:80c7/64 
+vmbr1.10@vmbr1   UP             192.168.110.1/24 fe80::9c4e:7bff:fe00:80c7/64 
+vmbr1.20@vmbr1   UP             192.168.120.1/24 fe80::9c4e:7bff:fe00:80c7/64 
+active
+active
+active
+
+[stderr]
+
+== stage 3: template, clone, snapshots ==
+Enable succeeded: 
+[stdout]
+generating cloud-init ISO
+=== EVIDENCE stage 3 ===
+KVM acceleration: yes
+      VMID NAME                 STATUS     MEM(MiB)   BOOTDISK(GiB) PID       
+       101 app01                running    1024               3.00 20978     
+      9000 deb13-tmpl           stopped    1024               3.00 0         
+app01 (VLAN 10, 192.168.110.50) answers ping: yes (after 10s)
+ipconfig0: ip=192.168.110.50/24,gw=192.168.110.1
+net0: virtio=BC:24:11:76:24:EB,bridge=vmbr1,tag=10
+scsi0: tank:base-9000-disk-0/vm-101-disk-0,size=3G
+NAME                     USED  ORIGIN
+tank                     545M  -
+tank/base-9000-disk-0    544M  -
+tank/vm-101-cloudinit     76K  -
+tank/vm-101-disk-0       116K  tank/base-9000-disk-0@__base__
+tank/vm-9000-cloudinit    76K  -
+--- VM snapshot + rollback ---
+saving VM state and RAM using storage 'tank'
+232.00 B in 0s
+completed saving the VM state in 1s, saved 598.71 MiB
+snapshotting 'drive-scsi0' (tank:base-9000-disk-0/vm-101-disk-0)
+memory before rollback: 1536 MiB
+generating cloud-init ISO
+netdev net0: using 'host_mtu=1500' for migration compat
+memory after rollback:  1024 MiB (expected: 1024)
+app01 answers ping after rollback: yes (after 0s; status: status: running)
+--- ZFS dataset snapshot + rollback ---
+before rollback: v2-bad-change
+after rollback:  v1
+
+[stderr]
+
+Saved: evidence/V2/proxmox-20261217-115513.txt
+UI: https://10.30.5.20:8006 (open from DCHOST01; user root, realm PAM)
+[step] rebuild proxmox stages 1-3         rc=0   821s  (t+822s)
+
+######## 12:00:59 stage vendor images
+VMware-VMvisor-Installer-8.0U3e-24677879.x86_64.iso  local sha256 9782c96ffd01cc56da17ec31573da69f4cba2f9402e67c8b55d05d9472c7376a
+  matches Broadcom's published SHA-256
+  uploading 619M ...
+Alive[                                                                ]  1.2938%Alive[#                                                               ]  2.5876%Alive[##                                                              ]  3.8814%Alive[###                                                             ]  5.1752%Alive[####                                                            ]  6.4690%Alive[####                                                            ]  7.7627%Alive[#####                                                           ]  9.0565%Alive[######                                                          ]  10.3503%Alive[#######                                                         ]  11.6441%Alive[########                                                        ]  12.9379%Alive[#########                                                       ]  14.2317%Alive[#########                                                       ]  15.5255%Alive[##########                                                      ]  16.8193%Alive[###########                                                     ]  18.1131%Alive[############                                                    ]  19.4069%Alive[#############                                                   ]  20.7007%Alive[##############                                                  ]  21.9944%Alive[##############                                                  ]  23.2882%Alive[###############                                                 ]  24.5820%Alive[################                                                ]  25.8758%Alive[#################                                               ]  27.1696%Alive[##################                                              ]  28.4634%Alive[###################                                             ]  29.7572%Alive[###################                                             ]  31.0510%Alive[####################                                            ]  32.3448%Alive[#####################                                           ]  33.6386%Alive[######################                                          ]  34.9324%Alive[#######################                                         ]  36.2261%Alive[########################                                        ]  37.5199%Alive[########################                                        ]  38.8137%Alive[#########################                                       ]  40.1075%Alive[##########################                                      ]  41.4013%Alive[###########################                                     ]  42.6951%Alive[############################                                    ]  43.9889%Alive[############################                                    ]  45.2827%Alive[#############################                                   ]  46.5765%Alive[##############################                                  ]  47.8703%Alive[###############################                                 ]  49.1641%Alive[################################                                ]  50.4578%Alive[#################################                               ]  51.7516%Alive[#################################                               ]  53.0454%Alive[##################################                              ]  54.3392%Alive[###################################                             ]  55.6330%Alive[####################################                            ]  56.9268%Alive[#####################################                           ]  58.2206%Alive[######################################                          ]  59.5144%Alive[######################################                          ]  60.8082%Alive[#######################################                         ]  62.1020%Alive[########################################                        ]  63.3958%Alive[#########################################                       ]  64.6896%Alive[##########################################                      ]  65.9833%Alive[###########################################                     ]  67.2771%Alive[###########################################                     ]  68.5709%Alive[############################################                    ]  69.8647%Alive[#############################################                   ]  71.1585%Alive[##############################################                  ]  72.4523%Alive[###############################################                 ]  73.7461%Alive[################################################                ]  75.0399%Alive[################################################                ]  76.3337%Alive[#################################################               ]  77.6275%Alive[##################################################              ]  78.9213%Alive[###################################################             ]  80.2150%Alive[####################################################            ]  81.5088%Alive[####################################################            ]  82.8026%Alive[#####################################################           ]  84.0964%Alive[######################################################          ]  85.3902%Alive[#######################################################         ]  86.6840%Alive[########################################################        ]  87.9778%Alive[#########################################################       ]  89.2716%Alive[#########################################################       ]  90.5654%Alive[##########################################################      ]  91.8592%Alive[###########################################################     ]  93.1530%Alive[############################################################    ]  94.4467%Alive[#############################################################   ]  95.7405%Alive[##############################################################  ]  97.0343%Alive[##############################################################  ]  98.3281%Alive[############################################################### ]  99.6219%Alive[################################################################]  100.0000%Finished[#############################################################]  100.0000%
+  uploaded in 221s
+  pve01 sha256 9782c96ffd01cc56da17ec31573da69f4cba2f9402e67c8b55d05d9472c7376a
+  MATCH: /var/lib/vz/template/iso/VMware-VMvisor-Installer-8.0U3e-24677879.x86_64.iso on pve01
+WARNING: 
+There are no credentials provided in your command and environment, we will query for account key for your storage account.
+It is recommended to provide --connection-string, --account-key or --sas-token in your command as credentials.
+
+You also can add `--auth-mode login` in your command to use Azure Active Directory (Azure AD) for authorization if your login account is assigned required RBAC roles.
+For more information about RBAC roles in storage, visit https://learn.microsoft.com/azure/storage/common/storage-auth-aad-rbac-cli.
+
+In addition, setting the corresponding environment variables can avoid inputting credentials in your command. Please use --help to get more information about environment variable usage.
+  blob deleted
+nexus9300v64.10.4.8.M.qcow2  local sha256 6acde308b90af70bdbed6d9e341bdb8f22bc8ed6d59fee1bd4c89197a957de12
+  uploading 2.7G ...
+Alive[                                                                ]  0.2975%Alive[                                                                ]  0.5949%Alive[                                                                ]  0.8924%Alive[                                                                ]  1.1899%Alive[                                                                ]  1.4873%Alive[#                                                               ]  1.7848%Alive[#                                                               ]  2.0823%Alive[#                                                               ]  2.3797%Alive[#                                                               ]  2.6772%Alive[#                                                               ]  2.9747%Alive[##                                                              ]  3.2721%Alive[##                                                              ]  3.5696%Alive[##                                                              ]  3.8671%Alive[##                                                              ]  4.1645%Alive[##                                                              ]  4.4620%Alive[###                                                             ]  4.7595%Alive[###                                                             ]  5.0569%Alive[###                                                             ]  5.3544%Alive[###                                                             ]  5.6519%Alive[###                                                             ]  5.9493%Alive[###                                                             ]  6.2468%Alive[####                                                            ]  6.5443%Alive[####                                                            ]  6.8417%Alive[####                                                            ]  7.1392%Alive[####                                                            ]  7.4367%Alive[####                                                            ]  7.7341%Alive[#####                                                           ]  8.0316%Alive[#####                                                           ]  8.3291%Alive[#####                                                           ]  8.6265%Alive[#####                                                           ]  8.9240%Alive[#####                                                           ]  9.2215%Alive[######                                                          ]  9.5189%Alive[######                                                          ]  9.8164%Alive[######                                                          ]  10.1139%Alive[######                                                          ]  10.4113%Alive[######                                                          ]  10.7088%Alive[#######                                                         ]  11.0063%Alive[#######                                                         ]  11.3037%Alive[#######                                                         ]  11.6012%Alive[#######                                                         ]  11.8987%Alive[#######                                                         ]  12.1961%Alive[#######                                                         ]  12.4936%Alive[########                                                        ]  12.7911%Alive[########                                                        ]  13.0885%Alive[########                                                        ]  13.3860%Alive[########                                                        ]  13.6835%Alive[########                                                        ]  13.9809%Alive[#########                                                       ]  14.2784%Alive[#########                                                       ]  14.5759%Alive[#########                                                       ]  14.8733%Alive[#########                                                       ]  15.1708%Alive[#########                                                       ]  15.4683%Alive[##########                                                      ]  15.7657%Alive[##########                                                      ]  16.0632%Alive[##########                                                      ]  16.3607%Alive[##########                                                      ]  16.6581%Alive[##########                                                      ]  16.9556%Alive[###########                                                     ]  17.2531%Alive[###########                                                     ]  17.5505%Alive[###########                                                     ]  17.8480%Alive[###########                                                     ]  18.1455%Alive[###########                                                     ]  18.4429%Alive[###########                                                     ]  18.7404%Alive[############                                                    ]  19.0379%Alive[############                                                    ]  19.3353%Alive[############                                                    ]  19.6328%Alive[############                                                    ]  19.9303%Alive[############                                                    ]  20.2277%Alive[#############                                                   ]  20.5252%Alive[#############                                                   ]  20.8227%Alive[#############                                                   ]  21.1201%Alive[#############                                                   ]  21.4176%Alive[#############                                                   ]  21.7151%Alive[##############                                                  ]  22.0125%Alive[##############                                                  ]  22.3100%Alive[##############                                                  ]  22.6075%Alive[##############                                                  ]  22.9050%Alive[##############                                                  ]  23.2024%Alive[###############                                                 ]  23.4999%Alive[###############                                                 ]  23.7974%Alive[###############                                                 ]  24.0948%Alive[###############                                                 ]  24.3923%Alive[###############                                                 ]  24.6898%Alive[###############                                                 ]  24.9872%Alive[################                                                ]  25.2847%Alive[################                                                ]  25.5822%Alive[################                                                ]  25.8796%Alive[################                                                ]  26.1771%Alive[################                                                ]  26.4746%Alive[#################                                               ]  26.7720%Alive[#################                                               ]  27.0695%Alive[#################                                               ]  27.3670%Alive[#################                                               ]  27.6644%Alive[#################                                               ]  27.9619%Alive[##################                                              ]  28.2594%Alive[##################                                              ]  28.5568%Alive[##################                                              ]  28.8543%Alive[##################                                              ]  29.1518%Alive[##################                                              ]  29.4492%Alive[###################                                             ]  29.7467%Alive[###################                                             ]  30.0442%Alive[###################                                             ]  30.3416%Alive[###################                                             ]  30.6391%Alive[###################                                             ]  30.9366%Alive[###################                                             ]  31.2340%Alive[####################                                            ]  31.5315%Alive[####################                                            ]  31.8290%Alive[####################                                            ]  32.1264%Alive[####################                                            ]  32.4239%Alive[####################                                            ]  32.7214%Alive[#####################                                           ]  33.0188%Alive[#####################                                           ]  33.3163%Alive[#####################                                           ]  33.6138%Alive[#####################                                           ]  33.9112%Alive[#####################                                           ]  34.2087%Alive[######################                                          ]  34.5062%Alive[######################                                          ]  34.8036%Alive[######################                                          ]  35.1011%Alive[######################                                          ]  35.3986%Alive[######################                                          ]  35.6960%Alive[#######################                                         ]  35.9935%Alive[#######################                                         ]  36.2910%Alive[#######################                                         ]  36.5884%Alive[#######################                                         ]  36.8859%Alive[#######################                                         ]  37.1834%Alive[#######################                                         ]  37.4808%Alive[########################                                        ]  37.7783%Alive[########################                                        ]  38.0758%Alive[########################                                        ]  38.3732%Alive[########################                                        ]  38.6707%Alive[########################                                        ]  38.9682%Alive[#########################                                       ]  39.2656%Alive[#########################                                       ]  39.5631%Alive[#########################                                       ]  39.8606%Alive[#########################                                       ]  40.1580%Alive[#########################                                       ]  40.4555%Alive[##########################                                      ]  40.7530%Alive[##########################                                      ]  41.0504%Alive[##########################                                      ]  41.3479%Alive[##########################                                      ]  41.6454%Alive[##########################                                      ]  41.9428%Alive[###########################                                     ]  42.2403%Alive[###########################                                     ]  42.5378%Alive[###########################                                     ]  42.8352%Alive[###########################                                     ]  43.1327%Alive[###########################                                     ]  43.4302%Alive[###########################                                     ]  43.7276%Alive[############################                                    ]  44.0251%Alive[############################                                    ]  44.3226%Alive[############################                                    ]  44.6200%Alive[############################                                    ]  44.9175%Alive[############################                                    ]  45.2150%Alive[#############################                                   ]  45.5124%Alive[#############################                                   ]  45.8099%Alive[#############################                                   ]  46.1074%Alive[#############################                                   ]  46.4048%Alive[#############################                                   ]  46.7023%Alive[##############################                                  ]  46.9998%Alive[##############################                                  ]  47.2972%Alive[##############################                                  ]  47.5947%Alive[##############################                                  ]  47.8922%Alive[##############################                                  ]  48.1896%Alive[###############################                                 ]  48.4871%Alive[###############################                                 ]  48.7846%Alive[###############################                                 ]  49.0820%Alive[###############################                                 ]  49.3795%Alive[###############################                                 ]  49.6770%Alive[###############################                                 ]  49.9744%Alive[################################                                ]  50.2719%Alive[################################                                ]  50.5694%Alive[################################                                ]  50.8668%Alive[################################                                ]  51.1643%Alive[################################                                ]  51.4618%Alive[#################################                               ]  51.7592%Alive[#################################                               ]  52.0567%Alive[#################################                               ]  52.3542%Alive[#################################                               ]  52.6516%Alive[#################################                               ]  52.9491%Alive[##################################                              ]  53.2466%Alive[##################################                              ]  53.5440%Alive[##################################                              ]  53.8415%Alive[##################################                              ]  54.1390%Alive[##################################                              ]  54.4364%Alive[###################################                             ]  54.7339%Alive[###################################                             ]  55.0314%Alive[###################################                             ]  55.3288%Alive[###################################                             ]  55.6263%Alive[###################################                             ]  55.9238%Alive[###################################                             ]  56.2212%Alive[####################################                            ]  56.5187%Alive[####################################                            ]  56.8162%Alive[####################################                            ]  57.1136%Alive[####################################                            ]  57.4111%Alive[####################################                            ]  57.7086%Alive[#####################################                           ]  58.0060%Alive[#####################################                           ]  58.3035%Alive[#####################################                           ]  58.6010%Alive[#####################################                           ]  58.8984%Alive[#####################################                           ]  59.1959%Alive[######################################                          ]  59.4934%Alive[######################################                          ]  59.7908%Alive[######################################                          ]  60.0883%Alive[######################################                          ]  60.3858%Alive[######################################                          ]  60.6832%Alive[#######################################                         ]  60.9807%Alive[#######################################                         ]  61.2782%Alive[#######################################                         ]  61.5756%Alive[#######################################                         ]  61.8731%Alive[#######################################                         ]  62.1706%Alive[#######################################                         ]  62.4680%Alive[########################################                        ]  62.7655%Alive[########################################                        ]  63.0630%Alive[########################################                        ]  63.3604%Alive[########################################                        ]  63.6579%Alive[########################################                        ]  63.9554%Alive[#########################################                       ]  64.2528%Alive[#########################################                       ]  64.5503%Alive[#########################################                       ]  64.8478%Alive[#########################################                       ]  65.1452%Alive[#########################################                       ]  65.4427%Alive[##########################################                      ]  65.7402%Alive[##########################################                      ]  66.0376%Alive[##########################################                      ]  66.3351%Alive[##########################################                      ]  66.6326%Alive[##########################################                      ]  66.9300%Alive[###########################################                     ]  67.2275%Alive[###########################################                     ]  67.5250%Alive[###########################################                     ]  67.8224%Alive[###########################################                     ]  68.1199%Alive[###########################################                     ]  68.4174%Alive[###########################################                     ]  68.7149%Alive[############################################                    ]  69.0123%Alive[############################################                    ]  69.3098%Alive[############################################                    ]  69.6073%Alive[############################################                    ]  69.9047%Alive[############################################                    ]  70.2022%Alive[#############################################                   ]  70.4997%Alive[#############################################                   ]  70.7971%Alive[#############################################                   ]  71.0946%Alive[#############################################                   ]  71.3921%Alive[#############################################                   ]  71.6895%Alive[##############################################                  ]  71.9870%Alive[##############################################                  ]  72.2845%Alive[##############################################                  ]  72.5819%Alive[##############################################                  ]  72.8794%Alive[##############################################                  ]  73.1769%Alive[###############################################                 ]  73.4743%Alive[###############################################                 ]  73.7718%Alive[###############################################                 ]  74.0693%Alive[###############################################                 ]  74.3667%Alive[###############################################                 ]  74.6642%Alive[###############################################                 ]  74.9617%Alive[################################################                ]  75.2591%Alive[################################################                ]  75.5566%Alive[################################################                ]  75.8541%Alive[################################################                ]  76.1515%Alive[################################################                ]  76.4490%Alive[#################################################               ]  76.7465%Alive[#################################################               ]  77.0439%Alive[#################################################               ]  77.3414%Alive[#################################################               ]  77.6389%Alive[#################################################               ]  77.9363%Alive[##################################################              ]  78.2338%Alive[##################################################              ]  78.5313%Alive[##################################################              ]  78.8287%Alive[##################################################              ]  79.1262%Alive[##################################################              ]  79.4237%Alive[###################################################             ]  79.7211%Alive[###################################################             ]  80.0186%Alive[###################################################             ]  80.3161%Alive[###################################################             ]  80.6135%Alive[###################################################             ]  80.9110%Alive[###################################################             ]  81.2085%Alive[####################################################            ]  81.5059%Alive[####################################################            ]  81.8034%Alive[####################################################            ]  82.1009%Alive[####################################################            ]  82.3983%Alive[####################################################            ]  82.6958%Alive[#####################################################           ]  82.9933%Alive[#####################################################           ]  83.2907%Alive[#####################################################           ]  83.5882%Alive[#####################################################           ]  83.8857%Alive[#####################################################           ]  84.1831%Alive[######################################################          ]  84.4806%Alive[######################################################          ]  84.7781%Alive[######################################################          ]  85.0755%Alive[######################################################          ]  85.3730%Alive[######################################################          ]  85.6705%Alive[#######################################################         ]  85.9679%Alive[#######################################################         ]  86.2654%Alive[#######################################################         ]  86.5629%Alive[#######################################################         ]  86.8603%Alive[#######################################################         ]  87.1578%Alive[#######################################################         ]  87.4553%Alive[########################################################        ]  87.7527%Alive[########################################################        ]  88.0502%Alive[########################################################        ]  88.3477%Alive[########################################################        ]  88.6451%Alive[########################################################        ]  88.9426%Alive[#########################################################       ]  89.2401%Alive[#########################################################       ]  89.5375%Alive[#########################################################       ]  89.8350%Alive[#########################################################       ]  90.1325%Alive[#########################################################       ]  90.4299%Alive[##########################################################      ]  90.7274%Alive[##########################################################      ]  91.0249%Alive[##########################################################      ]  91.3223%Alive[##########################################################      ]  91.6198%Alive[##########################################################      ]  91.9173%Alive[###########################################################     ]  92.2147%Alive[###########################################################     ]  92.5122%Alive[###########################################################     ]  92.8097%Alive[###########################################################     ]  93.1071%Alive[###########################################################     ]  93.4046%Alive[###########################################################     ]  93.7021%Alive[############################################################    ]  93.9995%Alive[############################################################    ]  94.2970%Alive[############################################################    ]  94.5945%Alive[############################################################    ]  94.8919%Alive[############################################################    ]  95.1894%Alive[#############################################################   ]  95.4869%Alive[#############################################################   ]  95.7843%Alive[#############################################################   ]  96.0818%Alive[#############################################################   ]  96.3793%Alive[#############################################################   ]  96.6767%Alive[##############################################################  ]  96.9742%Alive[##############################################################  ]  97.2717%Alive[##############################################################  ]  97.5691%Alive[##############################################################  ]  97.8666%Alive[##############################################################  ]  98.1641%Alive[############################################################### ]  98.4615%Alive[############################################################### ]  98.7590%Alive[############################################################### ]  99.0565%Alive[############################################################### ]  99.3539%Alive[############################################################### ]  99.6514%Alive[############################################################### ]  99.7025%Alive[################################################################]  100.0000%Finished[#############################################################]  100.0000%
+  uploaded in 1166s
+  pve01 sha256 6acde308b90af70bdbed6d9e341bdb8f22bc8ed6d59fee1bd4c89197a957de12
+  MATCH: /var/lib/vz/template/qcow/nexus9300v64.10.4.8.M.qcow2 on pve01
+WARNING: 
+There are no credentials provided in your command and environment, we will query for account key for your storage account.
+It is recommended to provide --connection-string, --account-key or --sas-token in your command as credentials.
+
+You also can add `--auth-mode login` in your command to use Azure Active Directory (Azure AD) for authorization if your login account is assigned required RBAC roles.
+For more information about RBAC roles in storage, visit https://learn.microsoft.com/azure/storage/common/storage-auth-aad-rbac-cli.
+
+In addition, setting the corresponding environment variables can avoid inputting credentials in your command. Please use --help to get more information about environment variable usage.
+  blob deleted
+WARNING: 
+There are no credentials provided in your command and environment, we will query for account key for your storage account.
+It is recommended to provide --connection-string, --account-key or --sas-token in your command as credentials.
+
+You also can add `--auth-mode login` in your command to use Azure Active Directory (Azure AD) for authorization if your login account is assigned required RBAC roles.
+For more information about RBAC roles in storage, visit https://learn.microsoft.com/azure/storage/common/storage-auth-aad-rbac-cli.
+
+In addition, setting the corresponding environment variables can avoid inputting credentials in your command. Please use --help to get more information about environment variable usage.
+container deleted
+Saved: evidence/V1/stage-images-20261217-120059.txt
+[step] stage vendor images                rc=0  1799s  (t+2621s)
+
+######## 12:30:59 rebuild nexus fabric
+Enable succeeded: 
+[stdout]
+spine1: boot order reset to sata0
+spine2: boot order reset to sata0
+leaf1: boot order reset to sata0
+generating cloud-init ISO
+generating cloud-init ISO
+generating cloud-init ISO
+=== EVIDENCE nexus build ===
+KVM acceleration: yes
+      VMID NAME                 STATUS     MEM(MiB)   BOOTDISK(GiB) PID       
+       201 spine1               running    10240             14.14 29071     
+       202 spine2               running    10240             14.14 29403     
+       211 leaf1                running    10240             14.14 29936     
+       212 leaf2                running    10240             14.14 31073     
+       311 h1                   running    1024               3.00 32989     
+       312 h2                   running    1024               3.00 33106     
+       313 h3                   running    1024               3.00 33225     
+               total        used        free      shared  buff/cache   available
+Mem:              62          47           8           0           7          14
+Switches take ~10-15 min to boot NX-OS. Then: bash scripts/nexus_up.sh check
+
+[stderr]
+
+Saved: evidence/N1/nexus-build-20261217-123059.txt
+[step] rebuild nexus fabric               rc=0   596s  (t+3217s)
+
+######## 12:40:54 rebuild nested esxi
+Enable succeeded: 
+[stdout]
+=== EVIDENCE esxi build ===
+cores: 4
+cpu: host
+ide2: local:iso/esxi8-ks.iso,media=cdrom,size=633524K
+memory: 8192
+name: esxi01
+net0: vmxnet3=BC:24:11:8E:61:F0,bridge=vmbr1,trunks=10;20
+sata0: tank:vm-401-disk-0,size=40G
+/tank/nfs     	192.168.120.0/24(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,no_root_squash,no_all_squash)
+               total        used        free      shared  buff/cache   available
+Mem:              62          48           6           0           8          14
+Unattended install + reboot takes ~10-15 min. Then: bash scripts/esxi_up.sh check
+
+[stderr]
+Warning: creating filesystem that does not conform to ISO-9660.
+
+Saved: evidence/V1/esxi-build-20261217-124055.txt
+[step] rebuild nested esxi                rc=0    41s  (t+3258s)
+
+######## 12:41:35 re-apply compliance
+Apply complete! Resources: 2 added, 3 changed, 0 destroyed.[0m
+[step] re-apply compliance                rc=0   168s  (t+3426s)
+  # aws_backup_selection.app must be replaced
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+######## 12:46:10 re-apply backup
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.[0m
+[step] re-apply backup                    rc=0   129s  (t+3662s)
+REBUILD total 3661s
+--- checks ---
+
+######## 12:48:19 smoke AWS
+aws http://184.195.128.1:8000 healthy after 10 s
+[step] smoke AWS                          rc=0     1s  (t+3663s)
+
+######## 12:48:20 smoke Azure
+azure http://168.62.174.71:8000 healthy after 10 s
+[step] smoke Azure                        rc=0     0s  (t+3663s)
+
+######## 12:48:20 AD member verify
+=== EVIDENCE (member server SRV01) ===
+Domain: callops.lab
+Network profile: DomainAuthenticated
+Applied computer GPOs (gpresult /r /scope computer):
+  Default Domain Policy
+  CallOps - Disable SMBv1
+  CallOps - Allow ICMP from lab
+SMB1 server enabled: False
+Firewall rule from GPO present: True
+
+Host ping SRV01 (192.168.10.100): True
+DNS dchost01 A records: 10.30.5.10, 192.168.10.1, 192.168.20.1
+DNS srv01 A record: 192.168.10.100
+Host vNICs: VLAN20, VLAN10
+
+Saved: evidence/V3/member-verify-20261217-124820.txt
+[step] AD member verify                   rc=0    66s  (t+3729s)
+waiting for the switches and ESXi to finish booting (15 min)
+
+######## 13:04:26 nexus summary
+Enable succeeded: 
+[stdout]
+## spine1
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 0 hour(s), 32 minute(s), 18 second(s)
+  ospf 10.0.0.11 1 Eth1/1
+  ospf 10.0.0.12 1 Eth1/2
+  bgp  10.0.0.11 AS65001 up 00:21:31 pfx 5
+  bgp  10.0.0.12 AS65001 up 00:20:57 pfx 7
+## spine2
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 0 hour(s), 31 minute(s), 26 second(s)
+  ospf 10.0.0.11 1 Eth1/1
+  ospf 10.0.0.12 1 Eth1/2
+  bgp  10.0.0.11 AS65001 up 00:21:16 pfx 5
+  bgp  10.0.0.12 AS65001 up 00:21:08 pfx 7
+## leaf1
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 0 hour(s), 30 minute(s), 20 second(s)
+  ospf 10.0.0.1 1 Eth1/1
+  ospf 10.0.0.2 1 Eth1/2
+  bgp  10.0.0.1 AS65001 up 00:21:42 pfx 7
+  bgp  10.0.0.2 AS65001 up 00:21:20 pfx 7
+## leaf2
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 0 hour(s), 29 minute(s), 7 second(s)
+  ospf 10.0.0.1 1 Eth1/1
+  ospf 10.0.0.2 1 Eth1/2
+  bgp  10.0.0.1 AS65001 up 00:21:12 pfx 5
+  bgp  10.0.0.2 AS65001 up 00:21:15 pfx 5
+
+[stderr]
+
+Saved: evidence/N1/nexus-summary-20261217-130426.txt
+[step] nexus summary                      rc=0    67s  (t+4696s)
+
+######## 13:05:33 esxi check
+Enable succeeded: 
+[stdout]
+=== EVIDENCE esxi check (2026-12-17T18:05:43+00:00) ===
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.854/0.950/1.046/0.096 ms
+VMware ESXi 8.0.3 build-24677879
+VMware ESXi 8.0 Update 3
+   Domain Name: callops.lab
+   Fully Qualified Domain Name: esxi01.callops.lab
+   Host Name: esxi01
+Name  IPv4 Address    IPv4 Netmask   IPv4 Broadcast   Address Type  Gateway        DHCP DNS
+----  --------------  -------------  ---------------  ------------  -------------  --------
+vmk0  192.168.120.60  255.255.255.0  192.168.120.255  STATIC        192.168.120.1     false
+Name                Virtual Switch  Active Clients  VLAN ID
+------------------  --------------  --------------  -------
+Management Network  vSwitch0                     1       20
+VLAN10-App          vSwitch0                     0       10
+VLAN20-Mgmt         vSwitch0                     0       20
+VM Network          vSwitch0                     0        0
+Mount Point                                        Volume Name                                 UUID                                 Mounted  Type            Size          Free
+-------------------------------------------------  ------------------------------------------  -----------------------------------  -------  ------  ------------  ------------
+/vmfs/volumes/fc094ddb-a5b97dd8                    pve-nfs                                     fc094ddb-a5b97dd8                       true  NFS     107887329280  107887198208
+/vmfs/volumes/6b24200f-9d8378d5-427f-bc24118e61f0  OSDATA-6b24200f-9d8378d5-427f-bc24118e61f0  6b24200f-9d8378d5-427f-bc24118e61f0     true  VMFSOS   34091302912   31181504512
+/vmfs/volumes/0160b3cb-fd43fb7f-1489-e777a98e1229  BOOTBANK1                                   0160b3cb-fd43fb7f-1489-e777a98e1229     true  vfat      4293591040    4022009856
+/vmfs/volumes/d2d916d0-6748d214-f1bb-49cd24abd6a9  BOOTBANK2                                   d2d916d0-6748d214-f1bb-49cd24abd6a9     true  vfat      4293591040    4293525504
+Volume Name  Host           Share      Vmknic  Accessible  Mounted  Connections  Read-Only   isPE  Hardware Acceleration
+-----------  -------------  ---------  ------  ----------  -------  -----------  ---------  -----  ---------------------
+pve-nfs      192.168.120.1  /tank/nfs  None          true     true            1      false  false  Not Supported
+
+[stderr]
+
+Saved: evidence/V1/esxi-check-20261217-130533.txt
+[step] esxi check                         rc=0    36s  (t+4732s)
+
+--- result ---
+total 4732s; failed steps: none
+PASS: hybrid stack torn down and rebuilt from code

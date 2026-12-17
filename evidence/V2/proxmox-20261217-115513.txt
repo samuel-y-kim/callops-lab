@@ -1,0 +1,63 @@
+== stage 2: proxmox-ve, ZFS, VLAN bridge ==
+Enable succeeded: 
+[stdout]
+=== EVIDENCE stage 2 ===
+pve-manager/9.3.1/4cbab754a7da645d (running kernel: 7.0.14-34-pve)
+kernel: 7.0.14-34-pve
+nested KVM available: yes
+  pool: tank
+ state: ONLINE
+config:
+
+	NAME                     STATE     READ WRITE CKSUM
+	tank                     ONLINE       0     0     0
+	  disk/azure/scsi1/lun0  ONLINE       0     0     0
+
+Name         Type     Status     Total (KiB)      Used (KiB) Available (KiB)        %
+local         dir     active        65742576         5944728        56789184    9.04%
+tank      zfspool     active       129040384             408       129039976    0.00%
+eth0             UP             10.30.5.20/24 metric 100 fe80::6245:bdff:feed:7add/64 
+vmbr1            UNKNOWN        fe80::9c4e:7bff:fe00:80c7/64 
+vmbr1.10@vmbr1   UP             192.168.110.1/24 fe80::9c4e:7bff:fe00:80c7/64 
+vmbr1.20@vmbr1   UP             192.168.120.1/24 fe80::9c4e:7bff:fe00:80c7/64 
+active
+active
+active
+
+[stderr]
+
+== stage 3: template, clone, snapshots ==
+Enable succeeded: 
+[stdout]
+generating cloud-init ISO
+=== EVIDENCE stage 3 ===
+KVM acceleration: yes
+      VMID NAME                 STATUS     MEM(MiB)   BOOTDISK(GiB) PID       
+       101 app01                running    1024               3.00 20978     
+      9000 deb13-tmpl           stopped    1024               3.00 0         
+app01 (VLAN 10, 192.168.110.50) answers ping: yes (after 10s)
+ipconfig0: ip=192.168.110.50/24,gw=192.168.110.1
+net0: virtio=BC:24:11:76:24:EB,bridge=vmbr1,tag=10
+scsi0: tank:base-9000-disk-0/vm-101-disk-0,size=3G
+NAME                     USED  ORIGIN
+tank                     545M  -
+tank/base-9000-disk-0    544M  -
+tank/vm-101-cloudinit     76K  -
+tank/vm-101-disk-0       116K  tank/base-9000-disk-0@__base__
+tank/vm-9000-cloudinit    76K  -
+--- VM snapshot + rollback ---
+saving VM state and RAM using storage 'tank'
+232.00 B in 0s
+completed saving the VM state in 1s, saved 598.71 MiB
+snapshotting 'drive-scsi0' (tank:base-9000-disk-0/vm-101-disk-0)
+memory before rollback: 1536 MiB
+generating cloud-init ISO
+netdev net0: using 'host_mtu=1500' for migration compat
+memory after rollback:  1024 MiB (expected: 1024)
+app01 answers ping after rollback: yes (after 0s; status: status: running)
+--- ZFS dataset snapshot + rollback ---
+before rollback: v2-bad-change
+after rollback:  v1
+
+[stderr]
+

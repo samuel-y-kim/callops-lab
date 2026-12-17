@@ -1,12 +1,12 @@
 # Phase 7: Firewalls & Zero Trust
 
-Generated 2026-12-17 from `docs/requirements-matrix.md`. **16 requirement rows: 3 met, 6 partial, 0 built but untested, 7 not started.**
+Generated 2026-12-17 from `docs/requirements-matrix.md`. **16 requirement rows: 4 met, 6 partial, 0 built but untested, 6 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 🔵 Partial |
 | R5 | NGFW, VPNs, segmentation, Zero Trust | See F1–F4, Z1–Z4 | Per-row tests (Z2 ✅, Z4 ✅) | 🔵 Partial |
-| C3b | Hybrid redundancy | **Both** AWS tunnels in use + Azure gateway **active-active** | Kill one tunnel → traffic continues; failover time measured | ⬜ Not started |
+| C3b | Hybrid redundancy | **Both** AWS tunnels in use + Azure gateway **active-active** | Kill one tunnel → traffic continues; failover time measured. **PASS 2026-12-17 (`scripts/c3b_failover.sh`, `terraform/vpn`, `evidence/C3b/failover-20261217-121647.txt`):** VpnGw1AZ active-active (2 instances, 2 public IPs) × 2 AWS VPN connections = 4 IPsec tunnels, 4 eBGP sessions 64512 ⇄ 65515, all UP; Azure installs 10.20.0.0/16 via both instances (ECMP), AWS propagates 10.30.0.0/16 from the VGW. Probe: Azure VM → AWS app private IP every 0.53 s, 958 probes over 504 s. Kill 1 (Azure connection of the tunnel carrying routes deleted): 0 of 386 probes failed. Kill 2 (instance i1's other tunnel deleted too, so one whole Azure instance has no tunnel): 3 of 404 failed, at +28 to +30 s, longest probe gap 0.68 s, i.e. about 3 s of loss. `terraform apply` re-created both connections, 4/4 UP again 2 min later; stack destroyed after the drill. | ✅ Met |
 | C4 | Hybrid: DC ↔ cloud | FortiGate ⇄ AWS, Palo Alto ⇄ Azure, IPsec + BGP | VM on DC VLAN 10 reaches EC2 and the Azure VM by private IP | ⬜ Not started |
 | N7 | DC interconnects | Border leaf → NGFW → IPsec/BGP to both clouds | Traceroute DC → cloud via border leaf + firewall | ⬜ Not started |
 | N8 | Firewalls / VPNs | See F1–F4 | Per-row tests | ⬜ Not started |

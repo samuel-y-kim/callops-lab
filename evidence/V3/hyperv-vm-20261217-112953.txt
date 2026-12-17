@@ -1,0 +1,44 @@
+VHD download: 71%
+VHD download: 75%
+VHD download: 79%
+VHD download: 84%
+VHD download: 91%
+VHD download: 96%
+Base VHD: 9.5 GB
+Joining SRV01 to callops.lab...
+=== EVIDENCE ===
+
+Name    State Generation ProcessorCount MemGB
+----    ----- ---------- -------------- -----
+SRV01 Running          1              2     4
+
+
+
+VMName OperationMode AccessVlanId
+------ ------------- ------------
+              Access           10
+
+
+
+
+DNSHostName       : SRV01.callops.lab
+DistinguishedName : CN=SRV01,CN=Computers,DC=callops,DC=lab
+Enabled           : True
+
+
+
+
+InterfaceAlias IPAddress     
+-------------- ---------     
+Ethernet       192.168.10.100
+
+
+Domain: callops.lab
+Ping gateway 192.168.10.1: True
+SMB1 server: False
+
+
+Host ping SRV01 (192.168.10.100): False
+
+
+

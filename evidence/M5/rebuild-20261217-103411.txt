@@ -1,0 +1,17 @@
+=== M5 full hybrid rebuild @ Thu Dec 17 10:34:11 EST 2026 ===
+--- pre-check (what we are about to destroy works) ---
+
+######## 10:34:11 pre: smoke AWS
+aws http://32.198.33.19:8000 healthy after 10 s
+[step] pre: smoke AWS                     rc=0     2s  (t+3s)
+
+######## 10:34:14 pre: smoke Azure
+azure http://52.188.149.200:8000 healthy after 10 s
+[step] pre: smoke Azure                   rc=0     1s  (t+4s)
+
+######## 10:34:15 teardown proxmox
+[31m│[0m [0m[1m[31mError: [0m[0m[1mdeleting Extension (Subscription: "46b2074e-6546-47b1-b8a6-e1c31161a062"
+[31m│[0m [0mExtension Name: "AzurePolicyforLinux"): performing Delete: unexpected status 409 (409 Conflict) with error: OperationNotAllowed: Cannot modify extensions in the VM when the VM is not running.[0m
+[step] teardown proxmox                   rc=1   155s  (t+159s)
+
+######## 10:36:51 teardown onprem

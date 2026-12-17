@@ -1,0 +1,38 @@
+M5 full hybrid rebuild: summary, 2026-12-17
+Logs: evidence/M5/rebuild-20261217-104807.txt (pre-check, teardown, rebuild part 1), rebuild-20261217-114717.txt (part 2 + checks),
+evidence/S1/ad-net-dhcp-gpo-20261217-112846.txt + evidence/V3/hyperv-vm-20261217-112953.txt (AD step, run separately),
+evidence/V2/proxmox-20261217-115513.txt, evidence/V1/stage-images-20261217-120059.txt, evidence/V1/esxi-build-20261217-124055.txt,
+evidence/V1/esxi-check-20261217-130533.txt. Aborted attempts kept for the record: rebuild-20261217-103411.txt and -104022.txt.
+
+Pre-check 10:48     AWS app healthy, Azure app healthy -> teardown allowed
+
+Teardown                                 seconds
+  pve01 (Proxmox host + fabric + ESXi)      345
+  DCHOST01 (Hyper-V, AD, SRV01)             289
+  Azure app stack (VNet, NSG, VM; RG kept)  215
+  AWS stack (VPC, EC2, IAM, flow logs)      122
+  total                                     972   (16.2 min)
+
+Rebuild from code                        seconds
+  AWS stack                                 107
+  Azure app stack                           153
+  AI role assignment -> new VM identity      ~20
+  DCHOST01 + Hyper-V/AD DS/DHCP roles       470
+  AD forest, DHCP, GPOs, SRV01 join        ~1320  (run separately after the reboot-wait fix)
+  pve01 Proxmox stages 1-3                  821
+  Nexus + ESXi images laptop -> pve01      1799  (SHA-256 checked both ends; laptop upload speed)
+  Nexus 9300v fabric (4 switches)           596
+  nested ESXi build (+ ~15 min unattended)   41
+  compliance stack re-apply                 168
+  backup stack re-apply                     129  (Azure protected item unchanged: recovery points kept)
+  total                                   ~5620  (~94 min)
+
+Checks after rebuild: AWS + Azure apps healthy; SRV01 domain member + GPOs (AD member verify);
+leaf1/leaf2 OSPF to both spines + iBGP EVPN up, NX-OS 10.4(8); ESXi 8.0U3 build 24677879 with NFS datastore pve-nfs.
+Result: PASS, failed steps none.
+
+Found by the run, fixed in code:
+  1. Azure refuses to delete VM extensions while the VM is deallocated (409), incl. policy-deployed AzurePolicyfor* -> start VMs before destroy.
+  2. AD step started before the role-install reboot finished (ADDSDeployment missing) -> onprem_up.sh waits for the reboot.
+  3. Debian 13 full-upgrade pulls grub-pc, whose postinst fails non-interactively -> stage1.sh preseeds grub-pc/install_devices_empty.
+  4. ai stack needed -var azure_location in the rebuild script.

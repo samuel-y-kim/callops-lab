@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # M5: tear the hybrid stack down and rebuild it from code in one run; every step timed.
 #   bash scripts/m5_rebuild.sh            full run (~3 h): pre-check -> teardown -> rebuild -> checks
-#   bash scripts/m5_rebuild.sh rebuild    skip the teardown (resume after a failed rebuild step)
+#   bash scripts/m5_rebuild.sh rebuild [from-step]   skip the teardown; optionally skip rebuild steps until one whose name contains from-step
 # Scope: aws, azure (all but the resource group), onprem (DCHOST01: Hyper-V, AD, SRV01), proxmox (pve01:
 # Proxmox, ZFS, VLANs, Nexus fabric, nested ESXi). Not torn down, re-applied afterwards: ai (the OpenAI account name is soft-deleted for 48 h and other stacks pin it; its role assignment follows the new VM identity), backup (recovery points
 # are kept), compliance (audit history), state-backend (prevent_destroy). The resource group stays because the
@@ -14,7 +14,10 @@ VF=(-var-file=../aws/terraform.tfvars -var-file=../azure/terraform.tfvars)
 mkdir -p evidence/M5; LOG=evidence/M5/rebuild-$(date +%Y%m%d-%H%M%S).txt
 exec > >(tee "$LOG") 2>&1
 T0=$(date +%s); FAILED=()
-step() { local name=$1; shift; local t=$(date +%s); echo; echo "######## $(date +%T) $name"
+FROM=${2:-}
+step() { local name=$1; shift; local t=$(date +%s)
+  if [ -n "$FROM" ]; then [[ $name == *"$FROM"* ]] && FROM= || { echo "[skip] $name"; return 0; }; fi
+  echo; echo "######## $(date +%T) $name"
   "$@" < /dev/null; local rc=$?
   printf '[step] %-34s rc=%s  %4ss  (t+%ss)\n' "$name" $rc $(( $(date +%s)-t )) $(( $(date +%s)-T0 ))
   [ $rc -eq 0 ] || FAILED+=("$name"); return $rc; }
@@ -44,7 +47,7 @@ fi
 TR=$(date +%s)
 step "rebuild aws" tfs aws apply
 step "rebuild azure" tfs azure apply
-step "re-apply ai (new VM identity)" tfs ai apply
+step "re-apply ai (new VM identity)" tfs ai apply -var azure_location=eastus
 step "rebuild onprem host + roles" bash scripts/onprem_up.sh
 step "rebuild AD + net + SRV01" bash scripts/onprem_ad.sh
 step "rebuild proxmox stages 1-3" bash scripts/proxmox_up.sh

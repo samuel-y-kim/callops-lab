@@ -1,0 +1,135 @@
+=== C3b active-active VPN failover @ Thu Dec 17 12:16:48 EST 2026 ===
+Apply complete! Resources: 20 added, 0 changed, 0 destroyed.[0m
+apply took 2518s
+--- waiting for 4 tunnels UP and 4 BGP peers Connected ---
+12:59:09 tunnels UP 1/4, BGP Connected 6/4
+13:00:01 tunnels UP 2/4, BGP Connected 6/4
+13:00:50 tunnels UP 4/4, BGP Connected 6/4
+18.232.212.61	UP	1 BGP ROUTES
+35.173.39.186	UP	1 BGP ROUTES
+52.7.7.70	UP	1 BGP ROUTES
+184.194.157.91	UP	1 BGP ROUTES
+169.254.21.1	Connected	1
+169.254.22.5	Connecting	0
+169.254.22.1	Connected	1
+169.254.21.5	Connecting	0
+10.30.255.4	Unknown	0
+10.30.255.5	Connected	3
+169.254.21.1	Connecting	0
+169.254.22.5	Connected	1
+169.254.22.1	Connecting	0
+169.254.21.5	Connected	1
+10.30.255.4	Connected	3
+10.30.255.5	Unknown	0
+AWS app private IP 10.20.1.31
+=== C5 route export with the VPN up @ Thu Dec 17 13:01:14 EST 2026 ===
+--- AWS callops-public-rt (VGW-propagated routes) ---
+10.20.0.0/16	local	CreateRouteTable	active
+0.0.0.0/0	igw-0e929eb3cb4ebd7d4	CreateRoute	active
+10.30.0.0/16	vgw-0995de15779afc4db	EnableVgwRoutePropagation	active
+--- Azure callops-vm NIC effective routes ---
+Default	Active	10.30.0.0/16	VnetLocal	
+VirtualNetworkGateway	Active	10.20.0.0/16	VirtualNetworkGateway	10.30.255.4,10.30.255.5
+Default	Active	0.0.0.0/0	Internet	
+Default	Active	10.0.0.0/8	None	
+Default	Active	127.0.0.0/8	None	
+Default	Active	100.64.0.0/10	None	
+Default	Active	172.16.0.0/12	None	
+Default	Active	25.176.0.0/13	None	
+Default	Active	25.152.0.0/14	None	
+Default	Active	25.184.0.0/14	None	
+Default	Active	25.4.0.0/14	None	
+Default	Active	25.148.0.0/15	None	
+Default	Active	198.18.0.0/15	None	
+Default	Active	25.150.0.0/16	None	
+Default	Active	25.156.0.0/16	None	
+Default	Active	25.159.0.0/16	None	
+Default	Active	40.109.0.0/16	None	
+Default	Active	192.168.0.0/16	None	
+Default	Active	104.147.0.0/16	None	
+Default	Active	157.59.0.0/16	None	
+Default	Active	40.108.0.0/17	None	
+Default	Active	104.146.0.0/17	None	
+Default	Active	23.103.0.0/18	None	
+Default	Active	20.35.252.0/22	None	
+--- Azure gateway learned routes ---
+10.30.0.0/16	Network	10.30.255.4	
+169.254.21.1/32	Network	10.30.255.4	
+169.254.22.1/32	Network	10.30.255.4	
+169.254.22.5/32	IBgp	10.30.255.5	
+169.254.21.5/32	IBgp	10.30.255.5	
+10.20.0.0/16	EBgp	169.254.21.1	64512
+10.20.0.0/16	IBgp	10.30.255.5	64512
+10.20.0.0/16	EBgp	169.254.22.1	64512
+10.30.0.0/16	Network	10.30.255.5	
+169.254.21.1/32	IBgp	10.30.255.4	
+169.254.22.1/32	IBgp	10.30.255.4	
+169.254.22.5/32	Network	10.30.255.5	
+169.254.21.5/32	Network	10.30.255.5	
+10.20.0.0/16	EBgp	169.254.22.5	64512
+10.20.0.0/16	EBgp	169.254.21.5	64512
+10.20.0.0/16	IBgp	10.30.255.4	64512
+--- start probe on callops-vm ---
+Enable succeeded: 
+[stdout]
+1797530545.275093777 ok
+1797530545.804096630 ok
+1797530546.327283546 ok
+
+[stderr]
+Running as unit: c3probe.service
+
+AWS tunnel with accepted routes: 18.232.212.61 -> Azure connection callops-conn-aws-i1t1
+13:03:35 KILL 1: delete connection callops-conn-aws-i1t1 (one tunnel)
+13:04:31 deleted
+18.232.212.61	DOWN	IPSEC IS DOWN
+35.173.39.186	UP	1 BGP ROUTES
+52.7.7.70	UP	1 BGP ROUTES
+184.194.157.91	UP	1 BGP ROUTES
+169.254.21.1	Connecting	0
+169.254.22.5	Connected	1
+169.254.22.1	Connecting	0
+10.30.255.4	Connected	3
+10.30.255.5	Unknown	0
+169.254.21.1	Connected	1
+169.254.22.5	Connecting	0
+169.254.22.1	Connected	1
+10.30.255.4	Unknown	0
+10.30.255.5	Connected	2
+13:06:58 KILL 2: delete the other connection of Azure instance i1 (instance i1 has no tunnels left)
+13:07:56 deleted
+18.232.212.61	DOWN	IPSEC IS DOWN
+35.173.39.186	DOWN	IPSEC IS DOWN
+52.7.7.70	UP	1 BGP ROUTES
+184.194.157.91	UP	1 BGP ROUTES
+169.254.21.1	Connected	1
+169.254.22.1	Connected	1
+10.30.255.4	Unknown	0
+10.30.255.5	Connected	0
+169.254.21.1	Connecting	0
+169.254.22.1	Connecting	0
+10.30.255.4	Connected	3
+10.30.255.5	Unknown	0
+--- probe results ---
+probes 171, failed 0 (0.0%)
+no failed probe: zero downtime
+--- restore: terraform re-creates the deleted connections ---
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.[0m
+13:14:39 tunnels UP 2/4
+13:15:17 tunnels UP 2/4
+13:15:53 tunnels UP 2/4
+13:16:27 tunnels UP 4/4
+--- destroy vpn stack (gateway ~$0.36/h) ---
+Destroy complete! Resources: 20 destroyed.[0m
+total 4298s. Evidence: evidence/C3b/failover-20261217-121647.txt, evidence/C5/routes-vpn-20261217-121647.txt
+
+--- probe analysis on the VM (13:22) ---
+The in-script summary above ("probes 171 ... zero downtime") only saw the LAST 171 lines: az run-command returns at most
+~4 KB of output, so the full log was cut. Re-analysed on callops-vm over the whole /var/tmp/c3probe.log:
+probes 958 over 504 s (every 0.53 s), failed 3
+after kill 1 (one tunnel): 386 probes, 0 failed
+after kill 2 (whole Azure instance i1): 404 probes, 3 failed
+FAILs: +27.8s +29.4s +30.4s (from kill 2 start)
+largest gap between two probe results: 0.68 s
+=> one tunnel lost: no impact; one whole gateway instance lost: ~3 s of intermittent loss ~28 s in, then stable.
+scripts/c3b_failover.sh now runs this analysis on the VM.

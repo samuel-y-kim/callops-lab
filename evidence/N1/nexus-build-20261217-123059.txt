@@ -1,0 +1,24 @@
+Enable succeeded: 
+[stdout]
+spine1: boot order reset to sata0
+spine2: boot order reset to sata0
+leaf1: boot order reset to sata0
+generating cloud-init ISO
+generating cloud-init ISO
+generating cloud-init ISO
+=== EVIDENCE nexus build ===
+KVM acceleration: yes
+      VMID NAME                 STATUS     MEM(MiB)   BOOTDISK(GiB) PID       
+       201 spine1               running    10240             14.14 29071     
+       202 spine2               running    10240             14.14 29403     
+       211 leaf1                running    10240             14.14 29936     
+       212 leaf2                running    10240             14.14 31073     
+       311 h1                   running    1024               3.00 32989     
+       312 h2                   running    1024               3.00 33106     
+       313 h3                   running    1024               3.00 33225     
+               total        used        free      shared  buff/cache   available
+Mem:              62          47           8           0           7          14
+Switches take ~10-15 min to boot NX-OS. Then: bash scripts/nexus_up.sh check
+
+[stderr]
+

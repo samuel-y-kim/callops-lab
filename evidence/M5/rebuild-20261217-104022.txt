@@ -1,0 +1,42 @@
+=== M5 full hybrid rebuild @ Thu Dec 17 10:40:23 EST 2026 ===
+--- pre-check (what we are about to destroy works) ---
+
+######## 10:40:23 pre: smoke AWS
+aws http://32.198.33.19:8000 healthy after 10 s
+[step] pre: smoke AWS                     rc=0     2s  (t+3s)
+
+######## 10:40:25 pre: smoke Azure
+azure http://52.188.149.200:8000 healthy after 10 s
+[step] pre: smoke Azure                   rc=0     3s  (t+6s)
+
+######## 10:40:28 teardown proxmox
+[31mError loading the state: Required plugins are not installed: The installed provider plugins are not consistent with the packages selected in the dependency lock file:
+  - registry.terraform.io/hashicorp/azurerm: there is no package for registry.terraform.io/hashicorp/azurerm 4.81.0 cached in .terraform/providers
+  - registry.terraform.io/hashicorp/random: there is no package for registry.terraform.io/hashicorp/random 3.9.1 cached in .terraform/providers
+
+Terraform uses external plugins to integrate with a variety of different infrastructure services. To download the plugins required for this configuration, run:
+  terraform init
+
+Please ensure that your Terraform state exists and that you've
+configured it properly. You can use the "-state" flag to point
+Terraform at another state file.[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mdeleting Extension (Subscription: "46b2074e-6546-47b1-b8a6-e1c31161a062"
+[31m│[0m [0mExtension Name: "AzurePolicyforLinux"): performing Delete: unexpected status 409 (409 Conflict) with error: OperationNotAllowed: Cannot modify extensions in the VM when the VM is not running.[0m
+[step] teardown proxmox                   rc=1   137s  (t+143s)
+
+######## 10:42:45 teardown onprem
+[31mError loading the state: Required plugins are not installed: The installed provider plugins are not consistent with the packages selected in the dependency lock file:
+  - registry.terraform.io/hashicorp/random: there is no package for registry.terraform.io/hashicorp/random 3.9.1 cached in .terraform/providers
+  - registry.terraform.io/hashicorp/azurerm: there is no package for registry.terraform.io/hashicorp/azurerm 4.81.0 cached in .terraform/providers
+
+Terraform uses external plugins to integrate with a variety of different infrastructure services. To download the plugins required for this configuration, run:
+  terraform init
+
+Please ensure that your Terraform state exists and that you've
+configured it properly. You can use the "-state" flag to point
+Terraform at another state file.[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mdeleting Extension (Subscription: "46b2074e-6546-47b1-b8a6-e1c31161a062"
+[31m│[0m [0mExtension Name: "AzurePolicyforWindows"): performing Delete: unexpected status 409 (409 Conflict) with error: OperationNotAllowed: Cannot modify extensions in the VM when the VM is not running.[0m
+[step] teardown onprem                    rc=1   107s  (t+250s)
+
+######## 10:44:32 teardown azure (keep RG)

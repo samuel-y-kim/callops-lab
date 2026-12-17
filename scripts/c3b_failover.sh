@@ -59,14 +59,19 @@ K2=$(date +%s.%N); echo "$(date +%T) KILL 2: delete the other connection of Azur
 for c in ${INST}t1 ${INST}t2; do [ "$c" = "$KILL1" ] || az network vpn-connection delete -g $RG -n callops-conn-aws-$c; done
 echo "$(date +%T) deleted"; sleep 120; tunnels; bgp
 echo "--- probe results ---"
-LOG=$(vm "systemctl stop c3probe; cat /var/tmp/c3probe.log")
-echo "$LOG" | awk -v k1=$K1 -v k2=$K2 '
-  $2=="ok"||$2=="FAIL" { n++; if($2=="FAIL"){f++; if(!s) s=$1; e=$1} else if(s){ g=e-s+0.5; if(g>mg){mg=g; ms=s}; s=0 } }
-  END { if(s){g=e-s+0.5; if(g>mg){mg=g; ms=s}}
-        printf "probes %d, failed %d (%.1f%%)\n", n, f, 100*f/(n?n:1)
-        if(mg>0) printf "longest outage %.1f s, starting %.1f s after kill 1 / %.1f s after kill 2\n", mg, ms-k1, ms-k2; else print "no failed probe: zero downtime" }'
-echo "$LOG" | awk '$2=="FAIL"' | head -20
-echo "--- restore: terraform re-creates the deleted connections ---"
+# analyse on the VM: run-command output is capped at ~4 KB, too small for the whole probe log
+cat > /tmp/c3b-analyse.sh <<EOF
+systemctl stop c3probe
+awk -v k1=$K1 -v k2=$K2 '
+ { n++; if(\$2=="FAIL") f++; if(p){ g=\$1-p; if(g>mg) mg=g } p=\$1; if(n==1) first=\$1 }
+ \$1>=k1 && \$1<k2 { a++; if(\$2=="FAIL") af++ }  \$1>=k2 { b++; if(\$2=="FAIL") { bf++; ft[bf]=\$1 } }
+ END { printf "probes %d over %.0f s (every %.2f s), failed %d\n", n, p-first, (p-first)/n, f
+       printf "after kill 1 (one tunnel): %d probes, %d failed\n", a, af
+       printf "after kill 2 (whole Azure instance): %d probes, %d failed\n", b, bf
+       printf "FAILs at (s from kill 2):"; for(i=1;i<=bf;i++) printf " %+.1f", ft[i]-k2; print ""
+       printf "largest gap between two probe results: %.2f s\n", mg }' /var/tmp/c3probe.log
+EOF
+az vm run-command invoke -g $RG -n $AZVM --command-id RunShellScript --scripts @/tmp/c3b-analyse.sh --query "value[0].message" -o tsvecho "--- restore: terraform re-creates the deleted connections ---"
 (cd terraform/vpn && terraform apply -auto-approve -input=false -var azure_location=$LOC 2>&1 | grep -E '^Apply complete|Error')
 for i in $(seq 1 20); do up=$(tunnels | grep -c UP); echo "$(date +%T) tunnels UP $up/4"; [ "$up" -eq 4 ] && break; sleep 30; done
 if [ "$MODE" != keep ]; then
