@@ -9,10 +9,10 @@ Generated 2026-12-16 from `docs/requirements-matrix.md` by `scripts/phase_report
 | [3](phase-03.md) | HA, backup, DR | 9 | 8 | 1 | 0 | 0 |
 | [4](phase-04.md) | Hardening & compliance | 11 | 6 | 5 | 0 | 0 |
 | [5](phase-05.md) | Virtualization & servers | 9 | 6 | 3 | 0 | 0 |
-| [6](phase-06.md) | Nexus fabric | 7 | 3 | 3 | 0 | 1 |
+| [6](phase-06.md) | Nexus fabric | 7 | 4 | 2 | 0 | 1 |
 | [7](phase-07.md) | Firewalls & Zero Trust | 16 | 2 | 7 | 0 | 7 |
 | [8](phase-08.md) | Migrations & cutovers | 11 | 5 | 6 | 0 | 0 |
 | [9](phase-09.md) | Productize as toolkit | 9 | 1 | 7 | 0 | 1 |
 | [10](phase-10.md) | Docs, demo, teardown | 0 | 0 | 0 | 0 | 0 |
 
-Whole matrix: 69 rows: 35 met, 26 partial, 0 built but untested, 8 not started. Rows shared by several phases are counted in each of them.
+Whole matrix: 69 rows: 36 met, 25 partial, 0 built but untested, 8 not started. Rows shared by several phases are counted in each of them.

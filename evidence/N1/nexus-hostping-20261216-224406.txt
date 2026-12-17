@@ -1,0 +1,50 @@
+Enable succeeded: 
+[stdout]
+=== N5 host-to-host ping (2026-12-17T03:44:30+00:00) ===
+201 running; 202 running; 211 running; 212 running; 311 running; 312 stopped; 313 stopped; 
+generating cloud-init ISO
+generating cloud-init ISO
+fabric up (leaf1 nve peers Up) after 30s
+generating cloud-init ISO
+N5PING-BEGIN 172.16.10.12
+PING 172.16.10.12 (172.16.10.12) 56(84) bytes of data.
+64 bytes from 172.16.10.12: icmp_seq=1 ttl=64 time=12.2 ms
+64 bytes from 172.16.10.12: icmp_seq=2 ttl=64 time=5.46 ms
+64 bytes from 172.16.10.12: icmp_seq=3 ttl=64 time=6.26 ms
+64 bytes from 172.16.10.12: icmp_seq=4 ttl=64 time=6.17 ms
+64 bytes from 172.16.10.12: icmp_seq=5 ttl=64 time=5.36 ms
+--- 172.16.10.12 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4007ms
+rtt min/avg/max/mdev = 5.360/7.085/12.184/2.574 ms
+N5PING-END 172.16.10.12 rc=0
+N5PING-BEGIN 172.16.20.13
+PING 172.16.20.13 (172.16.20.13) 56(84) bytes of data.
+64 bytes from 172.16.20.13: icmp_seq=2 ttl=62 time=16.0 ms
+64 bytes from 172.16.20.13: icmp_seq=3 ttl=62 time=6.56 ms
+64 bytes from 172.16.20.13: icmp_seq=4 ttl=62 time=6.57 ms
+64 bytes from 172.16.20.13: icmp_seq=5 ttl=62 time=5.70 ms
+--- 172.16.20.13 ping statistics ---
+5 packets transmitted, 4 received, 20% packet loss, time 4011ms
+rtt min/avg/max/mdev = 5.704/8.699/15.962/4.207 ms
+N5PING-END 172.16.20.13 rc=0
+[35m172.16.10.12 [0mdev [36meth0 [0mlladdr [33mbc:24:11:d3:1a:cc [0mREACHABLE 
+[35m172.16.10.1 [0mdev [36meth0 [0mlladdr [33m00:00:22:22:33:33 [0mREACHABLE 
+ci-info: no authorized SSH keys fingerprints found for user callops.
+<14>Dec 17 03:46:37 cloud-init: #############################################################
+<14>Dec 17 03:46:37 cloud-init: -----BEGIN SSH HOST KEY FINGERPRINTS-----
+<14>Dec 17 03:46:37 cloud-init: 256 SHA256:ra64c/yNUwW0N1UG9jasp3L5AzlKpsYcTuXGWMmk06Y root@h1 (ECDSA)
+<14>Dec 17 03:46:37 cloud-init: 256 SHA256:Wk9xUGnL0x2rGBqVeGttaM+qoCM43qB4vlUJ/2iBD4M root@h1 (ED25519)
+<14>Dec 17 03:46:37 cloud-init: 3072 SHA256:ZW7+r80LK9MvO+pPxzGo9tnvU+jy2IAzhJynFAV5c3k root@h1 (RSA)
+<14>Dec 17 03:46:37 cloud-init: -----END SSH HOST KEY FINGERPRINTS-----
+<14>Dec 17 03:46:37 cloud-init: #############################################################
+-----BEGIN SSH HOST KEY KEYS-----
+ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGqjfv4Q+4WimPF+eIF8lME1BSXHOJ3VoDnhSnpPyzeYbp03lrjrKQDUjQFcy1LtZldebViQOs4WOGmJaf4y+JA= root@h1
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLSHBG195dRCsUcfzndktEz5bpQeZVRd0NZRXbvOg2+ root@h1
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC1Yh8/wBAZ3otZQtUDkZatpOfl1H5rRoHRwsqU15+tCQz7IIL79vxOsblEZIrxpZmTwi9GeLqfyHdVh/+9rbWZKEEyJqzgE9Q3XNtvARd7vNTBY2yyOw+wyZ54tWBA0+ukZsroePpbokT0zRJsy+skgKA2AY1y8ADoIpwpsnG/KN38c3rq6LG7XwJVHoI8ik0JjhOWF0naqNHhl0DqVByeFq82gfWiF3O7aeKjeY0fg3Eb1nl2gKGwLB9nzj7fcQRbAq8qXKoYkm1TtaJmOjfiJ+gdC7+dunsdfINTmzDGQCZ7HJjEcZ5Fxxgr5LWt/KUz4H8N9G5d1+ztdGqrvVD4gC41ZimXExQHacu+aLhcupg4QpirATrHy/YqtWBIBhHDJtoVkspFkTFRQSH7mRDXYf1aF43KT8lrqyYYpT9R8QA0ppiSSUGCMFt5tOapJMayngtZwv/4NMbZ4X5DkYPA18e3PfWcQ95+lW/bshnON668QL9C8zkd3ensMJeRFX0= root@h1
+-----END SSH HOST KEY KEYS-----
+[   45.065408] cloud-init[364]: Cloud-init v. 25.1.4 finished at Thu, 17 Dec 2026 03:46:37 +0000. Datasource DataSourceNoClo
+PASS: h1 (leaf1) -> h2 (leaf2) same VLAN 10 over VXLAN
+PASS: h1 (leaf1 VLAN 10) -> h3 (leaf2 VLAN 20) routed over L3 VNI
+
+[stderr]
+
