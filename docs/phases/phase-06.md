@@ -1,6 +1,6 @@
 # Phase 6: Nexus fabric
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **7 requirement rows: 4 met, 2 partial, 0 built but untested, 1 not started.**
+Generated 2026-12-17 from `docs/requirements-matrix.md`. **7 requirement rows: 4 met, 2 partial, 0 built but untested, 1 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|

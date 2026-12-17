@@ -24,4 +24,4 @@
 | 6 | Keep source 48 h | leave ESXi VM off, snapshot kept | — | power on source |
 
 ## Executed
-Phase 8, after V1 (ESXi) and V2 (Proxmox) are complete.
+2026-12-16 20:28 ET by `scripts/esxi_up.sh move` (`evidence/M1/esxi-move-20261216-202803.txt`). Deviations: (1) the source check on ESXi could not run, because guests cannot power on in the triple-nested ESXi (VMM fault 13, see V1); (2) steps 2–3 used `qm disk import` of the VMDK straight from the shared NFS datastore instead of an OVF export (no ovftool on the host), with the same rollback (`qm destroy`, re-register on ESXi). Steps 4–5 ran as written: VLAN 10 on vmbr1, app check `callops-app-ok` 15 s after start.

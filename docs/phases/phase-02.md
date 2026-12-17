@@ -1,12 +1,12 @@
 # Phase 2: Hybrid VPN + AI
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **5 requirement rows: 1 met, 4 partial, 0 built but untested, 0 not started.**
+Generated 2026-12-17 from `docs/requirements-matrix.md`. **5 requirement rows: 1 met, 4 partial, 0 built but untested, 0 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R4 | AWS, Azure, hybrid connectivity | See C1–C4 | Per-row tests | 🔵 Partial |
 | C3 | Hybrid: cloud ↔ cloud | AWS VGW ⇄ Azure VpnGw1AZ, IPsec + eBGP 64512/65515 | Tunnel UP, BGP Connected, routes learned both sides, private ping + curl. **PASS 2026-12-15:** tunnel 1 UP, BGP Connected, 10.20/16 ⇄ 10.30/16 learned, 4/4 ping 5.5 ms avg, curl 200 (`evidence/C3/`) | ✅ Met |
-| C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests **2026-12-16 route export** (`evidence/C5/routes-20261216-*.txt`): AWS lab VPC 10.20.0.0/16 = 1 public RT (0.0.0.0/0 → IGW) + unused main RT; Azure callops-vm effective routes = VnetLocal 10.30.0.0/16 + Internet default. No VPN-learned routes on either side (VPN gateways not deployed right now), no private subnet/NAT yet. Remaining: private subnet + NAT, re-export with VPN up. | 🔵 Partial |
+| C5 | Cloud networking | Route tables, propagation, SG/NSG, private subnets, NAT design | Route table exports + traffic tests **2026-12-16 route export** (`evidence/C5/routes-20261216-*.txt`): AWS lab VPC 10.20.0.0/16 = 1 public RT (0.0.0.0/0 → IGW) + unused main RT; Azure callops-vm effective routes = VnetLocal 10.30.0.0/16 + Internet default. No VPN-learned routes on either side (VPN gateways not deployed right now), no private subnet/NAT yet. **Private subnet + NAT PASS 2026-12-17 09:38 (`terraform/natdemo`, `scripts/c5_nat_test.sh`, `evidence/C5/nat-test-20261217-092834.txt`):** callops-private got its own route table 0.0.0.0/0 → NAT gateway in callops-public (public RT still → IGW); test host there has no public IP and no inbound rule, registered with SSM through the NAT, and its egress IP = the NAT Elastic IP; SG allows 443 out only, so HTTP 80 out is blocked. Stack destroyed after the test (NAT ~$32/month). Remaining: re-export routes with the VPN up (VPN-learned routes). | 🔵 Partial |
 | N3 | BGP | iBGP EVPN in the fabric + eBGP to firewalls and clouds | `show bgp l2vpn evpn summary` Established; cloud BGP up (cloud eBGP ✅ 2026-12-15) **2026-12-16:** Fabric iBGP EVPN (spine RR) written, not yet run. **Fabric PASS 17:46:** iBGP EVPN AS 65001, both leaves Established to both spine RRs, 5–7 prefixes each (`evidence/N1/nexus-summary-20261216-174619.txt`). Remaining: eBGP to firewalls (firewall phase). | 🔵 Partial |
 | F4 | VPNs | Cloud ↔ cloud + DC ↔ cloud IPsec | See C3 (✅), C4 | 🔵 Partial |
 

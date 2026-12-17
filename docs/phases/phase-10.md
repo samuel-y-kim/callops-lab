@@ -1,6 +1,6 @@
 # Phase 10: Docs, demo, teardown
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **0 requirement rows: 0 met, 0 partial, 0 built but untested, 0 not started.**
+Generated 2026-12-17 from `docs/requirements-matrix.md`. **0 requirement rows: 0 met, 0 partial, 0 built but untested, 0 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|

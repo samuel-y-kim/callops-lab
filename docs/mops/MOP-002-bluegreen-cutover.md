@@ -23,4 +23,4 @@
 | 4 | Retire blue | scale blue ASG to 0 after hypercare | — | scale back to 2 |
 
 ## Executed
-Rollback path already proven by the Ansible rollback drill (D3, 2026-12-16). Full run in phase 8.
+2026-12-16 15:10–15:16 ET, CHG-20261216-02, by `scripts/bluegreen_cutover.sh` (`evidence/M4/bluegreen-20261216-151042.txt`): pre-checks P1–P2 (2 healthy targets in each group), step 1 at 90/10, step 2 at 0/100, then the step 1–2 rollback **actually run** in the window (100/0 blue: API call 3.8 s, all traffic on blue after 16.7 s), then rolled forward. 672 requests, 0 failed. Steps 3–4 (24 h hold, retire blue) replaced by an immediate teardown in the lab to stop cost. First attempt 14:31 stopped with 4 failed requests caused by the test client's DNS, not the ALB; fixed and re-run (see the post-change report).

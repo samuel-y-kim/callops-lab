@@ -1,6 +1,6 @@
 # Phase 4: Hardening & compliance
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **11 requirement rows: 6 met, 5 partial, 0 built but untested, 0 not started.**
+Generated 2026-12-17 from `docs/requirements-matrix.md`. **11 requirement rows: 6 met, 5 partial, 0 built but untested, 0 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|

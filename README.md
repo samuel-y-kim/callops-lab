@@ -7,7 +7,30 @@ monitoring, with an operations runbook and a shift-handoff process for global te
 > The app is deliberately tiny. The project is about **how it's deployed, secured, monitored
 > and operated**.
 
-## Architecture
+## Where the lab stands (Dec 2026)
+
+The lab grew into a hybrid data-center + multi-cloud deployment, tracked row by row against a
+Senior DC & Cloud Deployment Engineer job description in
+[`docs/requirements-matrix.md`](docs/requirements-matrix.md) (status per phase:
+[`docs/phases/`](docs/phases/README.md); evidence per row: [`evidence/`](evidence/) and
+[`docs/evidence-index.md`](docs/evidence-index.md)).
+
+| Area | What runs, and how it was proven | Code |
+|---|---|---|
+| "On-prem" DC | Proxmox VE 9 host on Azure (nested KVM, ZFS, VLAN 10/20); Windows AD + Hyper-V host; nested ESXi 8 with an NFS datastore | `terraform/proxmox`, `terraform/onprem`, `scripts/proxmox/` |
+| DC fabric | 2-spine / 2-leaf Nexus 9300v: OSPF underlay, iBGP EVPN, VXLAN VNI 10010/10020 + L3 VNI, anycast gateway; host-to-host L2 and routed pings across the fabric | `network/nexus/`, `scripts/nexus_up.sh` |
+| Cloud | AWS VPC + EC2, Azure VNet + VM; HA behind an ALB/ASG and an Azure LB; private subnet + NAT design tested | `terraform/aws`, `azure`, `ha`, `azure-ha`, `natdemo` |
+| Hybrid | AWS ⇄ Azure IPsec VPN with BGP | `terraform/vpn`, `docs/mops/MOP-001` |
+| Resilience | Failover, backup and restore drills in both clouds; Ansible rollback drill | `scripts/*_drill*.sh`, `scripts/*failover*.sh` |
+| Security | CIS hardening (Lynis, Windows CIS), Azure Policy NIST/ISO, AWS Config, Checkov in CI with a risk register for every accepted finding | `ansible/`, `terraform/compliance`, `docs/risk-register.md` |
+| Migrations | ESXi → Proxmox move, hardware refresh with 0 failed requests, DC VM → AWS (VM Import) and → Azure (VHD), blue/green release with a live rollback | `scripts/esxi_up.sh`, `hw_refresh.sh`, `m3_migrate.sh`, `bluegreen_cutover.sh` |
+| Operations | MOPs with a rollback per step, change notice + post-change report, US ⇄ India shift handoff, RACI, status report | `docs/mops/`, `docs/templates/`, `docs/pmo/` |
+
+Not built yet: the NGFW rows (FortiGate / Palo Alto VM-Series, marketplace licences), Azure
+active-active VPN gateway, and the one-shot full rebuild (M5). The original single-VM quick start
+below still works.
+
+## Architecture (original quick start)
 
 ```
  Laptop / "on-prem DC"           GitHub Actions
@@ -103,7 +126,8 @@ variables. Without them, the app uses a free rule-based summary.
 - **IMDSv2 required** on EC2, which blocks a common credential-theft attack (SSRF).
 - **Security group allows only my IP** on the app port. In production this would sit behind
   a load balancer and a WAF.
-- **No NAT gateway** (about $32/month). The private subnet is ready for a database.
+- **No NAT gateway left running** (about $32/month). The private subnet + NAT design is proven
+  on demand by `scripts/c5_nat_test.sh`, which builds it, tests egress, and destroys it.
 - **Same container everywhere**: laptop, AWS and Azure run the same Dockerfile.
 - **AI fails gracefully**: if Azure OpenAI is down, calls still get summarized and an alert
   fires (`AIFallbackActive`). The service degrades instead of going down.
@@ -112,8 +136,8 @@ variables. Without them, the app uses a free rule-based summary.
 - **Secrets stay out of git**: `.tfvars` and state files are git-ignored.
 
 ## Next steps
-- Remote Terraform state in S3 with DynamoDB locking
-- Application Load Balancer + Auto Scaling Group across two availability zones
+- Remote Terraform state in S3 with DynamoDB locking, shared modules (matrix row A1)
 - Deploy from CI to AWS using GitHub OIDC (no long-lived AWS keys)
 - EKS/AKS deployment using `k8s/app.yaml`
-- Site-to-site VPN from the VPC to an on-prem network
+- NGFW phase: FortiGate ⇄ AWS and Palo Alto ⇄ Azure, DC VLAN 10 ↔ 20 segmentation (F1–F4, C4, N7)
+- Done since the first version: ALB + ASG across two AZs (HA), AWS ⇄ Azure site-to-site VPN (C3)

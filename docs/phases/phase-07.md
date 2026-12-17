@@ -1,6 +1,6 @@
 # Phase 7: Firewalls & Zero Trust
 
-Generated 2026-12-16 from `docs/requirements-matrix.md`. **16 requirement rows: 2 met, 7 partial, 0 built but untested, 7 not started.**
+Generated 2026-12-17 from `docs/requirements-matrix.md`. **16 requirement rows: 2 met, 7 partial, 0 built but untested, 7 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|

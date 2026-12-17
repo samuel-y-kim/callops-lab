@@ -1,0 +1,10 @@
+=== A5 tag audit @ Thu Dec 17 09:27:19 EST 2026 ===
+== Azure: resources in callops-rg-eastus missing Project or ManagedBy ==
+(none)
+(not counted: managed run-command records callops-pve01/diag1797454529)
+total Azure resources: 25
+== AWS: tagged callops-lab resources ==
+35
+== AWS: EC2/EBS/VPC resources without Project tag (live ones only) ==
+--- result ---
+PASS: every live lab resource carries the tagging standard

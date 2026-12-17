@@ -1,0 +1,24 @@
+=== C5 private subnet + NAT test @ Thu Dec 17 09:28:34 EST 2026 ===
+applied in 528s: NAT EIP 52.72.110.7, test host i-02b1758e91497bc62 (10.20.2.174)
+test host public IP (expect None): None
+SSM agent online after 544s (it reached SSM through the NAT: no public IP, no IGW route)
+--- from inside the private host ---
+egress-ip=52.72.110.7
+default via 10.20.2.1 dev ens5 proto dhcp src 10.20.2.174 metric 512 
+10.20.0.2 via 10.20.2.1 dev ens5 proto dhcp src 10.20.2.174 metric 512 
+10.20.2.0/24 dev ens5 proto kernel scope link src 10.20.2.174 metric 512 
+http-80=000
+http-80=blocked
+--- route tables in the VPC ---
+-----------------------------------------------------------------------------------------------------------
+|                                           DescribeRouteTables                                           |
++------------------------------------------------------+---------------------+----------------------------+
+|                        routes                        |         rt          |          subnets           |
++------------------------------------------------------+---------------------+----------------------------+
+|  10.20.0.0/16->local                                 |  None               |                            |
+|  10.20.0.0/16->local0.0.0.0/0->igw-09de9482a2b395ba7 |  callops-public-rt  |  subnet-0862e6d325dad658f  |
+|  10.20.0.0/16->local0.0.0.0/0->nat-072c7e756ea07ff98 |  callops-private-rt |  subnet-0554f996b73183072  |
++------------------------------------------------------+---------------------+----------------------------+
+--- result ---
+PASS: private host egress IP 52.72.110.7 = NAT EIP; no public IP; SSM managed through NAT
+natdemo stack destroyed (NAT, EIP, route table, test host); total 750s
