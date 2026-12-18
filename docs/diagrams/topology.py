@@ -30,7 +30,6 @@ def panel(x, y, w, h, title, stroke, fill, tcol):
 
 
 def region(x, y, w, h, label, col):
-    add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="none" stroke="{col}" stroke-width="3" stroke-dasharray="8 7"/>')
     add(f'<text x="{x + 18}" y="{y + 36}" class="rl" fill="{col}">{esc(label)}</text>')
 
 
