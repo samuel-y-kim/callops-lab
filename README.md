@@ -25,6 +25,7 @@ Senior DC & Cloud Deployment Engineer job description in
 | Security | CIS hardening (Lynis, Windows CIS), Azure Policy NIST/ISO, AWS Config, Checkov in CI with a risk register for every accepted finding | `ansible/`, `terraform/compliance`, `docs/risk-register.md` |
 | Migrations | ESXi → Proxmox move, hardware refresh with 0 failed requests, DC VM → AWS (VM Import) and → Azure (VHD), blue/green release with a live rollback | `scripts/esxi_up.sh`, `hw_refresh.sh`, `m3_migrate.sh`, `bluegreen_cutover.sh` |
 | Firewalls | FortiGate-VM 7.6 (DC edge) with IPsec + BGP to AWS and to a Palo Alto VM-Series 12.1 in Azure; tested allow, deny + log, EICAR blocked on both, Palo Alto App-ID cutting non-HTTP bytes on the web port; deployed per test, then destroyed (PAYG) | `terraform/firewalls`, `scripts/fw_up.sh`, `scripts/fw_test.sh`, `scripts/pa_config.py` |
+| Deployment toolkit (v1.0.0) | New customer = `scripts/new_customer.sh` + one pull request; dev/staging/prod per customer, each with its own locked S3 state key; PR → Checkov + tests + plan → approval → apply → SSM health check; GitHub OIDC roles (no stored keys); Ansible renders Nexus, FortiGate and Palo Alto configs from one YAML file, CI checks them against the lab configs | `terraform/customer`, `terraform/modules`, `terraform/cicd-oidc`, `toolkit/`, `docs/toolkit/new-customer.md` |
 | Operations | MOPs with a rollback per step, change notice + post-change report, US ⇄ India shift handoff, RACI, status report | `docs/mops/`, `docs/templates/`, `docs/pmo/` |
 
 Whole lab rebuilt from code in one run (M5: teardown 16 min, rebuild ~94 min). Status 2026-12-18: 69 of 69
@@ -137,8 +138,15 @@ variables. Without them, the app uses a free rule-based summary.
 - **Secrets stay out of git**: `.tfvars` and state files are git-ignored.
 
 ## Next steps
-- Remote Terraform state in S3 with DynamoDB locking, shared modules (matrix row A1)
-- Deploy from CI to AWS using GitHub OIDC (no long-lived AWS keys)
+- Turn on real CI deploys: set repo variables `AWS_PLAN_ROLE_ARN` and `AWS_DEPLOY_ROLE_ARN` (OIDC roles exist; left unset so pushes don't create billable EC2)
 - EKS/AKS deployment using `k8s/app.yaml`
-- Vendor NGFWs: deploy `terraform/firewalls` (FortiGate ⇄ AWS, Palo Alto in Azure) in place of edge1 (F1–F4)
-- Done since the first version: ALB + ASG across two AZs (HA), active-active AWS ⇄ Azure VPN (C3/C3b), DC ⇄ cloud via the border leaf (C4/N7), remote state + shared module (A1), full rebuild (M5)
+- Azure side of the toolkit: customer module for Azure + federated credential for CI
+- Toolkit Ansible roles pushed to live FortiGate / Palo Alto (rendered + checked today; firewalls are deployed only per test)
+- Load test across the Nexus fabric (iperf) to replace the design estimates on the scale slide
+
+## Done since the first version
+- ALB + ASG across two AZs; Azure LB + scale set (HA drills)
+- Active-active AWS ⇄ Azure VPN with BGP (C3/C3b); DC ⇄ cloud via the border leaf (C4/N7)
+- Remote state in S3 with locking + shared modules (A1); full rebuild from code (M5)
+- Vendor NGFWs: FortiGate ⇄ AWS and Palo Alto in Azure, 7/7 tests passed, then destroyed (F1–F4)
+- Deployment toolkit v1.0.0 with GitHub OIDC (see `CHANGELOG.md`)
