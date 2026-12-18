@@ -137,7 +137,11 @@ variables. Without them, the app uses a free rule-based summary.
   infrastructure code never reaches `main`.
 - **Secrets stay out of git**: `.tfvars` and state files are git-ignored.
 
-## Done since the first version
+## Project status: complete
+
+All 69 requirements met; release v1.0.0 tagged.
+
+### Done since the first version
 - ALB + ASG across two AZs; Azure LB + scale set (HA drills)
 - Active-active AWS ⇄ Azure VPN with BGP (C3/C3b); DC ⇄ cloud via the border leaf (C4/N7)
 - Remote state in S3 with locking + shared modules (A1); full rebuild from code (M5)
