@@ -136,9 +136,16 @@ variables. Without them, the app uses a free rule-based summary.
   infrastructure code never reaches `main`.
 - **Secrets stay out of git**: `.tfvars` and state files are git-ignored.
 
-## Next steps
-- Remote Terraform state in S3 with DynamoDB locking, shared modules (matrix row A1)
-- Deploy from CI to AWS using GitHub OIDC (no long-lived AWS keys)
+## Status and next steps
+
+Done (v1.0.0, Dec 18, 2026; 69 of 69 requirements met):
+- Remote Terraform state in S3 with native locking (`use_lockfile`, Terraform 1.10+, no DynamoDB table needed) and shared modules (A1)
+- Deployment toolkit: customer stack from modules, dev/staging/prod per customer, PR → plan → approval → apply,
+  Ansible for Nexus, FortiGate and Palo Alto from one YAML file ([guide](docs/toolkit/new-customer.md))
+- GitHub OIDC roles in AWS (`terraform/cicd-oidc`), so CI needs no long-lived AWS keys
+- Vendor NGFWs: FortiGate ⇄ AWS and Palo Alto in Azure deployed from `terraform/firewalls`; all 7 tests passed (F1–F4), then destroyed to stop cost
+- Earlier: ALB + ASG across two AZs (HA), active-active AWS ⇄ Azure VPN (C3/C3b), DC ⇄ cloud via the border leaf (C4/N7), full rebuild (M5)
+
+Next:
+- Turn on CI deploys: set the repo variables `AWS_PLAN_ROLE_ARN` / `AWS_DEPLOY_ROLE_ARN` and the `staging` / `prod` approval environments (left off on purpose: the sample customers would deploy real instances)
 - EKS/AKS deployment using `k8s/app.yaml`
-- Vendor NGFWs: deploy `terraform/firewalls` (FortiGate ⇄ AWS, Palo Alto in Azure) in place of edge1 (F1–F4)
-- Done since the first version: ALB + ASG across two AZs (HA), active-active AWS ⇄ Azure VPN (C3/C3b), DC ⇄ cloud via the border leaf (C4/N7), remote state + shared module (A1), full rebuild (M5)
