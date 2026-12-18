@@ -18,17 +18,17 @@ Senior DC & Cloud Deployment Engineer job description in
 | Area | What runs, and how it was proven | Code |
 |---|---|---|
 | "On-prem" DC | Proxmox VE 9 host on Azure (nested KVM, ZFS, VLAN 10/20); Windows AD + Hyper-V host; nested ESXi 8 with an NFS datastore | `terraform/proxmox`, `terraform/onprem`, `scripts/proxmox/` |
-| DC fabric | 2-spine / 2-leaf Nexus 9300v: OSPF underlay, iBGP EVPN, VXLAN VNI 10010/10020 + L3 VNI, anycast gateway; host-to-host L2 and routed pings across the fabric | `network/nexus/`, `scripts/nexus_up.sh` |
+| DC fabric | 2-spine / 2-leaf Nexus 9300v: OSPF underlay, iBGP EVPN, VXLAN VNI 10010/10020 + L3 VNI, anycast gateway; host-to-host L2 and routed pings across the fabric; border leaf eBGP to the DC edge (edge1: FRR + nftables zones, deny + log) | `network/nexus/`, `scripts/nexus_up.sh`, `scripts/edge_up.sh` |
 | Cloud | AWS VPC + EC2, Azure VNet + VM; HA behind an ALB/ASG and an Azure LB; private subnet + NAT design tested | `terraform/aws`, `azure`, `ha`, `azure-ha`, `natdemo` |
-| Hybrid | AWS ⇄ Azure IPsec VPN with BGP | `terraform/vpn`, `docs/mops/MOP-001` |
+| Hybrid | AWS ⇄ Azure active-active IPsec VPN with BGP (4 tunnels; tunnel loss 0 drops, instance loss ~3 s); DC fabric host reaches EC2 and the Azure VM by private IP through the border leaf and edge | `terraform/vpn`, `scripts/c3b_failover.sh`, `scripts/c4_dc_cloud.sh`, `docs/mops/MOP-001` |
 | Resilience | Failover, backup and restore drills in both clouds; Ansible rollback drill | `scripts/*_drill*.sh`, `scripts/*failover*.sh` |
 | Security | CIS hardening (Lynis, Windows CIS), Azure Policy NIST/ISO, AWS Config, Checkov in CI with a risk register for every accepted finding | `ansible/`, `terraform/compliance`, `docs/risk-register.md` |
 | Migrations | ESXi → Proxmox move, hardware refresh with 0 failed requests, DC VM → AWS (VM Import) and → Azure (VHD), blue/green release with a live rollback | `scripts/esxi_up.sh`, `hw_refresh.sh`, `m3_migrate.sh`, `bluegreen_cutover.sh` |
 | Operations | MOPs with a rollback per step, change notice + post-change report, US ⇄ India shift handoff, RACI, status report | `docs/mops/`, `docs/templates/`, `docs/pmo/` |
 
-Not built yet: the NGFW rows (FortiGate / Palo Alto VM-Series, marketplace licences), Azure
-active-active VPN gateway, and the one-shot full rebuild (M5). The original single-VM quick start
-below still works.
+Whole lab rebuilt from code in one run (M5: teardown 16 min, rebuild ~94 min). Status 2026-12-17: 55 of 69
+matrix rows met. Not deployed yet: the vendor NGFWs (FortiGate / Palo Alto VM-Series; code in
+`terraform/firewalls`, waiting on marketplace terms). The original single-VM quick start below still works.
 
 ## Architecture (original quick start)
 
@@ -139,5 +139,5 @@ variables. Without them, the app uses a free rule-based summary.
 - Remote Terraform state in S3 with DynamoDB locking, shared modules (matrix row A1)
 - Deploy from CI to AWS using GitHub OIDC (no long-lived AWS keys)
 - EKS/AKS deployment using `k8s/app.yaml`
-- NGFW phase: FortiGate ⇄ AWS and Palo Alto ⇄ Azure, DC VLAN 10 ↔ 20 segmentation (F1–F4, C4, N7)
-- Done since the first version: ALB + ASG across two AZs (HA), AWS ⇄ Azure site-to-site VPN (C3)
+- Vendor NGFWs: deploy `terraform/firewalls` (FortiGate ⇄ AWS, Palo Alto in Azure) in place of edge1 (F1–F4)
+- Done since the first version: ALB + ASG across two AZs (HA), active-active AWS ⇄ Azure VPN (C3/C3b), DC ⇄ cloud via the border leaf (C4/N7), remote state + shared module (A1), full rebuild (M5)

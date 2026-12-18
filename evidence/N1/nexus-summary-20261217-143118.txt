@@ -1,0 +1,33 @@
+Enable succeeded: 
+[stdout]
+## spine1
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 1 hour(s), 59 minute(s), 13 second(s)
+  ospf 10.0.0.11 1 Eth1/1
+  ospf 10.0.0.12 1 Eth1/2
+  bgp  10.0.0.11 AS65001 up 01:48:27 pfx 5
+  bgp  10.0.0.12 AS65001 up 01:47:53 pfx 7
+## spine2
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 1 hour(s), 58 minute(s), 21 second(s)
+  ospf 10.0.0.11 1 Eth1/1
+  ospf 10.0.0.12 1 Eth1/2
+  bgp  10.0.0.11 AS65001 up 01:48:08 pfx 5
+  bgp  10.0.0.12 AS65001 up 01:48:00 pfx 7
+## leaf1
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 1 hour(s), 57 minute(s), 17 second(s)
+  ospf 10.0.0.1 1 Eth1/1
+  ospf 10.0.0.2 1 Eth1/2
+  bgp  10.0.0.1 AS65001 up 01:48:44 pfx 7
+  bgp  10.0.0.2 AS65001 up 01:48:21 pfx 7
+## leaf2
+NXOS: version 10.4(8) [Maintenance Release]
+Kernel uptime is 0 day(s), 1 hour(s), 56 minute(s), 8 second(s)
+  ospf 10.0.0.1 1 Eth1/1
+  ospf 10.0.0.2 1 Eth1/2
+  bgp  10.0.0.1 AS65001 up 01:48:13 pfx 5
+  bgp  10.0.0.2 AS65001 up 01:48:16 pfx 5
+
+[stderr]
+
