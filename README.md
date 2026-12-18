@@ -27,8 +27,8 @@ Senior DC & Cloud Deployment Engineer job description in
 | Firewalls | FortiGate-VM 7.6 (DC edge) with IPsec + BGP to AWS and to a Palo Alto VM-Series 12.1 in Azure; tested allow, deny + log, EICAR blocked on both, Palo Alto App-ID cutting non-HTTP bytes on the web port; deployed per test, then destroyed (PAYG) | `terraform/firewalls`, `scripts/fw_up.sh`, `scripts/fw_test.sh`, `scripts/pa_config.py` |
 | Operations | MOPs with a rollback per step, change notice + post-change report, US ⇄ India shift handoff, RACI, status report | `docs/mops/`, `docs/templates/`, `docs/pmo/` |
 
-Whole lab rebuilt from code in one run (M5: teardown 16 min, rebuild ~94 min). Status 2026-12-18: 61 of 69
-matrix rows met, 8 partly met (mostly waiting on Sam's sign-off ticks), none not started. The original single-VM
+Whole lab rebuilt from code in one run (M5: teardown 16 min, rebuild ~94 min). Status 2026-12-18: 68 of 69
+matrix rows met; R1 partly met (phases 5, 8, 9 wait on decisions G4/G5). The original single-VM
 quick start below still works.
 
 ## Architecture (original quick start)

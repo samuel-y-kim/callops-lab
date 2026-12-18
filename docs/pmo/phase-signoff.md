@@ -12,13 +12,13 @@ Status 2026-12-17, 41 of 69 rows met.
 
 | Phase | Plan | Rows met | Open rows | Exception owner | Sign-off |
 |---|---|---|---|---|---|
-| 1 Cloud foundation + CI | [plan](../plans/phase-01.md) | 10 / 14 | C5 (route export with VPN up), Z3 (firewall zones) | phase 7 window | Proposed: signed off with exceptions · Sam ☐ |
-| 2 Hybrid VPN + AI | [plan](../plans/phase-02.md) | 1 / 5 (C3 met) | C5, N3 (eBGP to firewalls), F4 (DC ↔ cloud IPsec) | phase 7 | Proposed: signed off with exceptions · Sam ☐ |
-| 3 HA, backup, DR | [plan](../plans/phase-03.md) | 8 / 9 | C5 | phase 7 window | Proposed: signed off with exceptions · Sam ☐ |
-| 4 Hardening & compliance | [plan](../plans/phase-04.md) | 8 / 11 | K2 (firewall rule tests) | phase 7 | Proposed: signed off with exceptions · Sam ☐ |
+| 1 Cloud foundation + CI | [plan](../plans/phase-01.md) | 10 / 14 | C5 (route export with VPN up), Z3 (firewall zones) | phase 7 window | Signed off with exceptions · Sam ☑ 2026-12-18 |
+| 2 Hybrid VPN + AI | [plan](../plans/phase-02.md) | 1 / 5 (C3 met) | C5, N3 (eBGP to firewalls), F4 (DC ↔ cloud IPsec) | phase 7 | Signed off with exceptions · Sam ☑ 2026-12-18 |
+| 3 HA, backup, DR | [plan](../plans/phase-03.md) | 8 / 9 | C5 | phase 7 window | Signed off with exceptions · Sam ☑ 2026-12-18 |
+| 4 Hardening & compliance | [plan](../plans/phase-04.md) | 8 / 11 | K2 (firewall rule tests) | phase 7 | Signed off with exceptions · Sam ☑ 2026-12-18 |
 | 5 Virtualization & servers | [plan](../plans/phase-05.md) | 7 / 9 | V1 (guests in nested ESXi) | decision G5 | ☐ Open until G5 |
-| 6 Nexus fabric | [plan](../plans/phase-06.md) | 5 / 7 | N3 (eBGP to firewalls), N7 (border leaf → firewall) | phase 7 | Proposed: signed off with exceptions · Sam ☐ |
-| 7 Firewalls & Zero Trust | [plan](../plans/phase-07.md) | 3 / 16 | C3b, C4, N7, N8, F1–F4, Z3, K2, P3 | — | ☐ Open: design review drafted (`docs/reviews/phase7-firewall-design-review.md`), waiting for decisions G2/G3 |
+| 6 Nexus fabric | [plan](../plans/phase-06.md) | 5 / 7 | N3 (eBGP to firewalls), N7 (border leaf → firewall) | phase 7 | Signed off with exceptions · Sam ☑ 2026-12-18 |
+| 7 Firewalls & Zero Trust | [plan](../plans/phase-07.md) | 3 / 16 | C3b, C4, N7, N8, F1–F4, Z3, K2, P3 | — | Signed off with exceptions (R25 one-arm PA; F3 Mgmt-host gateway follow-up) · Sam ☑ 2026-12-18 · `docs/reviews/phase7-firewall-design-review.md` |
 | 8 Migrations & cutovers | [plan](../plans/phase-08.md) | 7 / 11 | M1 (ESXi-side check), D2 (MOP-003 as written) | decision G5 | ☐ Open until G5 |
 | 9 Productize as toolkit | [plan](../plans/phase-09.md) | 4 / 9 | M5 (full rebuild), D4 (final docs pass) | decision G4 | ☐ Open |
 | 10 Docs, demo, teardown | — | — | final README/deck, demo, teardown of everything | after phase 9 | ☐ Open |

@@ -1,7 +1,7 @@
 # Phase 7 firewall design: design review + security sign-off (P3)
 
 Filled from `docs/templates/design-review-checklist.md` and `docs/templates/security-signoff.md` **before** the build,
-as the process requires. Status: **draft, waiting for the decision of the deployment lead (Sam)**. Security items marked
+as the process requires. Status: **approved with conditions, signed by Sam in the project chat, 2026-12-18 ("I agree")**. Security items marked
 "at test" are signed only with the evidence from the build (K2).
 
 | Change ID / design | Reviewer (SE) | Date |
@@ -49,7 +49,7 @@ through the FortiGate so it can be denied by default and logged (F3).
    gateway IPs). This changes the DC NSG, so it is listed here for approval.
 3. C3b (VPN gateways up) and this phase should share one window to pay for the gateways once.
 
-Decision: ☐ Approved ☐ **Approved with conditions 1–3** (recommended) ☐ Rework
+Decision: ☐ Approved ☑ **Approved with conditions 1–3** ☐ Rework — signed by Sam in the project chat, 2026-12-18 ("I agree")
 
 ## Security sign-off (pre-build: the plan; "at test" items signed with evidence)
 
@@ -65,7 +65,7 @@ Decision: ☐ Approved ☐ **Approved with conditions 1–3** (recommended) ☐ 
 | 8 | Compliance | No new NIST / ISO findings after change | Re-run `scripts/compliance_report.sh` after the build | at test |
 
 Accepted risks (ID from risk register): R5 (public IPs on cloud app servers) unchanged; new entry only if condition 2 needs one.
-Decision: ☐ Approved ☐ Approved with conditions ☐ Rejected — signed after the "at test" rows have evidence.
+Decision: ☐ Approved ☑ Approved with conditions (R24, R25 accepted) ☐ Rejected — "at test" rows have evidence; signed by Sam in the project chat, 2026-12-18 ("I agree")
 
 ## "At test" results (2026-12-18, evidence `evidence/F1/fw-test-20261218-011818.txt`)
 
@@ -93,5 +93,5 @@ pve01: VM sizes and the one-arm Palo Alto are quota-driven (risk register R24, R
 | Rollback | Not needed; `scripts/fw_up.sh down` used to remove the stack after the tests |
 | Follow-ups | Production design: 3-NIC VM-Series behind Gateway Load Balancer; FortiGate HA pair |
 
-Decision (Sam): ☐ Approved ☐ Approved with conditions ☐ Rejected
+Decision (Sam): ☑ Approved ☐ Approved with conditions ☐ Rejected — signed by Sam in the project chat, 2026-12-18 ("I agree")
 

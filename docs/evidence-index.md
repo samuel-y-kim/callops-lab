@@ -2,20 +2,20 @@
 
 Every met (✅) and partial (🔵) requirement with the evidence files behind it. Generated 2026-12-18 from `docs/requirements-matrix.md` and `evidence/` by `scripts/evidence_index.py`. Do not edit by hand.
 
-Met rows: 60. With a runtime evidence file: 42. Backed by repo deliverables only (code/docs/config in git): 18 (R3, R4, R5, R6, R7, R11, S4, C1, C2, N8, H4, K5, K6, D1, A4, P1, P2, P4).
+Met rows: 67. With a runtime evidence file: 43. Backed by repo deliverables only (code/docs/config in git): 24 (R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, S4, C1, C2, N8, H4, K5, K6, D1, D4, A4, P1, P2, P3, P4).
 
 | Row | Requirement | Status | Evidence |
 |---|---|---|---|
 | R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 | repo deliverable |
-| R2 | Compute, storage, networking, cloud | 🔵 | repo deliverable |
+| R2 | Compute, storage, networking, cloud | ✅ | repo deliverable |
 | R3 | VMware, Proxmox, Hyper-V | ✅ | repo deliverable |
 | R4 | AWS, Azure, hybrid connectivity | ✅ | repo deliverable |
 | R5 | NGFW, VPNs, segmentation, Zero Trust | ✅ | repo deliverable |
 | R6 | HA, backup, DR, business continuity | ✅ | repo deliverable |
 | R7 | DC migrations, hardware refresh, cloud migrations, cutovers | ✅ | repo deliverable |
-| R8 | Hardening, vulnerability remediation, security validation, compliance | 🔵 | repo deliverable |
-| R9 | Implementation plans, MOPs, rollback, documentation | 🔵 | repo deliverable |
-| R10 | Work with SE, Security, PMO, customers, Global Ops | 🔵 | repo deliverable |
+| R8 | Hardening, vulnerability remediation, security validation, compliance | ✅ | repo deliverable |
+| R9 | Implementation plans, MOPs, rollback, documentation | ✅ | repo deliverable |
+| R10 | Work with SE, Security, PMO, customers, Global Ops | ✅ | repo deliverable |
 | R11 | Automation & standardization | ✅ | repo deliverable |
 | V1 | VMware | ✅ | `evidence/V1/esxi-build-20261216-152528.txt`<br>`evidence/V1/esxi-build-20261216-152650.txt`<br>`evidence/V1/esxi-build-20261216-161030.txt`<br>`evidence/V1/esxi-build-20261216-165729.txt`<br>`evidence/V1/esxi-build-20261216-170343.txt`<br>`evidence/V1/esxi-build-20261216-173415.txt`<br>`evidence/V1/esxi-build-20261216-194029.txt`<br>`evidence/V1/esxi-build-20261217-124055.txt`<br>`evidence/V1/esxi-check-20261216-172122.txt`<br>`evidence/V1/esxi-check-20261216-174510.txt`<br>`evidence/V1/esxi-check-20261216-182547.txt`<br>`evidence/V1/esxi-check-20261217-130533.txt`<br>`evidence/V1/esxi-vm-20261216-194429.txt`<br>`evidence/V1/esxi-vm-20261216-195718.txt`<br>`evidence/V1/stage-images-20261216-092303.txt`<br>`evidence/V1/stage-images-20261216-103550.txt`<br>`evidence/V1/stage-images-20261217-120059.txt` |
 | V2 | Proxmox | ✅ | `evidence/V2/proxmox-20261216-095336.txt`<br>`evidence/V2/proxmox-20261216-103108.txt`<br>`evidence/V2/proxmox-20261216-132905.txt`<br>`evidence/V2/proxmox-20261216-133849.txt`<br>`evidence/V2/proxmox-20261216-134635.txt`<br>`evidence/V2/proxmox-20261216-135939.txt`<br>`evidence/V2/proxmox-20261216-151108.txt`<br>`evidence/V2/proxmox-20261216-165524.txt`<br>`evidence/V2/proxmox-20261216-170048.txt`<br>`evidence/V2/proxmox-20261216-182417.txt`<br>`evidence/V2/proxmox-20261217-115513.txt` |
@@ -51,7 +51,7 @@ Met rows: 60. With a runtime evidence file: 42. Backed by repo deliverables only
 | H4 | Business continuity | ✅ | repo deliverable |
 | H5 | Monitoring | ✅ | `evidence/H3/crosscloud-failover-20261216-062317.txt` |
 | K1 | Vulnerability remediation | ✅ | `evidence/K/checkov-20261216-083218.txt`<br>`evidence/K/os-patch-scan-20261216-084229.txt` |
-| K2 | Security validation | 🔵 | `evidence/K2/nmap-20261216-133705.txt`<br>`evidence/K2/nmap-20261216-133721.txt`<br>`evidence/K2/nmap-azure-20261216-135706.txt`<br>`evidence/K2/nmap-dchost-20261216-142121.txt`<br>`evidence/N7/edge-test-20261217-160644.txt` |
+| K2 | Security validation | ✅ | `evidence/F1/fw-test-20261218-011818.txt`<br>`evidence/K2/nmap-20261216-133705.txt`<br>`evidence/K2/nmap-20261216-133721.txt`<br>`evidence/K2/nmap-azure-20261216-135706.txt`<br>`evidence/K2/nmap-dchost-20261216-142121.txt`<br>`evidence/N7/edge-test-20261217-160644.txt` |
 | K3 | NIST | ✅ | `evidence/K/compliance-20261216-085853.txt`<br>`evidence/K/compliance-20261216-132654.txt`<br>`evidence/K/compliance-20261216-150717.txt`<br>`evidence/K/compliance-20261217-095333.txt` |
 | K4 | ISO 27001 | ✅ | `evidence/K/compliance-20261216-150717.txt` |
 | K5 | SOC 2 | ✅ | repo deliverable |
@@ -64,7 +64,7 @@ Met rows: 60. With a runtime evidence file: 42. Backed by repo deliverables only
 | D1 | Implementation plans | ✅ | repo deliverable |
 | D2 | MOPs | ✅ | `evidence/M4/bluegreen-20261216-151042.txt` |
 | D3 | Rollback | ✅ | `evidence/D3/rollback-drill-20261216-081654.txt`<br>`evidence/M4/bluegreen-20261216-151042.txt` |
-| D4 | Documentation | 🔵 | repo deliverable |
+| D4 | Documentation | ✅ | repo deliverable |
 | A1 | Terraform | ✅ | `evidence/A1/modules-remote-state-20261217-095621.txt` |
 | A2 | Ansible | ✅ | `evidence/A2/ansible-cis-20261216-080510.txt`<br>`evidence/A2/ansible-deploy-20261216-081055.txt` |
 | A3 | PowerShell | ✅ | `evidence/A3/psscriptanalyzer-20261216-135953.txt` |
@@ -72,5 +72,5 @@ Met rows: 60. With a runtime evidence file: 42. Backed by repo deliverables only
 | A5 | Standardization / IaC | ✅ | `evidence/A5/tag-audit-20261216-140049.txt`<br>`evidence/A5/tag-audit-20261217-092719.txt` |
 | P1 | Customer communication | ✅ | repo deliverable |
 | P2 | PMO | ✅ | repo deliverable |
-| P3 | SE & Security handoffs | 🔵 | repo deliverable |
+| P3 | SE & Security handoffs | ✅ | repo deliverable |
 | P4 | Global Ops | ✅ | repo deliverable |

@@ -1,11 +1,11 @@
 # Phase 8: Migrations & cutovers
 
-Generated 2026-12-18 from `docs/requirements-matrix.md`. **11 requirement rows: 10 met, 1 partial, 0 built but untested, 0 not started.**
+Generated 2026-12-18 from `docs/requirements-matrix.md`. **11 requirement rows: 11 met, 0 partial, 0 built but untested, 0 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|
 | R7 | DC migrations, hardware refresh, cloud migrations, cutovers | See M1–M5 | Per-row tests (M1 ✅ (R23), M2 ✅, M3 ✅, M4 ✅, M5 ✅) **2026-12-17:** all sub-rows met; M5 full teardown + rebuild from code passed. | ✅ Met |
-| R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | 🔵 Partial |
+| R9 | Implementation plans, MOPs, rollback, documentation | See D1–D4 | Per-row tests | ✅ Met |
 | K6 | Compliance evidence | `evidence/` folder per requirement ID | Folder complete **2026-12-16:** `docs/evidence-index.md` maps every met/partial row to its files: 13 of 21 met rows have runtime evidence, 8 are backed by repo deliverables only; 0 broken links. **PASS 2026-12-17:** re-generated (`scripts/evidence_index.py`): all 38 met rows indexed, 27 with a runtime evidence file in `evidence/<ID>/`, 11 backed by repo deliverables (plans, templates, docs); all 101 evidence paths cited in the matrix and index exist (0 broken). | ✅ Met |
 | M1 | DC migration | ESXi → Proxmox VM move (OVF export, qm importovf) | VM runs on Proxmox, same app check passes **Proxmox half PASS 2026-12-16 20:28:** ESXi VM m1-app (vmx + thin VMDK on the `pve-nfs` datastore, cloned from the golden image) unregistered from esxi01, disk imported straight from the shared NFS datastore into Proxmox VM 501 (virtio, vmbr1 VLAN 10, same IP 192.168.110.70); app check `callops-app-ok` on :8080 answered 15 s after start (`evidence/M1/esxi-move-20261216-202803.txt`). Remaining: the same check **before** the move, on ESXi; guests can't power on in the triple-nested ESXi (see V1). `scripts/esxi_up.sh vm` / `move`. **Met with accepted exception 2026-12-17 (Sam, R23):** guest power-on inside triple-nested ESXi is a platform limit of the lab, not a build gap; everything ESXi-side that does not need a running guest is proven. | ✅ Met |
 | M2 | Hardware refresh | Drain host, migrate VMs, decommission "old" host | Zero app downtime during move (log) **PASS 2026-12-16 20:42 (`scripts/hw_refresh.sh`):** both app hosts behind the ALB replaced on new hardware (t3.micro → t3.small) by an ASG instance refresh, launch-before-terminate (min 100 % / max 200 % healthy, 420 s warm-up): new hosts built and passed health checks, old hosts drained from the ALB and terminated. 1474 requests over the 635 s window, 0 failed (`evidence/M2/hw-refresh-*.txt`). Also fixed the ASG to pin the launch template version so a template change actually triggers the refresh. | ✅ Met |
@@ -21,5 +21,5 @@ Generated 2026-12-18 from `docs/requirements-matrix.md`. **11 requirement rows: 
 | ID | Requirement | Status |
 |---|---|---|
 | R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 |
-| R2 | Compute, storage, networking, cloud | 🔵 |
+| R2 | Compute, storage, networking, cloud | ✅ |
 | D1 | Implementation plans | ✅ |
