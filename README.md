@@ -137,13 +137,6 @@ variables. Without them, the app uses a free rule-based summary.
   infrastructure code never reaches `main`.
 - **Secrets stay out of git**: `.tfvars` and state files are git-ignored.
 
-## Next steps
-- Turn on real CI deploys: set repo variables `AWS_PLAN_ROLE_ARN` and `AWS_DEPLOY_ROLE_ARN` (OIDC roles exist; left unset so pushes don't create billable EC2)
-- EKS/AKS deployment using `k8s/app.yaml`
-- Azure side of the toolkit: customer module for Azure + federated credential for CI
-- Toolkit Ansible roles pushed to live FortiGate / Palo Alto (rendered + checked today; firewalls are deployed only per test)
-- Load test across the Nexus fabric (iperf) to replace the design estimates on the scale slide
-
 ## Done since the first version
 - ALB + ASG across two AZs; Azure LB + scale set (HA drills)
 - Active-active AWS ⇄ Azure VPN with BGP (C3/C3b); DC ⇄ cloud via the border leaf (C4/N7)
