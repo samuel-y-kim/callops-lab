@@ -1,65 +1,102 @@
-# CallOps Lab: to-do list, week of Dec 17–20, 2026
+# CallOps Lab: to-do list (one list, all history)
 
-Updated Fri Dec 18, 2026, 2:25 AM ET from `docs/requirements-matrix.md`. Matrix: **69 of 69 met** (was 38 on Dec 17, 9:45 AM).
-Lab limits are accepted and documented in `docs/risk-register.md` (R23 nested ESXi guests, R25 one-arm Palo Alto).
-All lab work on this list is done; only interview prep and items outside the lab remain.
+Updated Fri Dec 18, 2026, 2:35 AM ET. Matrix: **69 of 69 met** (21 on Dec 16, 1:30 PM → 38 on Dec 17 → 55 → 61 → 69 on Dec 18).
+Lab limits accepted and documented in `docs/risk-register.md`: R23 nested ESXi guests, R25 one-arm Palo Alto.
 
-Legend: **You** = your decision or approval · **Claude** = I run it on the laptop · ☐ open · ☑ done
+Legend: ☐ open · ☑ done · **You** = your step · **Claude** = I do it
 
-## Gate decisions
+---
 
-| # | Decision | Unblocks | Who | Done |
-|---|---|---|---|---|
-| G1 | Push the local commits to main | CI run on the week's work, D4 | You | ☑ pushed 2026-12-17 (67b3a71), latest main a5d024c |
-| G2 | Firewall marketplace VMs: FortiGate-VM + Palo Alto VM-Series (terms, hourly cost; build, test, destroy same day) | F1–F4, C4, N7, N8, Z3, P3, N3, K2 | You | ☑ terms accepted by Sam 2026-12-17; built, tested, destroyed 2026-12-18 |
-| G3 | Azure active-active VPN gateway for a few hours | C3b, C5 | You | ☑ run and destroyed 2026-12-17 |
-| G4 | M5 window: destroy and rebuild the whole hybrid stack from code | M5, A1 | You | ☑ approved 2026-12-18 |
-| G5 | V1/M1/D2 nesting limit: accept as documented or move ESXi to bare metal | V1, M1, D2 | You | ☑ accepted as documented (R23), 2026-12-18 |
-
-## Lab tasks (all done)
-
-| # | Task | Rows | Done |
-|---|---|---|---|
-| 1 | C5 private subnet + NAT traffic test | C5 | ☑ |
-| 2 | A5 tag re-audit; D3 live rollback written up; README refreshed | A5, D3, D4 | ☑ |
-| 3 | Push to main, CI green | — | ☑ |
-| 4 | Evidence index re-run and committed | K6 | ☑ |
-| 5 | Deck synced with the week's numbers (69/69, firewalls green, slide 3 topology) | D4 | ☑ |
-| 6 | K3 NIST: cheap findings fixed, re-scan | K3 | ☑ |
-| 7 | A1: shared Terraform module used by two stacks + S3 remote state | A1 | ☑ |
-| 8 | C3b: active-active VPN, 4 tunnels; tunnel loss 0 drops, instance loss ~3 s | C3b, F4 | ☑ |
-| 9 | C5: route re-export with the VPN up | C5 | ☑ |
-| 10 | M5: teardown 16 min → rebuild ~94 min from code | M5 | ☑ |
-| 11 | Firewall design review + security sign-off (filled before the build, signed after tests) | P3 | ☑ |
-| 12 | FortiGate-VM: zones, policies, AV/IPS (EICAR blocked), IPsec + BGP to AWS | F1, N8 | ☑ |
-| 13 | Palo Alto VM-Series: zones, App-ID, threat (EICAR blocked), IPsec + BGP to FortiGate | F2, N8 | ☑ |
-| 14 | VLAN 10 ↔ 20 through the edge firewall: denied + logged (VRF split) | F3, Z3 | ☑ |
-| 15 | DC ↔ cloud by private IP via border leaf + edge; eBGP to the edge | C4, N7, N3, F4 | ☑ |
-| 16 | Post-change validation checklists signed with firewall rule tests | K2 | ☑ |
-| 17 | Firewall VMs destroyed the same night (33 resources) | — | ☑ |
-| 18 | Phase sign-offs 1–9 recorded | R1 | ☑ |
-
-## Interview prep
+## Open: yours
 
 | # | Task | Who | Time | Done |
 |---|---|---|---|---|
-| 19 | 30-min deck run-through | You | 30 min | ☐ |
-| 20 | 2-minute stories: firewalls (3 real bugs fixed), M4 blue/green with live rollback, M3 migration to both clouds, N5 EVPN fabric | You | 30 min | ☐ |
-| 21 | Mock technical interview | You + Claude | 1 h | ☐ |
+| 1 | Stop lab VMs: `az vm deallocate` pve01 + dchost (or the 7 PM auto-stop) | You | 1 min | ☐ |
+| 2 | Make the GitHub repo public; skim the README as a stranger would | You | 10 min | ☐ |
+| 3 | LinkedIn post (Option A or B in `docs/outreach/linkedin-post.md`); don't tag ConnX until after the interview | You | 10 min | ☐ |
+| 4 | 30-min deck run-through, out loud, timed | You | 30 min | ☐ |
+| 5 | 2-minute stories: firewalls (3 real bugs), blue/green with live rollback, migration to both clouds, EVPN fabric | You | 30 min | ☐ |
+| 6 | Mock technical interview | You + Claude | 1 h | ☐ |
+| 7 | ConnX technical interview | You | — | ☐ |
+| 8 | Start AWS SAA or AZ-104 (X2) | You | — | ☐ |
 
-## Outside the lab
+## Optional follow-ups (not required)
 
-| Item | Next step | Done |
+| Item | Source | Done |
 |---|---|---|
-| Stop lab VMs | `az vm deallocate` pve01 + dchost (or the 7 PM auto-shutdown) | ☐ |
-| LinkedIn post | Make the repo public, then post Option A or B from `docs/outreach/linkedin-post.md` | ☐ |
-| X2 Certifications | Start AWS SAA or AZ-104 | ☐ |
-| ConnX technical interview | Deck run-through + mock interview (#19–21) | ☐ |
+| Mgmt-VLAN test host h3 can't reach its own gateway after the VRF move | F3 note | ☐ |
+| CIS role on edge1 | CHG-20261217-02 condition | ☐ |
+| Production firewall design: 3-NIC VM-Series behind Gateway Load Balancer; FortiGate HA pair | R25, K2 report | ☐ |
 
-## Follow-ups (not required rows)
+---
 
-| Item | Source |
-|---|---|
-| Mgmt-VLAN test host h3 cannot reach its own gateway after the VRF move | F3 note |
-| CIS role on edge1 | CHG-20261217-02 condition |
-| Production firewall design: 3-NIC VM-Series behind Gateway Load Balancer; FortiGate HA pair | R25, K2 report |
+## Done
+
+### Gate decisions (your approvals)
+
+| # | Decision | Done |
+|---|---|---|
+| G1 | Push laptop commits to main | ☑ Dec 17 (67b3a71) |
+| G2 | Firewall marketplace VMs (FortiGate PAYG + Palo Alto Bundle 1) | ☑ terms accepted Dec 17; built, tested, destroyed Dec 18 |
+| G3 | Azure active-active VPN gateway | ☑ run and destroyed Dec 17 |
+| G4 | Full teardown + rebuild from code closes phase 9 | ☑ Dec 18 |
+| G5 | Nested-ESXi limit accepted as documented (R23) | ☑ Dec 18 |
+| — | Phase sign-offs 1–9, firewall design review, security sign-off, CHG-20261217-02 | ☑ signed Dec 18 |
+
+### Fri Dec 18 (overnight)
+
+| Task | Rows | Done |
+|---|---|---|
+| FortiGate-VM: zones, policies, AV (EICAR blocked), IPsec + BGP to AWS (2/2 tunnels) | F1, N8 | ☑ |
+| Palo Alto VM-Series (one-arm): App-ID cuts non-HTTP, threat blocks EICAR, IPsec + BGP to FortiGate | F2, N8 | ☑ |
+| App ↔ Mgmt VLAN through the edge firewall: denied + logged (VRF split) | F3, Z3 | ☑ |
+| 7/7 firewall tests + nmap; post-change checklists signed | K2 | ☑ |
+| Firewall VMs destroyed (33 resources) | — | ☑ |
+| Evidence index regenerated (C3b row-ID bug fixed): 69 met | K6 | ☑ |
+| Deck final: 69/69, slide order, colors, ID legend, topology | D4 | ☑ |
+| LinkedIn draft written | — | ☑ |
+
+### Thu Dec 17
+
+| Task | Rows | Done |
+|---|---|---|
+| Private subnet + NAT traffic test; route re-export with the VPN up | C5 | ☑ |
+| Tag re-audit; live rollback written up; README refreshed | A5, D3, D4 | ☑ |
+| NIST: cheap findings fixed, re-scan (Azure 14 → 40, AWS 11/13) | K3 | ☑ |
+| Shared Terraform module + S3 remote state | A1 | ☑ |
+| Active-active VPN: 4 tunnels, tunnel loss 0/386, instance loss ~3 s | C3b, F4 | ☑ |
+| Full teardown 16 min → rebuild ~94 min from code, 3 bugs fixed | M5 | ☑ |
+| Edge router edge1 (FRR + nftables), eBGP from border leaf; DC → AWS + Azure by private IP | C4, N3, N7, Z3 | ☑ |
+| Nexus fabric re-verified after rebuild (OSPF + BGP up) | N1 | ☑ |
+| Firewall design review + security sign-off forms | P3 | ☑ |
+| Push to main, CI green; deck synced | — | ☑ |
+
+### Wed Dec 16
+
+| Task | Rows | Done |
+|---|---|---|
+| Proxmox: clone boots on VLAN 10; ZFS snapshot + rollback | V2, S3 | ☑ |
+| Compliance report re-run (AWS Config 12/13) | K3 | ☑ |
+| External nmap of callops-app: only 8000 open, only to admin IP | K2, Z1 | ☑ |
+| Evidence index: every met row has `evidence/<ID>/` | K6 | ☑ |
+| Managed identity + guest config for pve01 (ISO findings) | K4 | ☑ |
+| PowerShell scripts run clean | A3 | ☑ |
+| ESXi 8 nested on Proxmox, NFS datastore | V1, S3 | ☑ |
+| Nexus 9300v EVPN-VXLAN fabric up (OSPF, iBGP EVPN, VNI 10010/10020) | N1, N2, N4, N5 | ☑ |
+| Blue/green cutover: 0/672 failed, rollback 16.7 s | M4 | ☑ |
+| ESXi → Proxmox VM move | M1 | ☑ |
+| Admin MFA, CIS hardening (Linux + Windows), RDP closed | Z2, Z4 | ☑ |
+| Deck + files page synced | D4 | ☑ |
+
+### Before Dec 16
+
+| Task | Rows | Done |
+|---|---|---|
+| AWS + Azure foundations from Terraform, CI pipeline | C1, C2, A1 | ☑ |
+| Hybrid IPsec + BGP AWS ⇄ Azure (4/4 ping, Dec 15) | C3, F4 | ☑ |
+| HA crash failover 13 s / 10 s; backups; restores 42 s / 3:45; whole-cloud failover 35 s | H1–H4 | ☑ |
+| Hyper-V host + AD DS, DNS, DHCP, GPOs; SRV01 by PowerShell | V3, S1, S2 | ☑ |
+| Migrations to AWS + Azure; hardware refresh | M2, M3 | ☑ |
+| Vendor accounts (Broadcom, Cisco, Fortinet) | — | ☑ |
+
+**Not project items:** X1 years of experience, X3 eligibility.
