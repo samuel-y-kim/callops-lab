@@ -266,6 +266,7 @@ resource "aws_vpc_security_group_ingress_rule" "from_dc" {
 
 # ---------------- FortiGate-VM ----------------
 resource "azurerm_network_interface" "fgt" {
+  # checkov:skip=CKV_AZURE_119:R24 IPsec endpoint / management needs a public IP; NSG allows only the peer and admin /32
   for_each = {
     port1 = { subnet = azurerm_subnet.fw["fw-untrust"].id, ip = "10.30.6.4", pip = azurerm_public_ip.fgt.id }
     port2 = { subnet = data.azurerm_subnet.dc.id, ip = local.fgt_dc, pip = null }
@@ -288,6 +289,7 @@ resource "azurerm_network_interface" "fgt" {
 resource "azurerm_linux_virtual_machine" "fgt" {
   # checkov:skip=CKV_AZURE_178:R24 vendor appliance, password auth set by the image
   # checkov:skip=CKV_AZURE_149:R24 vendor appliance, password auth set by the image
+  # checkov:skip=CKV_AZURE_1:R24 vendor appliance, password auth set by the image (admin port limited to admin /32)
   # checkov:skip=CKV_AZURE_50:R24 vendor appliance has no Azure agent extensions
   name                            = "callops-fgt"
   location                        = data.azurerm_resource_group.main.location
@@ -329,6 +331,7 @@ resource "random_password" "psk" {
 
 # ---------------- Palo Alto VM-Series ----------------
 resource "azurerm_network_interface" "pa" {
+  # checkov:skip=CKV_AZURE_119:R24 IPsec endpoint / management needs a public IP; NSG allows only the peer and admin /32
   for_each = {
     mgmt    = { subnet = azurerm_subnet.fw["pa-mgmt"].id, ip = "10.30.7.4", pip = azurerm_public_ip.pa_mgmt.id, fwd = false }
     untrust = { subnet = azurerm_subnet.fw["pa-untrust"].id, ip = "10.30.8.4", pip = azurerm_public_ip.pa_untrust.id, fwd = true }
@@ -352,6 +355,7 @@ resource "azurerm_network_interface" "pa" {
 resource "azurerm_linux_virtual_machine" "pa" {
   # checkov:skip=CKV_AZURE_178:R24 vendor appliance, password auth set by the image
   # checkov:skip=CKV_AZURE_149:R24 vendor appliance, password auth set by the image
+  # checkov:skip=CKV_AZURE_1:R24 vendor appliance, password auth set by the image (admin port limited to admin /32)
   # checkov:skip=CKV_AZURE_50:R24 vendor appliance has no Azure agent extensions
   name                            = "callops-pa"
   location                        = data.azurerm_resource_group.main.location
