@@ -1,0 +1,263 @@
+=== phase 7 firewall tests @ Fri Dec 18 01:18:18 EST 2026 ===
+FortiGate 20.25.65.198 | Palo Alto mgmt 20.127.87.132 untrust 20.121.18.22 | AWS app i-0c6696aa20175b8ee 10.20.1.31 | Azure app 10.30.1.4
+--- test servers on :8081 (clean.txt + EICAR test file) ---
+LISTEN 0      5            0.0.0.0:8081       0.0.0.0:*          
+AWS: LISTEN 0      5            0.0.0.0:8081       0.0.0.0:*   
+--- tests from DCHOST01 (10.30.5.10, DC subnet) ---
+T1 DC -> AWS through FortiGate IPsec (expect ping + app OK)
+
+Reply from 10.20.1.31: bytes=32 time=5ms TTL=126
+Reply from 10.20.1.31: bytes=32 time=4ms TTL=126
+Reply from 10.20.1.31: bytes=32 time=4ms TTL=126
+Reply from 10.20.1.31: bytes=32 time=4ms TTL=126
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+    Minimum = 4ms, Maximum = 5ms, Average = 4ms
+  http://10.20.1.31:8000/health -> HTTP 200, 58 bytes: {"status":"ok","version":"3a0103a","ai_mode":"rule
+T2 DC -> AWS: FortiGate antivirus (expect clean OK, EICAR blocked)
+  http://10.20.1.31:8081/clean.txt -> HTTP 200, 16 bytes: clean-test-file 
+  http://10.20.1.31:8081/eicar.com -> NO FILE: Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host.
+T3 DC -> AWS: deny-by-default, only ping/8000/8081 allowed (expect 22, 3389, 443 blocked)
+  tcp 10.20.1.31:22 BLOCKED (no handshake in 5 s)
+  tcp 10.20.1.31:3389 BLOCKED (no handshake in 5 s)
+  tcp 10.20.1.31:443 BLOCKED (no handshake in 5 s)
+T4 DC -> Azure app through FortiGate -> IPsec -> Palo Alto (expect ping + app OK)
+Reply from 10.30.1.4: bytes=32 time=5ms TTL=62
+Reply from 10.30.1.4: bytes=32 time=7ms TTL=62
+Reply from 10.30.1.4: bytes=32 time=4ms TTL=62
+Reply from 10.30.1.4: bytes=32 time=4ms TTL=62
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+    Minimum = 4ms, Maximum = 7ms, Average = 5ms
+  http://10.30.1.4:8000/health -> HTTP 200, 58 bytes: {"status":"ok","version":"3a0103a","ai_mode":"rule
+T5 DC -> Azure app: Palo Alto threat prevention (expect clean OK, EICAR blocked)
+  http://10.30.1.4:8081/clean.txt -> HTTP 200, 16 bytes: clean-test-file 
+  http://10.30.1.4:8081/eicar.com -> NO FILE: Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host.
+T6 DC -> Azure app: Palo Alto App-ID (port 8000 allowed only for web-browsing; non-HTTP bytes on 8000 must be cut, ssh port blocked)
+  non-HTTP bytes to 10.20.1.31:8000 -> server answered: HTTP/1.1 400 Bad Request
+
+  non-HTTP bytes to 10.30.1.4:8000 -> NO ANSWER (reset/dropped): Unable to read data from the transport connection: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+  tcp 10.30.1.4:22 BLOCKED (no handshake in 5 s)
+T7 path
+  1     1 ms     1 ms    <1 ms  10.30.5.4 
+  2     *        *        *     Request timed out.
+  3     3 ms     3 ms     3 ms  10.30.1.4 
+
+
+--- FortiGate state + logs ---
+callops-fgt-dc # Version: FortiGate-VM64-AZURE v7.6.0,build3401,240724 (GA.F)
+First GA patch build date: 240724
+Security Level: 2
+Firmware Signature: certified
+Virus-DB: 93.08481(2026-12-17 19:35)
+Extended DB: 93.08481(2026-12-17 19:35)
+Extreme DB: 1.00000(2018-04-09 18:07)
+AV AI/ML Model: 4.05486(2026-12-17 19:20)
+IPS-DB: 6.00741(2015-12-01 02:30)
+IPS-ETDB: 38.00375(2026-12-17 18:02)
+APP-DB: 6.00741(2015-12-01 02:30)
+Proxy-IPS-DB: 6.00741(2015-12-01 02:30)
+Proxy-IPS-ETDB: 38.00375(2026-12-17 18:02)
+Proxy-APP-DB: 6.00741(2015-12-01 02:30)
+FMWP-DB: 26.00122(2026-12-16 09:36)
+IPS Malicious URL Database: 5.00875(2026-12-17 01:36)
+IoT-Detect: 0.00000(2022-08-17 17:31)
+OT-Detect-DB: 0.00000(2001-01-01 00:00)
+OT-Patch-DB: 0.00000(2001-01-01 00:00)
+OT-Threat-DB: 38.00374(2026-12-17 16:19)
+IPS-Engine: 7.01196(2026-07-14 17:55)
+Serial-Number: FGTAZRVXNFHK0A36
+License Status: Valid
+VM Resources: 2 CPU, 7979 MB RAM
+--More--          Log hard disk: Not available
+Hostname: callops-fgt-dc
+Private Encryption: Disable
+Operation Mode: NAT
+Current virtual domain: root
+Max number of virtual domains: 2
+Virtual domains status: 1 in NAT mode, 0 in TP mode
+Virtual domain configuration: disable
+FIPS-CC mode: disable
+Current HA mode: standalone
+Branch point: 3401
+Release Version Information: GA
+FortiOS x86-64: Yes
+System time: Thu Dec 17 22:25:52 2026
+Last reboot reason: warm reboot
+
+callops-fgt-dc # 'aws-t1' 34.198.251.81:4500  selectors(total,up): 1/1  rx(pkt,err): 1196/0  tx(pkt,err): 1197/2
+'aws-t2' 52.20.209.41:4500  selectors(total,up): 1/1  rx(pkt,err): 1252/0  tx(pkt,err): 1254/3
+'pa-azure' 20.121.18.22:4500  selectors(total,up): 1/1  rx(pkt,err): 88/0  tx(pkt,err): 402/8
+
+callops-fgt-dc # 
+VRF 0 BGP router identifier 10.30.5.4, local AS number 65010
+BGP table version is 2
+3 BGP AS-PATH entries
+0 BGP community entries
+
+Neighbor     V         AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+169.254.22.1 4      64512     560     636        2    0    0 01:32:49        1
+169.254.22.5 4      64512     562     641        2    0    0 01:33:11        1
+169.254.30.2 4      65020      32      32        2    0    0 00:12:13        1
+
+Total number of neighbors 3
+
+
+callops-fgt-dc # Routing table for VRF=0
+B       10.20.0.0/16 [20/100] via 169.254.22.5 (recursive via aws-t2 tunnel 52.20.209.41), 01:33:09, [1/0]
+B       10.30.1.0/24 [20/0] via 169.254.30.2 (recursive via pa-azure tunnel 20.121.18.22), 00:12:11, [1/0]
+
+
+callops-fgt-dc # config firewall policy
+    edit 10
+        set name "dc-to-aws"
+        set uuid befe66d6-fa9e-51f1-fa50-aff6014a64c4
+        set srcintf "dc"
+        set dstintf "aws"
+        set action accept
+        set srcaddr "dc-subnet"
+        set dstaddr "aws-vpc"
+        set schedule "always"
+        set service "callops-allowed"
+        set utm-status enable
+        set ssl-ssh-profile "certificate-inspection"
+        set av-profile "default"
+        set ips-sensor "default"
+        set logtraffic all
+    next
+    edit 20
+        set name "dc-to-azure-app"
+        set uuid bf015e9a-fa9e-51f1-e705-14c56c7eb746
+        set srcintf "dc"
+        set dstintf "azure"
+        set action accept
+        set srcaddr "dc-subnet"
+--More--                  set dstaddr "azure-app"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+        set comments "Palo Alto enforces App-ID + threat prevention for this path"
+    next
+    edit 90
+        set name "deny-log-all"
+        set uuid bf02db94-fa9e-51f1-d096-8f7b067f0299
+        set srcintf "dc" "aws" "azure"
+        set dstintf "dc" "aws" "azure"
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end
+
+callops-fgt-dc # 
+callops-fgt-dc # 
+callops-fgt-dc # 1 logs found.
+1 logs returned.
+
+1: date=2026-12-17 time=22:24:45 eventtime=1797575085500071426 tz="-0800" logid="0211008192" type="utm" subtype="virus" eventtype="infected" level="warning" vd="root" policyid=10 poluuid="befe66d6-fa9e-51f1-fa50-aff6014a64c4" policytype="policy" msg="File is infected." action="blocked" service="HTTP" sessionid=2060 srcip=10.30.5.10 dstip=10.20.1.31 srcport=60730 dstport=8081 srccountry="Reserved" dstcountry="Reserved" srcintf="port2" srcintfrole="undefined" dstintf="aws-t2" dstintfrole="undefined" srcuuid="befd9e5e-fa9e-51f1-5910-c338691f0154" dstuuid="befdbb78-fa9e-51f1-1ab6-1a9729454602" proto=6 direction="incoming" filename="eicar.com" quarskip="Quarantine-disabled" virus="EICAR_TEST_FILE" viruscat="Virus" dtype="av-engine" itype="infected" ref="https://fortiguard.com/encyclopedia/virus/2172" virusid=2172 url="http://10.20.1.31/eicar.com" profile="default" agent="Mozilla/5.0 (Windows NT; Windows NT 10.0; en-US) WindowsPowerShell/5.1.20348.5773" httpmethod="GET" analyticscksum="275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f" analyticssubmit="false" crscore=50 craction=2 crlevel="critical"
+
+
+callops-fgt-dc # 
+callops-fgt-dc # 
+callops-fgt-dc # 
+callops-fgt-dc # 35 logs found.
+10 logs returned.
+
+1: date=2026-12-17 time=22:24:59 eventtime=1797575098681060726 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60750 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=443 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2072 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="HTTPS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+2: date=2026-12-17 time=22:24:57 eventtime=1797575096672273926 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60750 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=443 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2071 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="HTTPS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+3: date=2026-12-17 time=22:24:56 eventtime=1797575095663457326 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60750 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=443 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2070 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="HTTPS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+4: date=2026-12-17 time=22:24:54 eventtime=1797575093668553426 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60737 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=3389 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2069 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="RDP" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+5: date=2026-12-17 time=22:24:52 eventtime=1797575091666323226 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60737 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=3389 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2068 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="RDP" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+6: date=2026-12-17 time=22:24:51 eventtime=1797575090655925426 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60737 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=3389 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2064 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="RDP" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+7: date=2026-12-17 time=22:24:49 eventtime=1797575088653114826 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60732 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=22 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2063 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+8: date=2026-12-17 time=22:24:47 eventtime=1797575086645865026 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60732 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=22 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2062 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+9: date=2026-12-17 time=22:24:46 eventtime=1797575085639998026 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.10 srcport=60732 srcintf="port2" srcintfrole="undefined" dstip=10.20.1.31 dstport=22 dstintf="aws-t2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=2061 proto=6 action="deny" policyid=90 policytype="policy" poluuid="bf02db94-fa9e-51f1-d096-8f7b067f0299" policyname="deny-log-all" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 vpntype="ipsecvpn" crscore=30 craction=131072 crlevel="high"
+
+10: date=2026-12-17 time=22:01:39 eventtime=1797573699469620826 tz="-0800" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.30.5.20 srcport=44958 srcintf="port2" srcintfrole="undefined" dstip=10.30.1.4 dstport=8000 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1581 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/8000" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+
+callops-fgt-dc # --- Palo Alto state + logs ---
+--- system ---
+  hostname=callops-pa  model=PA-VM  sw-version=12.1.4-h5  app-version=9189-10432  av-version=5778-6306  vm-license=VM-SERIES-4
+--- IKE SAs ---
+Traceback (most recent call last):
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_show.py", line 46, in <module>
+    show("IKE SAs", "<show><vpn><ike-sa></ike-sa></show>", ["name", "peerip", "role", "algo", "established"], ".//entry")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_show.py", line 24, in show
+    r = op(cmd)
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_show.py", line 19, in op
+    return call({"type": "op", "cmd": cmd, "key": KEY})
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_show.py", line 11, in call
+    with urllib.request.urlopen(urllib.request.Request(f"https://{MGMT}/api/", data=data), context=CTX, timeout=120) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Request is not a valid XML
+--- external nmap of the firewall public IPs (from the admin IP: 22/443 expected open there only) ---
+Nmap scan report for 20.25.65.198
+22/tcp  open  ssh
+443/tcp open  https
+Nmap scan report for 20.121.18.22
+Nmap scan report for 20.127.87.132
+22/tcp  open  ssh
+443/tcp open  https
+--- stop test servers ---
+Pending
+stopped
+Saved: evidence/F1/fw-test-20261218-011818.txt
+
+--- Palo Alto state + logs (re-run after pa_show fix) @ Fri Dec 18 01:34:32 EST 2026 ---
+--- system ---
+  hostname=callops-pa  model=PA-VM  sw-version=12.1.4-h5  app-version=9189-10432  av-version=5778-6306  vm-license=VM-SERIES-4
+--- IKE SAs ---
+  name=fgt  peerip=None  role=Init  algo=PSK/DH14/AES256-CBC/SHA256  established=None
+--- IPsec SAs ---
+Traceback (most recent call last):
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_show.py", line 47, in <module>
+    show("IPsec SAs", "<show><vpn><ipsec-sa></ipsec-sa></show>", ["name", "gateway", "remote", "enc", "hash", "life"], ".//entries/entry")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_show.py", line 24, in show
+    r = op(cmd)
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_show.py", line 19, in op
+    return call({"type": "op", "cmd": cmd, "key": KEY})
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_show.py", line 11, in call
+    with urllib.request.urlopen(urllib.request.Request(f"https://{MGMT}/api/", data=data), context=CTX, timeout=120) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Request is not a valid XML

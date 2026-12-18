@@ -16,7 +16,9 @@ tcp() { echo "echo \"## tcp $1:$2\"; timeout 5 bash -c \"exec 3<>/dev/tcp/$1/$2\
 png() { echo "echo \"## ping $1\"; ping -n -c3 -W2 $1 | tail -2;"; }
 T2="$(trc $AZ_APP) $(png $AZ_APP) $(app $AZ_APP) $(tcp $AZ_APP 22)"
 [ -n "$AWS_APP" ] && [ "$AWS_APP" != None ] && T2="$T2 $(trc $AWS_APP) $(png $AWS_APP) $(app $AWS_APP)"
-T3="$(png $AZ_APP) $(app $AZ_APP)"
+T3="$(png $AZ_APP) $(app $AZ_APP) $(trc 172.16.10.12) $(png 172.16.10.12) $(tcp 172.16.10.12 22)"
+# F3 east-west: App (h2) -> Mgmt (h3) must cross edge1: ping allowed, SSH denied + logged; Mgmt -> App SSH allowed
+T2="$T2 $(trc 172.16.20.13) $(png 172.16.20.13) $(tcp 172.16.20.13 22)"
 mk h2 "$T2"; mk h3 "$T3"
 E() { timeout 30 ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o LogLevel=ERROR callops@192.168.120.30 "$1" 2>&1; }
 E 'sudo nft reset counters >/dev/null; sudo journalctl --rotate >/dev/null 2>&1; true'

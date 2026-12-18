@@ -1,0 +1,46 @@
+=== phase 7 firewalls up @ Thu Dec 17 22:55:46 EST 2026 ===
+terms fortinet:fortinet_fortigate-vm_v5:fortinet_fg-vm_payg_2023 accepted: true
+terms paloaltonetworks:vmseries-flex:bundle1 accepted: true
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.[0m
+apply took 278s
+FortiGate 20.25.65.198, Palo Alto mgmt 20.127.87.132
+--- Palo Alto configuration over the XML API ---
+PA API up, key obtained
+chassis ready: 12.1.4-h5
+  content download: OK
+  content install: OK
+  anti-virus download: OK
+  anti-virus install: OK
+config set; committing
+  commit: FAIL
+Traceback (most recent call last):
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_config.py", line 138, in <module>
+    print(op("<show><vpn><ike-sa></ike-sa></show>").findtext("result") or "", flush=True)
+          ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_config.py", line 40, in op
+    return call({"type": "op", "cmd": cmd, "key": KEY}, timeout)
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_config.py", line 18, in call
+    with urllib.request.urlopen(urllib.request.Request(f"https://{MGMT}/api/", data=data), context=CTX, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Request is not a valid XML
+--- FortiGate: wait for tunnels + BGP ---
+23:16:57 tunnels up 0/3, BGP established 0/3
+23:21:56 tunnels up 0/3, BGP established 0/3
+23:26:55 tunnels up 0/3, BGP established 0/3
+23:31:54 tunnels up 0/3, BGP established 0/3
+23:36:53 tunnels up 0/3, BGP established 0/3

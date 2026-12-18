@@ -38,7 +38,7 @@ locals {
   pa_asn   = 65020
   aws_asn  = 64512
   fgt_dc   = "10.30.5.4"
-  pa_trust = "10.30.9.4"
+  pa_trust = "10.30.8.4" # one-arm: ethernet1/1 carries IKE and app traffic (quota, see the VM size note)
   # AWS tunnel inside /30s (AWS = .1/.5, FortiGate = .2/.6); FortiGate <-> Palo Alto tunnel 169.254.30.0/30
   aws_inside = ["169.254.22.0/30", "169.254.22.4/30"]
 }
@@ -292,7 +292,7 @@ resource "azurerm_linux_virtual_machine" "fgt" {
   name                            = "callops-fgt"
   location                        = data.azurerm_resource_group.main.location
   resource_group_name             = data.azurerm_resource_group.main.name
-  size                            = "Standard_F2s_v2"
+  size                            = "Standard_D2s_v4" # F2s_v2: SkuNotAvailable (capacity) in eastus 2026-12-17
   admin_username                  = "fgtadmin"
   admin_password                  = random_password.fw.result
   disable_password_authentication = false
@@ -332,7 +332,6 @@ resource "azurerm_network_interface" "pa" {
   for_each = {
     mgmt    = { subnet = azurerm_subnet.fw["pa-mgmt"].id, ip = "10.30.7.4", pip = azurerm_public_ip.pa_mgmt.id, fwd = false }
     untrust = { subnet = azurerm_subnet.fw["pa-untrust"].id, ip = "10.30.8.4", pip = azurerm_public_ip.pa_untrust.id, fwd = true }
-    trust   = { subnet = azurerm_subnet.fw["pa-trust"].id, ip = local.pa_trust, pip = null, fwd = true }
   }
   name                           = "callops-pa-${each.key}"
   location                       = data.azurerm_resource_group.main.location
@@ -357,11 +356,11 @@ resource "azurerm_linux_virtual_machine" "pa" {
   name                            = "callops-pa"
   location                        = data.azurerm_resource_group.main.location
   resource_group_name             = data.azurerm_resource_group.main.name
-  size                            = "Standard_DS3_v2"
+  size                            = "Standard_D4s_v4" # DS3_v2 SkuNotAvailable in eastus 2026-12-17; 24-vCPU regional quota leaves 4 -> 2 NICs, one-arm
   admin_username                  = "paadmin"
   admin_password                  = random_password.fw.result
   disable_password_authentication = false
-  network_interface_ids           = [azurerm_network_interface.pa["mgmt"].id, azurerm_network_interface.pa["untrust"].id, azurerm_network_interface.pa["trust"].id]
+  network_interface_ids           = [azurerm_network_interface.pa["mgmt"].id, azurerm_network_interface.pa["untrust"].id]
   tags                            = local.tags
 
   os_disk {

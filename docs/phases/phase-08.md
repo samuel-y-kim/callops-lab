@@ -1,6 +1,6 @@
 # Phase 8: Migrations & cutovers
 
-Generated 2026-12-17 from `docs/requirements-matrix.md`. **11 requirement rows: 10 met, 1 partial, 0 built but untested, 0 not started.**
+Generated 2026-12-18 from `docs/requirements-matrix.md`. **11 requirement rows: 10 met, 1 partial, 0 built but untested, 0 not started.**
 
 | ID | Requirement | Deliverable | Acceptance test / evidence | Status |
 |---|---|---|---|---|

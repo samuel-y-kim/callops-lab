@@ -1,0 +1,37 @@
+=== phase 7 firewalls up @ Thu Dec 17 22:37:27 EST 2026 ===
+terms fortinet:fortinet_fortigate-vm_v5:fortinet_fg-vm_payg_2023 accepted: true
+terms paloaltonetworks:vmseries-flex:bundle1 accepted: true
+Apply complete! Resources: 2 added, 1 changed, 1 destroyed.[0m
+apply took 553s
+FortiGate 20.25.65.198, Palo Alto mgmt 20.127.87.132
+--- Palo Alto configuration over the XML API ---
+  PA API not ready (1/60): <urlopen error [Errno 111] Connection refused>
+  PA API not ready (2/60): <urlopen error [Errno 111] Connection refused>
+  PA API not ready (3/60): <urlopen error [Errno 111] Connection refused>
+  PA API not ready (4/60): <urlopen error [Errno 111] Connection refused>
+  PA API not ready (5/60): <urlopen error [Errno 111] Connection refused>
+PA API up, key obtained
+  chassis not ready (1/60)
+  chassis not ready (2/60)
+chassis ready: 12.1.4-h5
+  content update: op <request><content><upgrade><download><latest/></download></upgrade></content></r: b'<response status="error"><msg><line>No update information available</line></msg></response>'
+  anti-virus update: op <request><anti-virus><upgrade><download><latest/></download></upgrade></anti-vir: b'<response status="error"><msg><line>No update information available</line></msg></response>'
+Traceback (most recent call last):
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_config.py", line 99, in <module>
+    setx(NET + "/virtual-router/entry[@name='default']",
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         "<interface><member>ethernet1/1</member><member>tunnel.1</member></interface>"
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+         "<redist-rules><entry name='10.30.1.0/24'><enable>yes</enable><set-origin>igp</set-origin></entry></redist-rules>"
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         "</bgp></protocol>")
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_config.py", line 44, in setx
+    call({"type": "config", "action": "set", "xpath": xpath, "element": element, "key": KEY})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/samyo/Documents/callops-lab/scripts/pa_config.py", line 21, in call
+    raise RuntimeError(f"{params.get('type')} {params.get('xpath', params.get('cmd', ''))[:80]}: {ET.tostring(root)[:400]}")
+RuntimeError: config /config/devices/entry[@name='localhost.localdomain']/network/virtual-router/entr: b'<response status="error" code="12"><msg><line> default -&gt; protocol -&gt; bgp -&gt; peer-group -&gt; fgt \'fgt\' is already in use</line><line> default -&gt; protocol -&gt; bgp -&gt; peer-group is invalid</line></msg></response>'
+--- FortiGate: wait for tunnels + BGP ---
+22:54:46 tunnels up 0/3, BGP established 0/3

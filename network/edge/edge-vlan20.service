@@ -1,0 +1,13 @@
+[Unit]
+Description=edge1 MGMT zone link (eth0.20, 802.1Q to leaf2 Ethernet1/5.20)
+After=network-online.target
+Wants=network-online.target
+Before=frr.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'ip link show eth0.20 >/dev/null 2>&1 || ip link add link eth0 name eth0.20 type vlan id 20; ip addr replace 172.31.255.6/30 dev eth0.20; ip link set eth0.20 up'
+
+[Install]
+WantedBy=multi-user.target

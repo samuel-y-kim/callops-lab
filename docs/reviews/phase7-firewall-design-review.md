@@ -66,3 +66,32 @@ Decision: ☐ Approved ☐ **Approved with conditions 1–3** (recommended) ☐ 
 
 Accepted risks (ID from risk register): R5 (public IPs on cloud app servers) unchanged; new entry only if condition 2 needs one.
 Decision: ☐ Approved ☐ Approved with conditions ☐ Rejected — signed after the "at test" rows have evidence.
+
+## "At test" results (2026-12-18, evidence `evidence/F1/fw-test-20261218-011818.txt`)
+
+As built, the firewalls sit in Azure next to the DC subnet (FortiGate 10.30.5.4 / 10.30.6.4, Palo Alto one-arm 10.30.8.4), not on
+pve01: VM sizes and the one-arm Palo Alto are quota-driven (risk register R24, R25).
+
+| # | Control | Result | OK |
+|---|---|---|---|
+| 1 | Exposure | External nmap from the admin /32: FortiGate and PA mgmt show 22/443 only; PA untrust shows nothing open. NSG allows IKE only from the VPN peers | ☑ |
+| 4 | Segmentation | FortiGate policy deny-log-all logged 22/3389/443 to AWS (T3); PA blocked SSH and cut non-HTTP bytes on the web port (T6); fabric App ⇄ Mgmt denied + logged at edge1 (F3) | ☑ |
+| 5 | Logging | FortiGate traffic + UTM logs and PA threat/traffic logs copied into the evidence file per run | ☑ |
+| 6 | Scans | Checkov findings on the firewall stack accepted in R24 | ☑ |
+| 7 | Hardening | Random 20-char admin password (Terraform state only), admin trusthost = admin /32, HTTPS/SSH only | ☑ |
+| 8 | Compliance | Stack destroyed after the test; no standing resources | ☑ |
+
+## Post-change report (K2)
+
+| Field | Value |
+|---|---|
+| Change ID | CHG-20261219-01 (run 2026-12-17 22:37 → 2026-12-18 01:30 ET) |
+| Result | Successful with issues |
+| Validation | T1 DC → AWS ping 4/4, HTTP 200 · T2 EICAR blocked by FortiGate AV (`virus="EICAR_TEST_FILE" action=blocked`) · T3 22/3389/443 denied + logged · T4 DC → FortiGate → IPsec → Palo Alto → Azure app ping 4/4, HTTP 200 · T5 EICAR blocked by PA threat prevention · T6 App-ID cut non-HTTP bytes on 8000 (the same bytes to the AWS app, not behind PA, were answered) · T7 path DC → 10.30.5.4 → tunnel → app · BGP 3/3 established |
+| Issues and fixes | (1) SkuNotAvailable for F2s_v2 / DS3_v2 → D2s_v4 / D4s_v4. (2) vCPU quota → PA one-arm, 2 NICs (R25). (3) PAN-OS 12.1: BGP peer and peer-group name clash; redist rule needs `address-family-identifier`. (4) FortiGate port1 lacked `ssh` in allowaccess. (5) PA DHCP data port left IKE local IP 0.0.0.0 → static 10.30.8.4. (6) FortiGate behind Azure NAT sends its private IP as IKE ID → PA peer-id 10.30.6.4. All fixed in code. |
+| Customer impact | None (lab) |
+| Rollback | Not needed; `scripts/fw_up.sh down` used to remove the stack after the tests |
+| Follow-ups | Production design: 3-NIC VM-Series behind Gateway Load Balancer; FortiGate HA pair |
+
+Decision (Sam): ☐ Approved ☐ Approved with conditions ☐ Rejected
+

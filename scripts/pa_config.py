@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Configure the Palo Alto VM-Series (phase 7) over its XML API. Stdlib only.
 Usage: pa_config.py MGMT_IP USER PASSWORD FGT_PUBLIC_IP PSK
-Builds: interfaces (e1/1 untrust DHCP, e1/2 trust 10.30.9.4/24, tunnel.1 169.254.30.2/30), zones untrust/trust/vpn,
+Builds: interfaces (one-arm: e1/1 DHCP 10.30.8.4 = IKE + app side, tunnel.1 169.254.30.2/30), zones trust/vpn,
 IKEv2 + IPsec to the FortiGate, eBGP 65020 <-> 65010 advertising the app subnet, App-ID rules with threat profiles,
 interzone deny-and-log; installs the latest apps/threat content and antivirus, then commits."""
 import ssl, sys, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
@@ -76,11 +76,14 @@ for kind, tag in (("content", "content"), ("anti-virus", "anti-virus")):
         print(f"  {kind} update: {str(e)[:200]}", flush=True)
 
 setx(NET + "/profiles/interface-management-profile/entry[@name='ping']", "<ping>yes</ping>")
+# re-runs: an earlier DHCP client on ethernet1/1 blocks the static IP, so remove it first
+try:
+    call({"type": "config", "action": "delete", "xpath": NET + "/interface/ethernet/entry[@name='ethernet1/1']/layer3/dhcp-client", "key": KEY})
+except Exception:
+    pass
 setx(NET + "/interface/ethernet/entry[@name='ethernet1/1']",
-     "<layer3><dhcp-client><create-default-route>yes</create-default-route></dhcp-client>"
+     "<layer3><ip><entry name='10.30.8.4/24'/></ip>"
      "<interface-management-profile>ping</interface-management-profile></layer3>")
-setx(NET + "/interface/ethernet/entry[@name='ethernet1/2']",
-     "<layer3><ip><entry name='10.30.9.4/24'/></ip><interface-management-profile>ping</interface-management-profile></layer3>")
 setx(NET + "/interface/tunnel/units/entry[@name='tunnel.1']",
      "<ip><entry name='169.254.30.2/30'/></ip><interface-management-profile>ping</interface-management-profile>")
 setx(NET + "/ike/crypto-profiles/ike-crypto-profiles/entry[@name='fgt']",
@@ -93,25 +96,28 @@ setx(NET + "/ike/gateway/entry[@name='fgt']",
      f"<authentication><pre-shared-key><key>{PSK}</key></pre-shared-key></authentication>"
      "<protocol><version>ikev2</version><ikev2><ike-crypto-profile>fgt</ike-crypto-profile><dpd><enable>yes</enable></dpd></ikev2></protocol>"
      "<protocol-common><nat-traversal><enable>yes</enable></nat-traversal></protocol-common>"
-     "<local-address><interface>ethernet1/1</interface></local-address>"
-     f"<peer-address><ip>{FGT}</ip></peer-address>")
+     "<local-address><interface>ethernet1/1</interface><ip>10.30.8.4/24</ip></local-address>"
+     f"<peer-address><ip>{FGT}</ip></peer-address>"
+     # the FortiGate sits behind Azure 1:1 NAT and identifies itself by its private IP, not the public one
+     "<peer-id><type>ipaddr</type><id>10.30.6.4</id><matching>exact</matching></peer-id>")
 setx(NET + "/tunnel/ipsec/entry[@name='fgt']",
      "<auto-key><ike-gateway><entry name='fgt'/></ike-gateway><ipsec-crypto-profile>fgt</ipsec-crypto-profile></auto-key>"
      "<tunnel-interface>tunnel.1</tunnel-interface>")
 setx(NET + "/virtual-router/entry[@name='default']",
-     "<interface><member>ethernet1/1</member><member>ethernet1/2</member><member>tunnel.1</member></interface>"
-     "<routing-table><ip><static-route><entry name='app-subnet'><destination>10.30.1.0/24</destination>"
-     "<interface>ethernet1/2</interface><nexthop><ip-address>10.30.9.1</ip-address></nexthop></entry></static-route></ip></routing-table>"
-     "<protocol><bgp><enable>yes</enable><router-id>10.30.9.4</router-id><local-as>65020</local-as>"
+     "<interface><member>ethernet1/1</member><member>tunnel.1</member></interface>"
+     "<routing-table><ip><static-route><entry name='default'><destination>0.0.0.0/0</destination><interface>ethernet1/1</interface><nexthop><ip-address>10.30.8.1</ip-address></nexthop></entry><entry name='app-subnet'><destination>10.30.1.0/24</destination>"
+     "<interface>ethernet1/1</interface><nexthop><ip-address>10.30.8.1</ip-address></nexthop></entry></static-route></ip></routing-table>"
+     "<protocol><bgp><enable>yes</enable><router-id>10.30.8.4</router-id><local-as>65020</local-as>"
      "<install-route>yes</install-route>"
      "<peer-group><entry name='fgt'><type><ebgp><export-nexthop>use-self</export-nexthop></ebgp></type>"
-     "<peer><entry name='fgt'><peer-as>65010</peer-as>"
+     "<peer><entry name='fgt-peer'><peer-as>65010</peer-as>"
      "<local-address><interface>tunnel.1</interface><ip>169.254.30.2/30</ip></local-address>"
      "<peer-address><ip>169.254.30.1</ip></peer-address></entry></peer></entry></peer-group>"
-     "<redist-rules><entry name='10.30.1.0/24'><enable>yes</enable><set-origin>igp</set-origin></entry></redist-rules>"
+     "<redist-rules><entry name='10.30.1.0/24'><address-family-identifier>ipv4</address-family-identifier><enable>yes</enable><set-origin>igp</set-origin></entry></redist-rules>"
      "</bgp></protocol>")
-setx(VSYS + "/import/network/interface", "<member>ethernet1/1</member><member>ethernet1/2</member><member>tunnel.1</member>")
-for zone, ifc in (("untrust", "ethernet1/1"), ("trust", "ethernet1/2"), ("vpn", "tunnel.1")):
+setx(VSYS + "/import/network/interface", "<member>ethernet1/1</member><member>tunnel.1</member>")
+# one-arm (2-NIC size): ethernet1/1 terminates IKE and also reaches the app subnet, so it is the trust zone
+for zone, ifc in (("trust", "ethernet1/1"), ("vpn", "tunnel.1")):
     setx(VSYS + f"/zone/entry[@name='{zone}']", f"<network><layer3><member>{ifc}</member></layer3></network>")
 for name, port in (("tcp-8000", 8000), ("tcp-8081", 8081)):
     setx(VSYS + f"/service/entry[@name='{name}']", f"<protocol><tcp><port>{port}</port></tcp></protocol>")
@@ -136,5 +142,5 @@ setx(RULES + "/entry[@name='interzone-deny-log']",
 print("config set; committing", flush=True)
 wait_job(call({"type": "commit", "cmd": "<commit></commit>", "key": KEY}), "commit")
 time.sleep(30)
-print(op("<show><vpn><ike-sa></ike-sa></show>").findtext("result") or "", flush=True)
+print(op("<show><vpn><ike-sa></ike-sa></vpn></show>").findtext("result") or "", flush=True)
 print(ET.tostring(op("<show><routing><protocol><bgp><peer></peer></bgp></protocol></routing></show>")).decode()[:1500])

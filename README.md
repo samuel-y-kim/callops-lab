@@ -24,11 +24,12 @@ Senior DC & Cloud Deployment Engineer job description in
 | Resilience | Failover, backup and restore drills in both clouds; Ansible rollback drill | `scripts/*_drill*.sh`, `scripts/*failover*.sh` |
 | Security | CIS hardening (Lynis, Windows CIS), Azure Policy NIST/ISO, AWS Config, Checkov in CI with a risk register for every accepted finding | `ansible/`, `terraform/compliance`, `docs/risk-register.md` |
 | Migrations | ESXi → Proxmox move, hardware refresh with 0 failed requests, DC VM → AWS (VM Import) and → Azure (VHD), blue/green release with a live rollback | `scripts/esxi_up.sh`, `hw_refresh.sh`, `m3_migrate.sh`, `bluegreen_cutover.sh` |
+| Firewalls | FortiGate-VM 7.6 (DC edge) with IPsec + BGP to AWS and to a Palo Alto VM-Series 12.1 in Azure; tested allow, deny + log, EICAR blocked on both, Palo Alto App-ID cutting non-HTTP bytes on the web port; deployed per test, then destroyed (PAYG) | `terraform/firewalls`, `scripts/fw_up.sh`, `scripts/fw_test.sh`, `scripts/pa_config.py` |
 | Operations | MOPs with a rollback per step, change notice + post-change report, US ⇄ India shift handoff, RACI, status report | `docs/mops/`, `docs/templates/`, `docs/pmo/` |
 
-Whole lab rebuilt from code in one run (M5: teardown 16 min, rebuild ~94 min). Status 2026-12-17: 55 of 69
-matrix rows met. Not deployed yet: the vendor NGFWs (FortiGate / Palo Alto VM-Series; code in
-`terraform/firewalls`, waiting on marketplace terms). The original single-VM quick start below still works.
+Whole lab rebuilt from code in one run (M5: teardown 16 min, rebuild ~94 min). Status 2026-12-18: 61 of 69
+matrix rows met, 8 partly met (mostly waiting on Sam's sign-off ticks), none not started. The original single-VM
+quick start below still works.
 
 ## Architecture (original quick start)
 

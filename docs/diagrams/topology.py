@@ -44,7 +44,7 @@ def text(x, y, s, cls, col):
 
 # ---------- header + legend ----------
 text(80, 100, "CallOps Lab: Hybrid Data Center & Multi-Cloud Deployment", "h1", "#134e4a")
-text(80, 152, "Hands-on lab mapped to the Senior Data Center & Cloud Deployment Engineer skill set · github.com/samuel-y-kim/callops-lab · status Dec 17, 2026", "h2", "#475569")
+text(80, 152, "Hands-on lab mapped to the Senior Data Center & Cloud Deployment Engineer skill set · github.com/samuel-y-kim/callops-lab · status Dec 18, 2026", "h2", "#475569")
 for i, (st, lab, col) in enumerate((("B", "Built + tested", G), ("P", "Code ready, deploy pending", O), ("L", "Planned", Y))):
     x = 2200 + [0, 330, 780][i]
     dash = ' stroke-dasharray="8 6"' if st == "L" else ""
@@ -57,12 +57,12 @@ panel(80, 190, 1270, 1250, "Private data center (nested on Azure) · DC subnet 1
 for sx in (280, 660):
     for lx in (280, 660):
         line(sx, 370, lx, 560)
-line(820, 615, 900, 470, Y, True)  # border leaf -> FortiGate (planned)
+line(820, 615, 900, 470, Y, True)  # border leaf -> FortiGate (future: edge1 today)
 box(120, 260, 320, 110, "Spine-1", "Nexus 9300v · NX-OS 10.4(8)")
 box(500, 260, 320, 110, "Spine-2", "Nexus 9300v · NX-OS 10.4(8)")
 box(120, 560, 320, 110, "Leaf-1 · compute", "VTEP · hosts h1, h2")
 box(500, 560, 320, 110, "Leaf-2 · border", "VTEP · h3 · eBGP to edge1")
-box(900, 380, 410, 140, "FortiGate-VM (PAYG)", "DC edge NGFW · IPS · AV", "P", "IPsec + BGP to AWS / Palo Alto")
+box(900, 380, 410, 140, "FortiGate-VM (PAYG)", "NGFW · AV + IPS · EICAR blocked", "B", "IPsec + BGP to AWS / Palo Alto")
 text(120, 720, "OSPF underlay · iBGP EVPN (spines = RR) · VXLAN VNI 10010 / 10020 · anycast GW", "fl", "#0f766e")
 box(120, 750, 370, 120, "Proxmox VE 9", "pve01 · ZFS · VLAN bridge", "B", "hosts the Nexus fabric + ESXi")
 box(520, 750, 370, 120, "VMware ESXi 8.0U3", "NFS datastore · port groups", "B", "guest power-on: nesting (R23)")
@@ -92,7 +92,7 @@ text(1690, 838, "IPsec + eBGP 64512 ⇄ 65515 · active-active, 4 tunnels · tun
 # ---------- Azure ----------
 panel(1440, 860, 1680, 580, "Azure · East US · VNet 10.30.0.0/16", "#0369a1", "#f0f9ff", "#0369a1")
 box(1480, 960, 360, 140, "VPN Gateway", "VpnGw1AZ · ASN 65515", "B", "active-active · built per test")
-box(1480, 1130, 360, 140, "Palo Alto VM-Series", "App-ID · threat · zones", "P", "IPsec + BGP to FortiGate")
+box(1480, 1130, 360, 140, "Palo Alto VM-Series", "App-ID · threat · EICAR blocked", "B", "IPsec + BGP to FortiGate")
 region(1890, 945, 590, 470, "App subnet 10.30.1.0/24", "#0369a1")
 region(2510, 945, 580, 470, "Platform & AI services", "#0369a1")
 for i, (t, s) in enumerate((("Load Balancer + VM Scale Set", "zones 1–2 · crash failover 10 s"), ("callops-vm · CallOps API", "cloud-init · CIS hardened"),
@@ -101,9 +101,9 @@ for i, (t, s) in enumerate((("Load Balancer + VM Scale Set", "zones 1–2 · cra
 for i, (t, s) in enumerate((("Azure OpenAI", "gpt-5.4-mini · call summaries"), ("Recovery Services", "daily VM backup · restore tested"),
                             ("Azure Monitor", "endpoint-down alert in 4 m 50 s"), ("Traffic Manager", "AWS ⇄ Azure failover drill"))):
     box(2535, 1000 + i * 103, 530, 92, t, s)
-line(1310, 450, 1480, 370, Y, True)    # FortiGate -> AWS VGW
-line(1310, 490, 1480, 1200, Y, True)   # FortiGate -> Palo Alto
-text(1330, 395, "IPsec/BGP", "sl", Y)
+line(1310, 450, 1480, 370, G, False)    # FortiGate -> AWS VGW
+line(1310, 490, 1480, 1200, G, False)   # FortiGate -> Palo Alto
+text(1330, 395, "IPsec/BGP", "sl", G)
 
 # ---------- ops plane ----------
 panel(80, 1490, 3040, 270, "Automation · Security · Operations plane", "#334155", "#f8fafc", "#334155")

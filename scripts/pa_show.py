@@ -43,8 +43,8 @@ def logs(title, log_type, query, fields, n=15):
 
 
 show("system", "<show><system><info></info></system></show>", ["hostname", "model", "sw-version", "app-version", "av-version", "vm-license"], ".//system")
-show("IKE SAs", "<show><vpn><ike-sa></ike-sa></show>", ["name", "peerip", "role", "algo", "established"], ".//entry")
-show("IPsec SAs", "<show><vpn><ipsec-sa></ipsec-sa></show>", ["name", "gateway", "remote", "enc", "hash", "life"], ".//entries/entry")
+show("IKE SAs", "<show><vpn><ike-sa></ike-sa></vpn></show>", ["name", "peerip", "role", "algo", "established"], ".//entry")
+show("IPsec SAs", "<show><vpn><ipsec-sa></ipsec-sa></vpn></show>", ["name", "gateway", "remote", "enc", "hash", "life"], ".//entries/entry")
 show("BGP peers", "<show><routing><protocol><bgp><peer></peer></bgp></protocol></routing></show>",
      ["peer-address", "remote-as", "status", "status-duration", "prefix-counter"], ".//entry")
 show("routes", "<show><routing><route></route></routing></show>", ["destination", "nexthop", "flags", "interface"], ".//entry")

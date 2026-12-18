@@ -1,8 +1,8 @@
 # Evidence index (K6)
 
-Every met (✅) and partial (🔵) requirement with the evidence files behind it. Generated 2026-12-17 from `docs/requirements-matrix.md` and `evidence/` by `scripts/evidence_index.py`. Do not edit by hand.
+Every met (✅) and partial (🔵) requirement with the evidence files behind it. Generated 2026-12-18 from `docs/requirements-matrix.md` and `evidence/` by `scripts/evidence_index.py`. Do not edit by hand.
 
-Met rows: 54. With a runtime evidence file: 38. Backed by repo deliverables only (code/docs/config in git): 16 (R3, R4, R6, R7, R11, S4, C1, C2, H4, K5, K6, D1, A4, P1, P2, P4).
+Met rows: 60. With a runtime evidence file: 42. Backed by repo deliverables only (code/docs/config in git): 18 (R3, R4, R5, R6, R7, R11, S4, C1, C2, N8, H4, K5, K6, D1, A4, P1, P2, P4).
 
 | Row | Requirement | Status | Evidence |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Met rows: 54. With a runtime evidence file: 38. Backed by repo deliverables only
 | R2 | Compute, storage, networking, cloud | 🔵 | repo deliverable |
 | R3 | VMware, Proxmox, Hyper-V | ✅ | repo deliverable |
 | R4 | AWS, Azure, hybrid connectivity | ✅ | repo deliverable |
-| R5 | NGFW, VPNs, segmentation, Zero Trust | 🔵 | repo deliverable |
+| R5 | NGFW, VPNs, segmentation, Zero Trust | ✅ | repo deliverable |
 | R6 | HA, backup, DR, business continuity | ✅ | repo deliverable |
 | R7 | DC migrations, hardware refresh, cloud migrations, cutovers | ✅ | repo deliverable |
 | R8 | Hardening, vulnerability remediation, security validation, compliance | 🔵 | repo deliverable |
@@ -35,9 +35,12 @@ Met rows: 54. With a runtime evidence file: 38. Backed by repo deliverables only
 | N4 | VLANs | ✅ | `evidence/N1/nexus-check-20261216-174404.txt` |
 | N5 | VXLAN / EVPN | ✅ | `evidence/N1/nexus-check-20261216-174404.txt`<br>`evidence/N1/nexus-hostping-20261216-224406.txt` |
 | N6 | Load balancing | ✅ | `evidence/N6/azure-lb-crash-20261216-011209-run1.txt`<br>`evidence/N6/azure-lb-crash-20261216-011253-run2-INVALID.txt`<br>`evidence/N6/azure-lb-crash-20261216-011850.txt` |
-| N7 | DC interconnects | ✅ | `evidence/N7/edge-build-20261217-144717.txt`<br>`evidence/N7/edge-test-20261217-151636.txt`<br>`evidence/N7/edge-test-20261217-160644.txt` |
-| F3 | NGFW segmentation | 🔵 | `evidence/N7/edge-test-20261217-160644.txt` |
-| F4 | VPNs | 🔵 | repo deliverable |
+| N7 | DC interconnects | ✅ | `evidence/N7/edge-build-20261217-144717.txt`<br>`evidence/N7/edge-build-20261217-202544.txt`<br>`evidence/N7/edge-build-20261217-231251.txt`<br>`evidence/N7/edge-test-20261217-151636.txt`<br>`evidence/N7/edge-test-20261217-160644.txt`<br>`evidence/N7/edge-test-20261218-004252.txt`<br>`evidence/N7/edge-test-20261218-005956.txt` |
+| N8 | Firewalls / VPNs | ✅ | repo deliverable |
+| F1 | Fortinet | ✅ | `evidence/F1/fw-test-20261218-011818.txt`<br>`evidence/F1/fw-up-20261217-215541.txt`<br>`evidence/F1/fw-up-20261217-221124.txt`<br>`evidence/F1/fw-up-20261217-223727.txt`<br>`evidence/F1/fw-up-20261217-225546.txt`<br>`evidence/F1/fw-up-20261217-234051.txt` |
+| F2 | Palo Alto | ✅ | `evidence/F1/fw-test-20261218-011818.txt` |
+| F3 | NGFW segmentation | ✅ | `evidence/N7/edge-test-20261217-160644.txt`<br>`evidence/N7/edge-test-20261218-005956.txt` |
+| F4 | VPNs | ✅ | `evidence/F1/fw-test-20261218-011818.txt` |
 | Z1 | Zero Trust | ✅ | `evidence/K2/nmap-20261216-133705.txt`<br>`evidence/K2/nmap-20261216-133721.txt`<br>`evidence/K2/nmap-azure-20261216-135706.txt`<br>`evidence/K2/nmap-dchost-20261216-142121.txt` |
 | Z2 | IAM | ✅ | `evidence/K/ai-keyless-20261216-0714.txt`<br>`evidence/K/compliance-20261216-085853.txt` |
 | Z3 | Segmentation | ✅ | `evidence/N7/edge-test-20261217-151636.txt`<br>`evidence/N7/edge-test-20261217-160644.txt` |

@@ -12,7 +12,7 @@ tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
 { echo '#!/bin/bash'
   printf 'export NXPW=%q\n' "$(tfout proxmox root_password)"
   case $MODE in
-    build) printf 'CFG_B64=%q\n' "$(tar -czf - -C network/nexus configs | base64 -w0)"; cat scripts/proxmox/edge_build.sh ;;
+    build) printf 'CFG_B64=%q\n' "$(tar -czf - -C network nexus/configs edge | base64 -w0)"; cat scripts/proxmox/edge_build.sh ;;
     test)  printf 'AZ_APP=%q\nAWS_APP=%q\n' \
              "$(az vm list-ip-addresses -g $RG -n callops-vm --query '[0].virtualMachine.network.privateIpAddresses[0]' -o tsv)" \
              "$(aws ec2 describe-instances --no-cli-pager --filters Name=tag:Name,Values=callops-app Name=instance-state-name,Values=running \

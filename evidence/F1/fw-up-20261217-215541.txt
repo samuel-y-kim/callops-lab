@@ -1,0 +1,7 @@
+=== phase 7 firewalls up @ Thu Dec 17 21:55:41 EST 2026 ===
+terms fortinet:fortinet_fortigate-vm_v5:fortinet_fg-vm_payg_2023 accepted: true
+terms paloaltonetworks:vmseries-flex:bundle1 accepted: true
+[31m│[0m [0m[1m[31mError: [0m[0m[1mcreating Linux Virtual Machine (Subscription: "46b2074e-6546-47b1-b8a6-e1c31161a062"
+[31m│[0m [0mVirtual Machine Name: "callops-fgt"): performing CreateOrUpdate: unexpected status 409 (409 Conflict) with error: SkuNotAvailable: The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_F2s_v2' is currently not available in location 'eastus'. Please try another size or deploy to a different location or different zone. See https://aka.ms/azureskunotavailable for details.[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mcreating Linux Virtual Machine (Subscription: "46b2074e-6546-47b1-b8a6-e1c31161a062"
+[31m│[0m [0mVirtual Machine Name: "callops-pa"): performing CreateOrUpdate: unexpected status 409 (409 Conflict) with error: SkuNotAvailable: The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_DS3_v2' is currently not available in location 'eastus'. Please try another size or deploy to a different location or different zone. See https://aka.ms/azureskunotavailable for details.[0m
