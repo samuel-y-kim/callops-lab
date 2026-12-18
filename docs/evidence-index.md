@@ -2,7 +2,7 @@
 
 Every met (✅) and partial (🔵) requirement with the evidence files behind it. Generated 2026-12-18 from `docs/requirements-matrix.md` and `evidence/` by `scripts/evidence_index.py`. Do not edit by hand.
 
-Met rows: 68. With a runtime evidence file: 43. Backed by repo deliverables only (code/docs/config in git): 25 (R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, S4, C1, C2, N8, H4, K5, K6, D1, D4, A4, P1, P2, P3, P4).
+Met rows: 69. With a runtime evidence file: 44. Backed by repo deliverables only (code/docs/config in git): 25 (R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, S4, C1, C2, N8, H4, K5, K6, D1, D4, A4, P1, P2, P3, P4).
 
 | Row | Requirement | Status | Evidence |
 |---|---|---|---|
@@ -27,6 +27,7 @@ Met rows: 68. With a runtime evidence file: 43. Backed by repo deliverables only
 | C1 | AWS | ✅ | repo deliverable |
 | C2 | Azure | ✅ | repo deliverable |
 | C3 | Hybrid: cloud ↔ cloud | ✅ | `evidence/C3/vpn-verify-20261215-0906.txt` |
+| C3b | Hybrid redundancy | ✅ | `evidence/C3b/failover-20261217-121647.txt` |
 | C4 | Hybrid: DC ↔ cloud | ✅ | `evidence/C4/c4-20261217-151951.txt` |
 | C5 | Cloud networking | ✅ | `evidence/C5/nat-test-20261217-092834.txt`<br>`evidence/C5/routes-20261216-134003.txt`<br>`evidence/C5/routes-vpn-20261217-121647.txt` |
 | N1 | Cisco Nexus | ✅ | `evidence/N1/nexus-build-20261216-151815.txt`<br>`evidence/N1/nexus-build-20261216-160955.txt`<br>`evidence/N1/nexus-build-20261216-165653.txt`<br>`evidence/N1/nexus-build-20261216-170234.txt`<br>`evidence/N1/nexus-build-20261216-172324.txt`<br>`evidence/N1/nexus-build-20261216-172616.txt`<br>`evidence/N1/nexus-build-20261217-123059.txt`<br>`evidence/N1/nexus-check-20261216-152407.txt`<br>`evidence/N1/nexus-check-20261216-153511.txt`<br>`evidence/N1/nexus-check-20261216-172015.txt`<br>`evidence/N1/nexus-check-20261216-174404.txt`<br>`evidence/N1/nexus-check-20261216-182634.txt`<br>`evidence/N1/nexus-hostping-20261216-224406.txt`<br>`evidence/N1/nexus-summary-20261216-174619.txt`<br>`evidence/N1/nexus-summary-20261216-182822.txt`<br>`evidence/N1/nexus-summary-20261217-130426.txt`<br>`evidence/N1/nexus-summary-20261217-143118.txt` |

@@ -14,7 +14,7 @@ OUT = ROOT / "docs" / "evidence-index.md"
 
 rows = []
 for line in MATRIX.read_text(encoding="utf-8").splitlines():
-    m = re.match(r"^\| ([A-Z]\d+) \| ([^|]+?) \|(.*)\| (✅|🔵) \|$", line)
+    m = re.match(r"^\| ([A-Z]\d+[a-z]?) \| ([^|]+?) \|(.*)\| (✅|🔵) \|$", line)
     if not m:
         continue
     rid, name, body, status = m.groups()
