@@ -1,0 +1,23 @@
+- name: Render the set commands
+  ansible.builtin.template:
+    src: paloalto.set.j2
+    dest: "{{ playbook_dir }}/build/{{ inventory_hostname }}.set"
+    mode: "0640"
+  delegate_to: localhost
+
+- name: Apply the set commands
+  paloaltonetworks.panos.panos_op:
+    provider:
+      ip_address: "{{ ansible_host }}"
+      api_key: "{{ lookup('env', 'PANOS_API_KEY') }}"
+    cmd: "{{ item }}"
+    cmd_is_xml: false
+  loop: "{{ lookup('file', playbook_dir ~ '/build/' ~ inventory_hostname ~ '.set').splitlines() | select | list }}"
+  when: not (render_only | bool)
+
+- name: Commit
+  paloaltonetworks.panos.panos_commit_firewall:
+    provider:
+      ip_address: "{{ ansible_host }}"
+      api_key: "{{ lookup('env', 'PANOS_API_KEY') }}"
+  when: not (render_only | bool)

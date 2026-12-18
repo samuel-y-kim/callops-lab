@@ -1,0 +1,72 @@
+{% set f = firewalls.fortigate %}
+config system global
+    set hostname "{{ f.hostname }}"
+end
+config firewall address
+    edit "dc-subnet"
+        set subnet {{ f.zones.dc.subnet }}
+    next
+{% for p in f.policies if p.dst is defined %}
+    edit "{{ p.name }}-dst"
+        set subnet {{ p.dst }}
+    next
+{% endfor %}
+end
+config firewall service group
+    edit "callops-allowed"
+        set member {% for s in f.services_allowed %}"{{ s }}" {% endfor %}
+
+    next
+end
+config system zone
+{% for z, d in f.zones.items() %}
+    edit "{{ z }}"
+        set interface {% if d.port is defined %}"{{ d.port }}"{% else %}{% for t in d.tunnels %}"{{ t }}" {% endfor %}{% endif %}
+
+    next
+{% endfor %}
+end
+config firewall policy
+{% for p in f.policies %}
+    edit {{ p.id }}
+        set name "{{ p.name }}"
+        set srcintf {% if p.from is string %}"{{ p.from }}"{% else %}{% for z in p.from %}"{{ z }}" {% endfor %}{% endif %}
+
+        set dstintf {% if p.to is string %}"{{ p.to }}"{% else %}{% for z in p.to %}"{{ z }}" {% endfor %}{% endif %}
+
+        set srcaddr "{{ 'dc-subnet' if p.from == 'dc' else 'all' }}"
+        set dstaddr "{{ p.name ~ '-dst' if p.dst is defined else 'all' }}"
+        set schedule "always"
+        set service "{{ p.service | default('ALL') }}"
+{% if p.action | default('accept') == 'accept' %}
+        set action accept
+{% if p.av is defined %}
+        set utm-status enable
+        set ssl-ssh-profile "certificate-inspection"
+        set av-profile "{{ p.av }}"
+        set ips-sensor "{{ p.ips }}"
+{% endif %}
+{% endif %}
+        set logtraffic all
+    next
+{% endfor %}
+end
+config router bgp
+    set as {{ f.asn }}
+    set router-id {{ f.router_id }}
+    set ebgp-multipath enable
+    config neighbor
+{% for n in f.bgp_neighbors %}
+        edit "{{ n.ip }}"
+            set remote-as {{ n.asn }}
+        next
+{% endfor %}
+    end
+    config network
+{% for net in f.networks %}
+        edit {{ loop.index }}
+            set prefix {{ net }}
+        next
+{% endfor %}
+    end
+end

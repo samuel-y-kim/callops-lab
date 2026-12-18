@@ -1,0 +1,103 @@
+hostname {{ dev.name }}
+feature ospf
+feature bgp
+feature interface-vlan
+feature vn-segment-vlan-based
+feature nv overlay
+nv overlay evpn
+vrf context management
+  ip route 0.0.0.0/0 {{ fabric.mgmt_gateway }}
+interface mgmt0
+  vrf member management
+  ip address {{ dev.mgmt }}/24
+router ospf {{ fabric.ospf_process }}
+  router-id {{ dev.loopback0 }}
+interface loopback0
+  description router-id / BGP peering
+  ip address {{ dev.loopback0 }}/32
+  ip router ospf {{ fabric.ospf_process }} area 0.0.0.0
+fabric forwarding anycast-gateway-mac {{ fabric.anycast_gateway_mac }}
+{% for v in fabric.vlans %}
+vlan {{ v.id }}
+  name {{ v.name }}
+  vn-segment {{ v.vni }}
+{% endfor %}
+{% for r in fabric.vrfs %}
+vlan {{ r.vlan }}
+  name L3VNI-{{ r.name }}
+  vn-segment {{ r.l3vni }}
+vrf context {{ r.name }}
+  vni {{ r.l3vni }}
+  rd auto
+  address-family ipv4 unicast
+    route-target both auto
+    route-target both auto evpn
+{% endfor %}
+interface loopback1
+  description VTEP source
+  ip address {{ dev.vtep }}/32
+  ip router ospf {{ fabric.ospf_process }} area 0.0.0.0
+{% for u in dev.uplinks %}
+interface {{ u.port }}
+  description to {{ u.peer }}
+  no switchport
+  mtu 9216
+  ip address {{ u.ip }}
+  ip ospf network point-to-point
+  ip router ospf {{ fabric.ospf_process }} area 0.0.0.0
+  no shutdown
+{% endfor %}
+{% for a in dev.access %}
+interface {{ a.port }}
+  description {{ a.desc }}
+  switchport
+  switchport access vlan {{ a.vlan }}
+  spanning-tree port type edge
+  no shutdown
+{% endfor %}
+{% for r in fabric.vrfs %}
+interface Vlan{{ r.vlan }}
+  description L3 VNI for {{ r.name }}
+  no shutdown
+  mtu 9216
+  vrf member {{ r.name }}
+  ip forward
+{% endfor %}
+{% for v in fabric.vlans %}
+interface Vlan{{ v.id }}
+  description {{ v.name }} anycast gateway
+  no shutdown
+  vrf member {{ v.vrf }}
+  ip address {{ v.gateway }}
+  fabric forwarding mode anycast-gateway
+{% endfor %}
+interface nve1
+  no shutdown
+  host-reachability protocol bgp
+  source-interface loopback1
+{% for v in fabric.vlans %}
+  member vni {{ v.vni }}
+    ingress-replication protocol bgp
+{% endfor %}
+{% for r in fabric.vrfs %}
+  member vni {{ r.l3vni }} associate-vrf
+{% endfor %}
+router bgp {{ fabric.asn }}
+  router-id {{ dev.loopback0 }}
+  template peer SPINE
+    remote-as {{ fabric.asn }}
+    update-source loopback0
+    address-family l2vpn evpn
+      send-community
+      send-community extended
+{% for s in fabric.spines %}
+  neighbor {{ s.loopback0 }}
+    inherit peer SPINE
+{% endfor %}
+evpn
+{% for v in fabric.vlans %}
+  vni {{ v.vni }} l2
+    rd auto
+    route-target import auto
+    route-target export auto
+{% endfor %}

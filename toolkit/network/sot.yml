@@ -1,0 +1,71 @@
+# Source of truth for the network devices of one site. The Ansible roles render device configs from
+# this file (toolkit/network/roles/*/templates) and push them; CI renders them and checks the Nexus
+# output against the configs that ran in the lab (toolkit/tests/test_toolkit.py).
+site: lab
+fabric:
+  asn: 65001
+  ospf_process: UNDERLAY
+  anycast_gateway_mac: 0000.2222.3333
+  mgmt_gateway: 192.168.120.1
+  vlans:
+    - { id: 10, name: App, vni: 10010, vrf: TENANT, gateway: 172.16.10.1/24 }
+    - { id: 20, name: Mgmt, vni: 10020, vrf: MGMT, gateway: 172.16.20.1/24 }
+  vrfs:
+    - { name: TENANT, l3vni: 50999, vlan: 999 }
+    - { name: MGMT, l3vni: 50998, vlan: 998 }
+  spines:
+    - { name: spine1, mgmt: 192.168.120.11, loopback0: 10.0.0.1 }
+    - { name: spine2, mgmt: 192.168.120.12, loopback0: 10.0.0.2 }
+  leaves:
+    - name: leaf1
+      mgmt: 192.168.120.21
+      loopback0: 10.0.0.11
+      vtep: 10.0.1.11
+      uplinks:
+        - { port: Ethernet1/1, peer: spine1 Eth1/1, ip: 10.1.1.1/31, spine_ip: 10.1.1.0 }
+        - { port: Ethernet1/2, peer: spine2 Eth1/1, ip: 10.1.2.1/31, spine_ip: 10.1.2.0 }
+      access:
+        - { port: Ethernet1/3, desc: host h1, vlan: 10 }
+    - name: leaf2
+      mgmt: 192.168.120.22
+      loopback0: 10.0.0.12
+      vtep: 10.0.1.12
+      uplinks:
+        - { port: Ethernet1/1, peer: spine1 Eth1/2, ip: 10.1.1.3/31, spine_ip: 10.1.1.2 }
+        - { port: Ethernet1/2, peer: spine2 Eth1/2, ip: 10.1.2.3/31, spine_ip: 10.1.2.2 }
+      access:
+        - { port: Ethernet1/3, desc: host h2, vlan: 10 }
+        - { port: Ethernet1/4, desc: host h3, vlan: 20 }
+
+firewalls:
+  fortigate:
+    hostname: callops-fgt-dc
+    asn: 65010
+    router_id: 10.30.5.4
+    zones:
+      dc: { port: port2, subnet: 10.30.5.0/24 }
+      aws: { tunnels: [aws-t1, aws-t2] }
+      azure: { tunnels: [pa-azure] }
+    services_allowed: [PING, "tcp/8000", "tcp/8081"]
+    policies:
+      - { id: 10, name: dc-to-aws, from: dc, to: aws, dst: 10.20.0.0/16, service: callops-allowed, av: default, ips: default }
+      - { id: 20, name: dc-to-azure-app, from: dc, to: azure, dst: 10.30.1.0/24, service: ALL }
+      - { id: 90, name: deny-log-all, from: [dc, aws, azure], to: [dc, aws, azure], action: deny }
+    bgp_neighbors:
+      - { ip: 169.254.22.1, asn: 64512 }
+      - { ip: 169.254.22.5, asn: 64512 }
+      - { ip: 169.254.30.2, asn: 65020 }
+    networks: [10.30.5.0/24]
+  paloalto:
+    hostname: callops-pa
+    asn: 65020
+    router_id: 10.30.8.4
+    data_ip: 10.30.8.4/24
+    data_gateway: 10.30.8.1
+    tunnel_ip: 169.254.30.2/30
+    peer: { name: fgt, public_ip: FGT_PUBLIC_IP, id: 10.30.6.4, tunnel_ip: 169.254.30.1, asn: 65010 }
+    app_subnet: 10.30.1.0/24
+    rules:
+      - { name: dc-to-app-web, from: vpn, to: trust, application: web-browsing, port: 8000, profile: strict }
+      - { name: dc-to-app-ping, from: vpn, to: trust, application: ping }
+      - { name: interzone-deny-log, from: any, to: any, action: deny }

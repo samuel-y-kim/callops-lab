@@ -1,0 +1,101 @@
+# Toolkit change control: pull request -> plan -> approval -> apply.
+#   PR touching a customer or the toolkit Terraform: plan every customer/environment, post the plan as a
+#     PR comment, fail on any Checkov finding (policy gate).
+#   Merge to main: apply dev -> staging -> prod in order. Each job runs in a GitHub environment of the
+#     same name; staging and prod require a reviewer's approval before they start.
+#   Credentials: GitHub OIDC -> AWS IAM role (terraform/cicd-oidc). No access keys are stored anywhere.
+#     Until the role exists (repo variable AWS_DEPLOY_ROLE_ARN unset) the cloud steps are skipped and
+#     only the offline checks run.
+name: deploy
+
+on:
+  pull_request:
+    paths: ["toolkit/**", "terraform/customer/**", "terraform/modules/**", ".github/workflows/deploy.yml"]
+  push:
+    branches: [main]
+    paths: ["toolkit/**", "terraform/customer/**", "terraform/modules/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for the AWS role
+  pull-requests: write # plan comments
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  customers:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.ls.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ls
+        run: echo "list=$(ls toolkit/customers | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive terraform/customer terraform/modules
+      - run: cd terraform/customer && terraform init -backend=false && terraform validate
+      - name: Checkov policy gate (blocking)
+        run: pip install --quiet checkov && checkov -d terraform/customer -d terraform/modules --framework terraform --download-external-modules false --compact
+      - name: Toolkit tests (tfvars, configs from the YAML source of truth)
+        run: pip install --quiet pyyaml jinja2 && python3 toolkit/tests/test_toolkit.py
+
+  plan:
+    if: github.event_name == 'pull_request'
+    needs: [customers, policy]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        customer: ${{ fromJson(needs.customers.outputs.list) }}
+        env: [dev, staging, prod]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: vars.AWS_DEPLOY_ROLE_ARN != ''
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN || vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Plan
+        if: vars.AWS_DEPLOY_ROLE_ARN != ''
+        working-directory: terraform/customer
+        run: |
+          C=../../toolkit/customers/${{ matrix.customer }}
+          terraform init -input=false -backend-config=$C/backend-${{ matrix.env }}.hcl
+          terraform plan -input=false -no-color -var-file=$C/${{ matrix.env }}.tfvars -out=plan.bin | tee plan.txt
+      - name: Comment the plan on the PR
+        if: vars.AWS_DEPLOY_ROLE_ARN != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const plan = fs.readFileSync('terraform/customer/plan.txt', 'utf8').split('\n').filter(l => /^(Plan:|No changes|  [#~+-])/.test(l)).join('\n').slice(0, 60000);
+            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number,
+              body: `### Plan: ${{ matrix.customer }} / ${{ matrix.env }}\n\`\`\`\n${plan}\n\`\`\`` });
+
+  apply-dev:
+    if: github.event_name != 'pull_request' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    needs: [customers, policy]
+    uses: ./.github/workflows/apply.yml
+    with: { env: dev, customers: "${{ needs.customers.outputs.list }}" }
+    secrets: inherit
+
+  apply-staging:
+    needs: [customers, apply-dev]
+    uses: ./.github/workflows/apply.yml
+    with: { env: staging, customers: "${{ needs.customers.outputs.list }}" }
+    secrets: inherit
+
+  apply-prod:
+    needs: [customers, apply-staging]
+    uses: ./.github/workflows/apply.yml
+    with: { env: prod, customers: "${{ needs.customers.outputs.list }}" }
+    secrets: inherit

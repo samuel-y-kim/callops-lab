@@ -1,0 +1,32 @@
+- name: Pick this switch from the source of truth
+  ansible.builtin.set_fact:
+    dev: "{{ (fabric.spines + fabric.leaves) | selectattr('name', 'equalto', inventory_hostname) | first }}"
+
+- name: Render the config
+  ansible.builtin.template:
+    src: "{{ role }}.cfg.j2"
+    dest: "{{ playbook_dir }}/build/{{ inventory_hostname }}.cfg"
+    mode: "0640"
+  delegate_to: localhost
+
+- name: Push the config (merge; only changed lines are sent, --check shows the diff)
+  cisco.nxos.nxos_config:
+    src: "{{ playbook_dir }}/build/{{ inventory_hostname }}.cfg"
+    save_when: changed
+  when: not (render_only | bool)
+
+- name: Verify the fabric after the change
+  cisco.nxos.nxos_command:
+    commands:
+      - show ip ospf neighbors
+      - show bgp l2vpn evpn summary
+      - show nve peers
+  register: verify
+  when: not (render_only | bool)
+
+- name: Fail if OSPF or BGP did not come back
+  ansible.builtin.assert:
+    that:
+      - "'FULL' in verify.stdout[0]"
+      - "verify.stdout[1] is search('\\s\\d+\\s*$', multiline=True)"
+  when: not (render_only | bool)

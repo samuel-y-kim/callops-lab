@@ -1,0 +1,41 @@
+hostname {{ dev.name }}
+feature ospf
+feature bgp
+feature nv overlay
+nv overlay evpn
+vrf context management
+  ip route 0.0.0.0/0 {{ fabric.mgmt_gateway }}
+interface mgmt0
+  vrf member management
+  ip address {{ dev.mgmt }}/24
+router ospf {{ fabric.ospf_process }}
+  router-id {{ dev.loopback0 }}
+interface loopback0
+  description router-id / BGP peering
+  ip address {{ dev.loopback0 }}/32
+  ip router ospf {{ fabric.ospf_process }} area 0.0.0.0
+{% set si = fabric.spines.index(dev) %}
+{% for l in fabric.leaves %}
+interface Ethernet1/{{ loop.index }}
+  description to {{ l.name }} Eth1/{{ si + 1 }}
+  no switchport
+  mtu 9216
+  ip address {{ l.uplinks[si].spine_ip }}/31
+  ip ospf network point-to-point
+  ip router ospf {{ fabric.ospf_process }} area 0.0.0.0
+  no shutdown
+{% endfor %}
+router bgp {{ fabric.asn }}
+  router-id {{ dev.loopback0 }}
+  address-family l2vpn evpn
+  template peer LEAF
+    remote-as {{ fabric.asn }}
+    update-source loopback0
+    address-family l2vpn evpn
+      send-community
+      send-community extended
+      route-reflector-client
+{% for l in fabric.leaves %}
+  neighbor {{ l.loopback0 }}
+    inherit peer LEAF
+{% endfor %}

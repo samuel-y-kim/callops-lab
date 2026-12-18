@@ -1,0 +1,22 @@
+# Render device configs from sot.yml and (unless -e render_only=true) push them.
+#   ansible-playbook -i inventory.yml site.yml -e render_only=true   # build/ only, no device access (CI)
+#   ansible-playbook -i inventory.yml site.yml --check --diff         # show what would change
+#   ansible-playbook -i inventory.yml site.yml --limit leaf2          # one device in a change window
+# Collections: cisco.nxos, fortinet.fortios, paloaltonetworks.panos (requirements.yml).
+- name: Nexus fabric
+  hosts: nexus
+  gather_facts: false
+  vars_files: [sot.yml]
+  roles: [nexus]
+
+- name: FortiGate
+  hosts: fortigate
+  gather_facts: false
+  vars_files: [sot.yml]
+  roles: [fortigate]
+
+- name: Palo Alto
+  hosts: paloalto
+  gather_facts: false
+  vars_files: [sot.yml]
+  roles: [paloalto]

@@ -1,0 +1,25 @@
+{% set p = firewalls.paloalto %}
+set deviceconfig system hostname {{ p.hostname }}
+set network interface ethernet ethernet1/1 layer3 ip {{ p.data_ip }}
+set network interface tunnel units tunnel.1 ip {{ p.tunnel_ip }}
+set zone trust network layer3 ethernet1/1
+set zone vpn network layer3 tunnel.1
+set network ike gateway {{ p.peer.name }} protocol version ikev2
+set network ike gateway {{ p.peer.name }} local-address interface ethernet1/1 ip {{ p.data_ip }}
+set network ike gateway {{ p.peer.name }} peer-address ip {{ p.peer.public_ip }}
+set network ike gateway {{ p.peer.name }} peer-id type ipaddr id {{ p.peer.id }}
+set network ike gateway {{ p.peer.name }} protocol-common nat-traversal enable yes
+set network tunnel ipsec {{ p.peer.name }} auto-key ike-gateway {{ p.peer.name }}
+set network tunnel ipsec {{ p.peer.name }} tunnel-interface tunnel.1
+set network virtual-router default interface [ ethernet1/1 tunnel.1 ]
+set network virtual-router default routing-table ip static-route default destination 0.0.0.0/0 nexthop ip-address {{ p.data_gateway }}
+set network virtual-router default routing-table ip static-route app-subnet destination {{ p.app_subnet }} nexthop ip-address {{ p.data_gateway }}
+set network virtual-router default protocol bgp enable yes router-id {{ p.router_id }} local-as {{ p.asn }}
+set network virtual-router default protocol bgp peer-group {{ p.peer.name }} peer {{ p.peer.name }}-peer peer-as {{ p.peer.asn }} peer-address ip {{ p.peer.tunnel_ip }}
+set network virtual-router default protocol bgp redist-rules {{ p.app_subnet }} address-family-identifier ipv4 enable yes
+{% for r in p.rules %}
+set rulebase security rules {{ r.name }} from {{ r.from }} to {{ r.to }} source any destination any application {{ r.application | default('any') }} service {{ ('tcp-' ~ r.port) if r.port is defined else 'application-default' }} action {{ r.action | default('allow') }} log-end yes
+{% if r.profile is defined %}
+set rulebase security rules {{ r.name }} profile-setting group {{ r.profile }}
+{% endif %}
+{% endfor %}

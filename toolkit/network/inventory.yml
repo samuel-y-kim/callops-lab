@@ -1,0 +1,27 @@
+# Device inventory for the lab site. Credentials come from Ansible Vault or the environment, never from git:
+#   NXOS: ANSIBLE_NET_PASSWORD · FortiGate: FORTIOS_ACCESS_TOKEN · Palo Alto: PANOS_API_KEY
+all:
+  vars:
+    render_only: false
+  children:
+    nexus:
+      vars:
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_network_os: cisco.nxos.nxos
+        ansible_user: admin
+      hosts:
+        spine1: { ansible_host: 192.168.120.11, role: spine }
+        spine2: { ansible_host: 192.168.120.12, role: spine }
+        leaf1: { ansible_host: 192.168.120.21, role: leaf }
+        leaf2: { ansible_host: 192.168.120.22, role: leaf }
+    fortigate:
+      vars:
+        ansible_connection: ansible.netcommon.httpapi
+        ansible_network_os: fortinet.fortios.fortios
+        ansible_httpapi_use_ssl: true
+        ansible_httpapi_validate_certs: false
+      hosts:
+        callops-fgt-dc: { ansible_host: FGT_MGMT_IP }
+    paloalto:
+      hosts:
+        callops-pa: { ansible_host: PA_MGMT_IP }

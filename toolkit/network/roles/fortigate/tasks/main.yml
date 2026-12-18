@@ -1,0 +1,22 @@
+- name: Render the config
+  ansible.builtin.template:
+    src: fortigate.conf.j2
+    dest: "{{ playbook_dir }}/build/{{ inventory_hostname }}.conf"
+    mode: "0640"
+  delegate_to: localhost
+
+- name: Push the config script
+  fortinet.fortios.fortios_monitor:
+    selector: "system.config-script.upload"
+    params:
+      filename: "{{ inventory_hostname }}.conf"
+      file_content: "{{ lookup('file', playbook_dir ~ '/build/' ~ inventory_hostname ~ '.conf') | b64encode }}"
+  when: not (render_only | bool)
+
+- name: Verify tunnels and BGP
+  fortinet.fortios.fortios_monitor_fact:
+    selectors:
+      - selector: vpn_ipsec
+      - selector: router_bgp_neighbors
+  register: verify
+  when: not (render_only | bool)
