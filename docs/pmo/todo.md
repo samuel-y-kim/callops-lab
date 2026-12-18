@@ -12,8 +12,8 @@ Legend: 🔵 partial · ⬜ not started · **You** = your decision or approval �
 | G1 | Push the 7 local commits (d62f00c … c6af2e2) to main | CI run on the week's work, D4 | You | ☐ |
 | G2 | Firewall marketplace VMs: FortiGate-VM on AWS + Palo Alto VM-Series on Azure (licence terms, hourly cost; build, test, destroy same day) | F1, F2, F3, F4, C4, N7, N8, Z3, P3, N3 (eBGP), K2 (rule tests) | You | ☐ |
 | G3 | Azure active-active VPN gateway for a few hours (a few $/hr) | C3b, C5 (routes with VPN up) | You | ☐ |
-| G4 | M5 window: destroy and rebuild the whole hybrid stack from code (~2–3 h) | M5, A1 (proves the modules) | You | ☐ |
-| G5 | V1/M1/D2 nesting limit: accept as documented (guests can't run in triple-nested ESXi) or move ESXi to bare metal / home lab | V1, M1, D2 | You | ☐ |
+| G4 | M5 window: destroy and rebuild the whole hybrid stack from code (~2–3 h) | M5, A1 (proves the modules) | You | ☑ approved 2026-12-18 |
+| G5 | V1/M1/D2 nesting limit: accept as documented (guests can't run in triple-nested ESXi) or move ESXi to bare metal / home lab | V1, M1, D2 | You | ☑ accepted as documented (R23), 2026-12-18 |
 
 ## Thu Dec 17 (today)
 

@@ -2,11 +2,11 @@
 
 Every met (✅) and partial (🔵) requirement with the evidence files behind it. Generated 2026-12-18 from `docs/requirements-matrix.md` and `evidence/` by `scripts/evidence_index.py`. Do not edit by hand.
 
-Met rows: 67. With a runtime evidence file: 43. Backed by repo deliverables only (code/docs/config in git): 24 (R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, S4, C1, C2, N8, H4, K5, K6, D1, D4, A4, P1, P2, P3, P4).
+Met rows: 68. With a runtime evidence file: 43. Backed by repo deliverables only (code/docs/config in git): 25 (R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, S4, C1, C2, N8, H4, K5, K6, D1, D4, A4, P1, P2, P3, P4).
 
 | Row | Requirement | Status | Evidence |
 |---|---|---|---|
-| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 | repo deliverable |
+| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | ✅ | repo deliverable |
 | R2 | Compute, storage, networking, cloud | ✅ | repo deliverable |
 | R3 | VMware, Proxmox, Hyper-V | ✅ | repo deliverable |
 | R4 | AWS, Azure, hybrid connectivity | ✅ | repo deliverable |

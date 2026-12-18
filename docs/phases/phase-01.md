@@ -23,6 +23,6 @@ Generated 2026-12-18 from `docs/requirements-matrix.md`. **14 requirement rows: 
 
 | ID | Requirement | Status |
 |---|---|---|
-| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | 🔵 |
+| R1 | Lead deployment & migration of DC, private cloud, hybrid & virtualization | ✅ |
 | R2 | Compute, storage, networking, cloud | ✅ |
 | D1 | Implementation plans | ✅ |
