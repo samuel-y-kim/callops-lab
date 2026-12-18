@@ -110,10 +110,34 @@ resource "aws_iam_role" "deploy" {
 
 # Deploy rights limited to what terraform/customer creates; IAM changes only on "<customer>-<env>-*" names.
 data "aws_iam_policy_document" "deploy" {
+  #checkov:skip=CKV_AWS_356:R26 new customer VPCs, subnets, SGs and instances have no ARN before the first apply; actions are listed explicitly and locked to us-east-1
+  #checkov:skip=CKV_AWS_111:R26 same: write actions cannot be scoped to ARNs that do not exist yet; region-locked, main-branch-only role
+  #checkov:skip=CKV_AWS_108:R26 ssm:GetParameter(s) needed for the app config parameter the customer stack creates
+  #checkov:skip=CKV_AWS_107:R26 iam:PassRole is limited to <customer>-<env>-* role ARNs (ScopedIam statement)
+  #checkov:skip=CKV_AWS_109:R26 KMS key policy and IAM role changes are limited to keys and <customer>-<env>-* roles this stack creates
   statement {
-    sid       = "CustomerInfra"
-    actions   = ["ec2:*", "logs:*", "ssm:SendCommand", "ssm:GetCommandInvocation", "ssm:GetParameter", "ssm:GetParameters"]
+    sid = "CustomerInfra"
+    actions = [
+      "ec2:Describe*", "ec2:CreateVpc", "ec2:DeleteVpc", "ec2:ModifyVpcAttribute",
+      "ec2:CreateSubnet", "ec2:DeleteSubnet", "ec2:ModifySubnetAttribute",
+      "ec2:CreateInternetGateway", "ec2:DeleteInternetGateway", "ec2:AttachInternetGateway", "ec2:DetachInternetGateway",
+      "ec2:CreateRouteTable", "ec2:DeleteRouteTable", "ec2:CreateRoute", "ec2:DeleteRoute", "ec2:AssociateRouteTable", "ec2:DisassociateRouteTable",
+      "ec2:CreateSecurityGroup", "ec2:DeleteSecurityGroup", "ec2:AuthorizeSecurityGroupIngress", "ec2:AuthorizeSecurityGroupEgress",
+      "ec2:RevokeSecurityGroupIngress", "ec2:RevokeSecurityGroupEgress",
+      "ec2:CreateFlowLogs", "ec2:DeleteFlowLogs",
+      "ec2:RunInstances", "ec2:TerminateInstances", "ec2:StopInstances", "ec2:StartInstances", "ec2:ModifyInstanceAttribute", "ec2:ModifyInstanceMetadataOptions",
+      "ec2:CreateTags", "ec2:DeleteTags",
+      "logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:DescribeLogGroups", "logs:PutRetentionPolicy", "logs:AssociateKmsKey",
+      "logs:TagResource", "logs:TagLogGroup", "logs:ListTagsForResource", "logs:ListTagsLogGroup",
+      "ssm:SendCommand", "ssm:GetCommandInvocation",
+      "ssm:GetParameter", "ssm:GetParameters", "ssm:PutParameter", "ssm:DeleteParameter", "ssm:AddTagsToResource", "ssm:ListTagsForResource", "ssm:DescribeParameters",
+    ]
     resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = ["us-east-1"]
+    }
   }
   statement {
     sid       = "KmsForLogs"
